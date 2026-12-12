@@ -1,0 +1,422 @@
+import { User, Role, Permission } from '../types';
+import { DEFAULT_ORGANIZATIONS as MOCK_ORGANIZATIONS, ROLE_PERMISSIONS } from '../constants/crmDefaults';
+import { hasMultipleSpaces, hasWhitespace } from '../utils/inputSanitizers';
+import {
+  ApiResponse,
+  getActiveOrganizationId,
+  getAuthHeaders,
+  invalidateClientApiCache,
+  notifyCrmDataChanged,
+  simulateNetworkLatency,
+} from './api';
+
+const AUTH_USER_KEY = 'inbox_current_user_v2';
+const AUTH_TOKEN_KEY = 'inbox_crm_auth_token_v2';
+
+export interface UserCredentialConfig {
+  email: string;
+  passwords: string[];
+  user: User;
+}
+
+async function requestUserMutation<T>(
+  url: string,
+  init: RequestInit,
+  actionVerb: string
+): Promise<ApiResponse<T>> {
+  try {
+    const res = await fetch(url, init);
+    const contentType = res.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      const data: ApiResponse<T> = await res.json();
+      if (!res.ok || !data.success) {
+        return {
+          success: false,
+          data: null as any,
+          message: data.message || `Failed to ${actionVerb} (${res.status}).`,
+        };
+      }
+      invalidateClientApiCache();
+      notifyCrmDataChanged();
+      return data;
+    }
+    return {
+      success: false,
+      data: null as any,
+      message: `Unexpected response while trying to ${actionVerb}.`,
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      data: null as any,
+      message: err?.message || `Unable to reach server to ${actionVerb}.`,
+    };
+  }
+}
+
+export const authService = {
+  /**
+   * Synchronously reads the cached user session if a token exists in localStorage.
+   */
+  getCachedCurrentUser(): User | null {
+    try {
+      if (typeof localStorage === 'undefined') return null;
+      const token = localStorage.getItem(AUTH_TOKEN_KEY);
+      const stored = localStorage.getItem(AUTH_USER_KEY);
+      if (!token || !stored) return null;
+      return JSON.parse(stored) as User;
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * Retrieves the currently authenticated user.
+   * Validates the JWT with the backend /api/auth/me endpoint.
+   */
+  async getCurrentUser(): Promise<ApiResponse<User | null>> {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    const stored = localStorage.getItem(AUTH_USER_KEY);
+
+    if (!token) {
+      return {
+        success: false,
+        data: null,
+      };
+    }
+
+    try {
+      // Validate token with live backend (including active X-Organization-Id)
+      const res = await fetch('/api/auth/me', {
+        headers: getAuthHeaders(),
+      });
+
+      if (res.ok) {
+        const payload = await res.json();
+        if (payload.success && payload.data) {
+          localStorage.setItem(AUTH_USER_KEY, JSON.stringify(payload.data));
+          return {
+            success: true,
+            data: payload.data,
+            message: payload.message,
+          };
+        }
+      }
+
+      // If token expired (401), clear local session
+      if (res.status === 401) {
+        localStorage.removeItem(AUTH_TOKEN_KEY);
+        localStorage.removeItem(AUTH_USER_KEY);
+        return {
+          success: false,
+          data: null,
+          message: 'Session expired',
+        };
+      }
+    } catch {
+      // Network error (backend offline): gracefully fallback to cached user
+    }
+
+    // Local cached session fallback
+    if (stored) {
+      try {
+        const user = JSON.parse(stored);
+        return simulateNetworkLatency({
+          success: true,
+          data: user,
+        }, 30);
+      } catch {
+        // Corrupted storage
+      }
+    }
+
+    return {
+      success: false,
+      data: null,
+    };
+  },
+
+  /**
+   * Logs in a user by calling /api/auth/login.
+   * Obtains and stores a signed JWT and user session.
+   */
+  async login(
+    email: string,
+    password?: string,
+    targetRole?: 'admin' | 'user' | Role
+  ): Promise<ApiResponse<User>> {
+    const rawEmail = email || '';
+    const cleanEmail = rawEmail.trim().toLowerCase();
+    const rawPassword = password || '';
+
+    if (!cleanEmail) {
+      return {
+        success: false,
+        data: null as any,
+        message: 'Please enter your work email address.',
+      };
+    }
+
+    if (hasWhitespace(cleanEmail)) {
+      return {
+        success: false,
+        data: null as any,
+        message: 'Email address cannot contain spaces.',
+      };
+    }
+
+    if (!rawPassword) {
+      return {
+        success: false,
+        data: null as any,
+        message: 'Please enter your password.',
+      };
+    }
+
+    if (hasWhitespace(rawPassword)) {
+      return {
+        success: false,
+        data: null as any,
+        message: 'Password cannot contain spaces.',
+      };
+    }
+
+    try {
+      // Attempt backend login via Express API
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: cleanEmail,
+          password: rawPassword,
+          targetRole,
+        }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.success && data.data?.token) {
+        localStorage.setItem(AUTH_TOKEN_KEY, data.data.token);
+        localStorage.setItem(AUTH_USER_KEY, JSON.stringify(data.data.user));
+        return {
+          success: true,
+          data: data.data.user,
+          message: data.message,
+        };
+      } else {
+        return {
+          success: false,
+          data: null as any,
+          message: data.message || 'Authentication failed. Please verify credentials.',
+        };
+      }
+    } catch {
+      return {
+        success: false,
+        data: null as any,
+        message: 'Unable to reach authentication server. Please verify the backend service is running.',
+      };
+    }
+  },
+
+  /**
+   * Register a new user via /api/auth/register.
+   */
+  async register(
+    data: {
+      name: string;
+      email: string;
+      password: string;
+      role?: Role;
+      department?: string;
+      organizationId?: string;
+    },
+    options: { autoLogin?: boolean } = { autoLogin: true }
+  ): Promise<ApiResponse<User>> {
+    const autoLogin = options.autoLogin !== false;
+    const activeOrgId = data.organizationId || getActiveOrganizationId();
+
+    if (hasMultipleSpaces(data.name)) {
+      return {
+        success: false,
+        data: null as any,
+        message: 'Full name cannot contain multiple consecutive spaces.',
+      };
+    }
+    if (hasWhitespace(data.email.trim())) {
+      return {
+        success: false,
+        data: null as any,
+        message: 'Email address cannot contain spaces.',
+      };
+    }
+    if (hasWhitespace(data.password)) {
+      return {
+        success: false,
+        data: null as any,
+        message: 'Password cannot contain spaces.',
+      };
+    }
+
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ ...data, organizationId: activeOrgId }),
+      });
+
+      const body = await res.json();
+      if (res.ok && body.success && body.data?.user) {
+        if (autoLogin && body.data.token) {
+          localStorage.setItem(AUTH_TOKEN_KEY, body.data.token);
+          localStorage.setItem(AUTH_USER_KEY, JSON.stringify(body.data.user));
+        }
+        notifyCrmDataChanged();
+        return {
+          success: true,
+          data: body.data.user,
+          message: body.message,
+        };
+      }
+
+      const errMsg = body.errors && Array.isArray(body.errors) && body.errors.length > 0
+        ? body.errors.map((e: any) => e.message).join(' ')
+        : body.message || 'Registration failed.';
+
+      return {
+        success: false,
+        data: null as any,
+        message: errMsg,
+      };
+    } catch (err: any) {
+      return {
+        success: false,
+        data: null as any,
+        message: err.message || 'Unable to reach authentication server. Please ensure backend server is running.',
+      };
+    }
+  },
+
+  async getPublicOrganizations(): Promise<Array<{ id: string; name: string; industry: string }>> {
+    try {
+      const res = await fetch('/api/auth/organizations');
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
+        const body = await res.json();
+        if (body.success && Array.isArray(body.data) && body.data.length > 0) {
+          return body.data;
+        }
+      }
+    } catch {
+      // Fallback to seeded workspace list if backend is offline
+    }
+    return MOCK_ORGANIZATIONS.map(({ id, name, industry }) => ({ id, name, industry }));
+  },
+
+  async logout(): Promise<ApiResponse<null>> {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    if (token) {
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      } catch {
+        // Ignore network errors on logout
+      }
+    }
+
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    localStorage.removeItem(AUTH_USER_KEY);
+    return {
+      success: true,
+      data: null,
+      message: 'Logged out successfully',
+    };
+  },
+
+  isAuthenticated(): boolean {
+    return !!localStorage.getItem(AUTH_TOKEN_KEY);
+  },
+
+  getToken(): string | null {
+    return localStorage.getItem(AUTH_TOKEN_KEY);
+  },
+
+  /**
+   * Fetch all registered organization users from backend API.
+   */
+  async getUsers(): Promise<ApiResponse<User[]>> {
+    const token = this.getToken();
+    if (token) {
+      try {
+        const res = await fetch('/api/auth/users', {
+          headers: getAuthHeaders(),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && Array.isArray(data.data)) {
+            return data;
+          }
+        }
+      } catch {
+        // Ignore network error
+      }
+    }
+    return {
+      success: true,
+      data: [],
+      meta: { total: 0 },
+    };
+  },
+
+  /**
+   * Update a user's RBAC role or Active/Inactive status in PostgreSQL via API.
+   */
+  async updateUser(
+    userId: string,
+    updates: { role?: Role; status?: 'Active' | 'Inactive' }
+  ): Promise<ApiResponse<User>> {
+    return requestUserMutation<User>(
+      `/api/auth/users/${encodeURIComponent(userId)}`,
+      {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(updates),
+      },
+      'update user'
+    );
+  },
+
+  /**
+   * Permanently delete a user account via API (Super Admin / Admin).
+   */
+  async deleteUser(userId: string): Promise<ApiResponse<{ id: string }>> {
+    return requestUserMutation<{ id: string }>(
+      `/api/auth/users/${encodeURIComponent(userId)}`,
+      {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      },
+      'delete user'
+    );
+  },
+
+  async switchUser(_userId: string): Promise<ApiResponse<User>> {
+    throw new Error('Direct user switching is disabled in production.');
+  },
+
+  async switchRole(_role: Role): Promise<ApiResponse<User>> {
+    throw new Error('Client-side role switching is disabled in production.');
+  },
+
+  getPermissionsForRole(role: Role): Permission[] {
+    return ROLE_PERMISSIONS[role] || [];
+  },
+
+  hasPermission(role: Role, permission: Permission): boolean {
+    const perms = this.getPermissionsForRole(role);
+    return perms.includes(permission);
+  },
+};

@@ -1,0 +1,266 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id              String   @id
+  name            String   @db.VarChar(120)
+  logo            String?
+  industry        String
+  currency        String   @default("INR") @db.VarChar(10)
+  currencySymbol  String   @default("₹") @map("currency_symbol") @db.VarChar(8)
+  timezone        String   @default("Asia/Kolkata")
+  fiscalYearStart String   @default("April") @map("fiscal_year_start")
+  plan            String   @default("Enterprise")
+  scoringWeights  Json     @default("{\"seniority\":30,\"companySize\":25,\"inboundChannel\":25,\"engagement\":20}") @map("scoring_weights")
+  scoringRules    Json     @default("[]") @map("scoring_rules")
+  customFields    Json     @default("[]") @map("custom_fields")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("organizations")
+}
+
+model User {
+  id             String   @id
+  organizationId String   @map("organization_id")
+  name           String   @db.VarChar(100)
+  email          String   @unique
+  passwordHash   String   @map("password_hash")
+  role           String   @default("Sales")
+  department     String?  @default("Sales Operations")
+  phone          String?
+  avatarUrl      String?  @map("avatar_url")
+  status         String   @default("Active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([organizationId], map: "users_org_idx")
+  @@map("users")
+}
+
+model Company {
+  id            String   @id
+  organizationId String  @map("organization_id")
+  name          String   @db.VarChar(120)
+  industry      String
+  website       String?
+  phone         String?
+  email         String?
+  location      String?
+  employees     String?
+  annualRevenue String?  @map("annual_revenue")
+  status        String   @default("Prospect")
+  ownerId       String?  @map("owner_id")
+  ownerName     String?  @map("owner_name")
+  notes         String?  @db.VarChar(2000)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([organizationId, name], map: "companies_org_name_idx")
+  @@index([organizationId, createdAt], map: "companies_org_created_idx")
+  @@index([organizationId, status], map: "companies_org_status_idx")
+  @@map("companies")
+}
+
+model Contact {
+  id             String   @id
+  organizationId String   @map("organization_id")
+  name           String   @db.VarChar(100)
+  email          String
+  phone          String?
+  companyId      String   @map("company_id")
+  companyName    String   @map("company_name")
+  jobTitle       String?  @map("job_title")
+  status         String   @default("Active")
+  avatarUrl      String?  @map("avatar_url")
+  location       String?
+  linkedin       String?
+  twitter        String?
+  ownerId        String?  @map("owner_id")
+  ownerName      String?  @map("owner_name")
+  notes          String?  @db.VarChar(2000)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([companyId], map: "contacts_company_idx")
+  @@index([organizationId, createdAt], map: "contacts_org_created_idx")
+  @@index([organizationId, companyId], map: "contacts_org_company_idx")
+  @@index([organizationId, status], map: "contacts_org_status_idx")
+  @@map("contacts")
+}
+
+model Lead {
+  id                 String   @id
+  organizationId     String   @map("organization_id")
+  name               String   @db.VarChar(100)
+  companyName        String   @map("company_name") @db.VarChar(120)
+  email              String
+  phone              String
+  source             String   @default("Website")
+  status             String   @default("New")
+  leadScore          Int      @default(50) @map("lead_score")
+  aiInsight          Json?    @map("ai_insight")
+  scoreFactors       Json     @default("[]") @map("score_factors")
+  companySize        String?  @map("company_size")
+  engagementCount    Int      @default(0) @map("engagement_count")
+  lastContactedAt    String?  @map("last_contacted_at")
+  isDeleted          Boolean  @default(false) @map("is_deleted")
+  ownerId            String   @map("owner_id")
+  ownerName          String   @map("owner_name")
+  estimatedValue     Float    @default(0) @map("estimated_value")
+  title              String?
+  location           String?
+  notes              String?  @db.VarChar(2000)
+  convertedContactId String?  @map("converted_contact_id")
+  convertedCompanyId String?  @map("converted_company_id")
+  convertedDealId    String?  @map("converted_deal_id")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([organizationId, status], map: "leads_org_status_idx")
+  @@index([organizationId, isDeleted, createdAt], map: "leads_org_active_created_idx")
+  @@map("leads")
+}
+
+model Deal {
+  id                String   @id
+  organizationId    String   @map("organization_id")
+  name              String   @db.VarChar(150)
+  companyId         String   @map("company_id")
+  companyName       String   @map("company_name")
+  contactId         String?  @map("contact_id")
+  contactName       String?  @map("contact_name")
+  value             Float
+  stage             String   @default("New")
+  probability       Int      @default(10)
+  expectedCloseDate String   @map("expected_close_date")
+  ownerId           String   @map("owner_id")
+  ownerName         String   @map("owner_name")
+  lostReason        String?  @map("lost_reason") @db.VarChar(200)
+  actualCloseDate   String?  @map("actual_close_date")
+  stageUpdatedAt    String?  @map("stage_updated_at")
+  notes             String?  @db.VarChar(2000)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([organizationId, stage], map: "deals_org_stage_idx")
+  @@index([organizationId, updatedAt], map: "deals_org_updated_idx")
+  @@index([organizationId, companyId], map: "deals_org_company_idx")
+  @@index([organizationId, createdAt], map: "deals_org_created_idx")
+  @@index([organizationId, ownerId], map: "deals_org_owner_idx")
+  @@map("deals")
+}
+
+model Task {
+  id                 String   @id
+  organizationId     String   @map("organization_id")
+  title              String   @db.VarChar(200)
+  description        String?  @default("") @db.VarChar(2000)
+  dueDate            String   @map("due_date")
+  dueTime            String?  @map("due_time")
+  priority           String   @default("Medium")
+  status             String   @default("Pending")
+  assignedToName     String   @map("assigned_to_name")
+  assignedToId       String   @map("assigned_to_id")
+  relatedEntityId    String?  @map("related_entity_id")
+  relatedEntityType  String?  @map("related_entity_type")
+  relatedEntityName  String?  @map("related_entity_name")
+  relatedLeadId      String?  @map("related_lead_id")
+  relatedLeadName    String?  @map("related_lead_name")
+  relatedContactId   String?  @map("related_contact_id")
+  relatedContactName String?  @map("related_contact_name")
+  relatedDealId      String?  @map("related_deal_id")
+  relatedDealName    String?  @map("related_deal_name")
+  relatedCompanyId   String?  @map("related_company_id")
+  relatedCompanyName String?  @map("related_company_name")
+  completedAt        String?  @map("completed_at")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([organizationId, status, dueDate], map: "tasks_org_status_due_idx")
+  @@index([organizationId, dueDate, createdAt], map: "tasks_org_due_created_idx")
+  @@index([organizationId, assignedToId], map: "tasks_org_assigned_idx")
+  @@index([organizationId, relatedEntityId], map: "tasks_org_related_entity_idx")
+  @@index([organizationId, relatedContactId], map: "tasks_org_related_contact_idx")
+  @@index([relatedEntityId], map: "tasks_related_entity_idx")
+  @@map("tasks")
+}
+
+model Activity {
+  id                 String   @id
+  organizationId     String   @map("organization_id")
+  type               String
+  title              String   @db.VarChar(200)
+  description        String   @db.VarChar(2000)
+  performedByName    String   @map("performed_by_name")
+  performedById      String?  @map("performed_by_id")
+  occurredAt         String   @map("occurred_at")
+  relatedEntityId    String?  @map("related_entity_id")
+  relatedEntityType  String?  @map("related_entity_type")
+  relatedEntityName  String?  @map("related_entity_name")
+  relatedLeadId      String?  @map("related_lead_id")
+  relatedLeadName    String?  @map("related_lead_name")
+  relatedContactId   String?  @map("related_contact_id")
+  relatedContactName String?  @map("related_contact_name")
+  relatedCompanyId   String?  @map("related_company_id")
+  relatedCompanyName String?  @map("related_company_name")
+  relatedDealId      String?  @map("related_deal_id")
+  relatedDealName    String?  @map("related_deal_name")
+  durationMinutes    Int?     @map("duration_minutes")
+  outcome            String?  @db.VarChar(300)
+  attendees          String?  @db.VarChar(500)
+  followUpDate       String?  @map("follow_up_date")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([organizationId, occurredAt], map: "activities_org_occurred_idx")
+  @@index([organizationId, type, occurredAt], map: "activities_org_type_occurred_idx")
+  @@index([organizationId, relatedEntityId], map: "activities_org_related_entity_idx")
+  @@index([organizationId, relatedLeadId], map: "activities_org_related_lead_idx")
+  @@index([organizationId, relatedContactId], map: "activities_org_related_contact_idx")
+  @@index([organizationId, relatedCompanyId], map: "activities_org_related_company_idx")
+  @@index([organizationId, relatedDealId], map: "activities_org_related_deal_idx")
+  @@index([organizationId, performedById], map: "activities_org_performed_by_idx")
+  @@index([relatedEntityId, occurredAt], map: "activities_related_entity_occurred_idx")
+  @@index([relatedLeadId], map: "activities_related_lead_idx")
+  @@map("activities")
+}
+
+model AuditLog {
+  id             String   @id
+  organizationId String   @map("organization_id")
+  action         String   @db.VarChar(200)
+  actorName      String   @map("actor_name") @db.VarChar(120)
+  actorEmail     String?  @map("actor_email") @db.VarChar(160)
+  target         String   @db.VarChar(220)
+  ipAddress      String   @default("127.0.0.1") @map("ip_address") @db.VarChar(64)
+  status         String   @default("INFO") @db.VarChar(16)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([organizationId, createdAt], map: "audit_logs_org_created_idx")
+  @@map("audit_logs")
+}
+
+model Notification {
+  id             String   @id
+  organizationId String   @map("organization_id")
+  userId         String?  @map("user_id")
+  title          String   @db.VarChar(180)
+  detail         String   @db.VarChar(350)
+  meta           String   @db.VarChar(120)
+  to             String   @default("/dashboard") @db.VarChar(180)
+  severity       String   @default("info") @db.VarChar(16)
+  isRead         Boolean  @default(false) @map("is_read")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([organizationId, isRead, createdAt], map: "notifications_org_read_idx")
+  @@index([organizationId, userId, createdAt], map: "notifications_org_user_created_idx")
+  @@map("notifications")
+}

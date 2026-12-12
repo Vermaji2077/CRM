@@ -1,0 +1,61 @@
+# Dependencies & Package Manager Caches
+node_modules/
+.pnp
+.pnp.js
+.npm/
+.pnpm-store/
+
+# Build, TypeScript, Vite & Bundler Artifacts
+build/
+dist/
+*.tsbuildinfo
+.vite/
+.cache/
+
+# Test & QA Coverage Outputs
+coverage/
+.jest-cache/
+playwright-report/
+test-results/
+junit.xml
+
+# Runtime Data & Logs
+server/data/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+logs/
+*.ndjson
+*.md
+
+# Environment Secrets & Certificates
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local DB Dumps & Legacy Files
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.sql.gz
+*.tmp
+*.bak
+*.tar
+
+# Docker Local Overrides
+docker-compose.override.yml
+
+# OS, Planning & Editor Files
+.planning/
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo

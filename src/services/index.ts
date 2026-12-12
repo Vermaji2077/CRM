@@ -1,0 +1,12 @@
+export * from './api';
+export { activitiesService } from './activitiesService';
+export { aiService } from './aiService';
+export { authService } from './authService';
+export { companiesService } from './companiesService';
+export { contactsService } from './contactsService';
+export { dealsService, STAGE_PROBABILITIES } from './dealsService';
+export { leadsService } from './leadsService';
+export { notificationsService, type NotificationRecord } from './notificationsService';
+export { reportsService, type ReportsData } from './reportsService';
+export { settingsService, type OrganizationSettings, type ScoringWeights } from './settingsService';
+export { tasksService } from './tasksService';

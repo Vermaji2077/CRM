@@ -1,0 +1,113 @@
+import { Router, Response } from 'express';
+import { authenticateToken, requireRole, AuthenticatedRequest } from '../middleware/auth';
+import { loginRateLimiter } from '../middleware/rateLimit';
+import { validateBody } from '../validators/validate';
+import { loginSchema, registerSchema } from '../validators/authValidators';
+import { asyncHandler } from '../utils/httpHelpers';
+import {
+  deleteUserAccount,
+  listPublicOrganizations,
+  listTeamUsers,
+  loginUser,
+  registerUser,
+  updateUserAccess,
+  warmAuthCache,
+} from '../services/authService';
+
+export { warmAuthCache };
+
+const router = Router();
+
+router.get(
+  '/organizations',
+  asyncHandler(async (_req, res: Response) => {
+    const data = await listPublicOrganizations();
+    res.json({ success: true, data });
+  })
+);
+
+router.post(
+  '/login',
+  loginRateLimiter,
+  validateBody(loginSchema),
+  asyncHandler(async (req, res: Response) => {
+    try {
+      const { user, token, message } = await loginUser(req, req.body);
+      res.json({ success: true, data: { user, token }, message });
+    } catch (err: any) {
+      if (err?.statusCode) throw err;
+      console.error('Login error:', err);
+      res.status(500).json({ success: false, message: 'Internal server error during authentication.' });
+    }
+  })
+);
+
+router.post(
+  '/register',
+  validateBody(registerSchema),
+  asyncHandler(async (req, res: Response) => {
+    try {
+      const data = await registerUser(req, req.body);
+      res.status(201).json({
+        success: true,
+        data,
+        message: 'Account created successfully with strong credentials!',
+      });
+    } catch (err: any) {
+      if (err?.statusCode) throw err;
+      console.error('Registration error:', err);
+      res.status(500).json({ success: false, message: 'Internal server error during account creation.' });
+    }
+  })
+);
+
+router.get('/me', authenticateToken, (req: AuthenticatedRequest, res: Response): void => {
+  res.json({ success: true, data: req.user, message: 'Active session validated.' });
+});
+
+router.post('/logout', (_req, res): void => {
+  res.json({ success: true, data: null, message: 'Logged out successfully.' });
+});
+
+router.get(
+  '/users',
+  authenticateToken,
+  requireRole('Super Admin', 'Admin', 'Manager'),
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const { data, meta } = await listTeamUsers(
+      req.user?.organizationId,
+      req.query as Record<string, unknown>
+    );
+    res.json({ success: true, data, meta });
+  })
+);
+
+router.patch(
+  '/users/:id',
+  authenticateToken,
+  requireRole('Super Admin', 'Admin'),
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const normalized = await updateUserAccess(req, req.user, req.params.id, req.body);
+    res.json({
+      success: true,
+      data: normalized,
+      message: `Updated ${normalized.name} (${normalized.role}, ${normalized.status}).`,
+    });
+  })
+);
+
+router.delete(
+  '/users/:id',
+  authenticateToken,
+  requireRole('Super Admin', 'Admin'),
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const existingUser = await deleteUserAccount(req.user, req.params.id, req);
+    res.json({
+      success: true,
+      data: { id: existingUser.id },
+      message: `Deleted user ${existingUser.name || existingUser.id}.`,
+    });
+  })
+);
+
+export default router;

@@ -1,0 +1,27 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: inbox-crm:latest
+    container_name: inbox-crm-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${PORT:-5000}:5000"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 5000
+      DATABASE_URL: ${DATABASE_URL}
+      DIRECT_URL: ${DIRECT_URL:-}
+      DATABASE_SSL: ${DATABASE_SSL:-true}
+      DATABASE_POOL_LIMIT: ${DATABASE_POOL_LIMIT:-10}
+      JWT_SECRET: ${JWT_SECRET:-inbox_crm_docker_shared_jwt_secret_change_me}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      AUTO_SEED_DEMO: ${AUTO_SEED_DEMO:-true}
+      PRISMA_DB_PUSH: ${PRISMA_DB_PUSH:-true}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+      SUPER_ADMIN_EMAILS: ${SUPER_ADMIN_EMAILS:-admin@inboxinfotech.com}
