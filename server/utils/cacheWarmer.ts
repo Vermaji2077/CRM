@@ -7,12 +7,27 @@ import { getNavCounts, getReportsOverview } from '../services/reportAnalyticsSer
 import { getOrganizationSettings, listAccessibleOrganizations } from '../services/settingsGovernanceService';
 import { getAuditLogsPage } from './auditLogger';
 import { getNotifications } from './notificationLogger';
+import {
+  getSupportAndMarketingSummary,
+  listCampaigns,
+  listKnowledgeArticles,
+  listSegments,
+  listTickets,
+  listWorkflows,
+} from '../services/enterpriseService';
 import { getOrgWhere } from './activityLogger';
 import { performanceCache } from './performanceCache';
 import { executePaginatedQuery, parsePaginationParams } from './queryHelpers';
 
 const WARM_TTL_MS = 300_000;
-const WARM_ROLES = ['Super Admin', 'Admin', 'Manager', 'Sales'] as const;
+const WARM_ROLES = [
+  'Super Admin',
+  'Admin',
+  'Manager',
+  'Sales',
+  'Support Executive',
+  'Marketing Executive',
+] as const;
 
 function cacheRoleEndpoints(orgId: string, fullUrls: string[], payload: any): void {
   for (const role of WARM_ROLES) {
@@ -193,6 +208,53 @@ export async function warmWorkspaceReadCaches(orgId: string = 'org_inbox_01'): P
         );
         performanceCache.set(`ctx:${orgId}:notifications:${user.id}:25`, orgNotifications, WARM_TTL_MS);
       }
+    }
+
+    // Warm newly added Support, Marketing, Knowledge Base & Workflow endpoints
+    const [ticketsList, segmentsList, campaignsList, kbList, workflowsList, entSummary] =
+      await Promise.all([
+        listTickets(orgId, {}),
+        listSegments(orgId),
+        listCampaigns(orgId),
+        listKnowledgeArticles(orgId),
+        listWorkflows(orgId),
+        getSupportAndMarketingSummary(orgId),
+      ]);
+
+    cacheRoleEndpoints(orgId, ['/api/tickets'], {
+      success: true,
+      data: ticketsList,
+      meta: { total: ticketsList.length },
+    });
+    cacheRoleEndpoints(orgId, ['/api/tickets/summary'], {
+      success: true,
+      data: entSummary.support,
+    });
+    cacheRoleEndpoints(orgId, ['/api/marketing/segments'], {
+      success: true,
+      data: segmentsList,
+      meta: { total: segmentsList.length },
+    });
+    cacheRoleEndpoints(orgId, ['/api/marketing/campaigns'], {
+      success: true,
+      data: campaignsList,
+      meta: { total: campaignsList.length },
+    });
+    cacheRoleEndpoints(orgId, ['/api/marketing/summary'], {
+      success: true,
+      data: entSummary.marketing,
+    });
+    cacheRoleEndpoints(orgId, ['/api/enterprise/knowledge'], {
+      success: true,
+      data: kbList,
+    });
+
+    for (const role of ['Super Admin', 'Admin', 'Manager'] as const) {
+      performanceCache.set(
+        buildAuthenticatedCacheKey('/api/enterprise/workflows', '/api/enterprise/workflows', orgId, role, 'warmup'),
+        { statusCode: 200, payload: { success: true, data: workflowsList } },
+        WARM_TTL_MS
+      );
     }
   } catch {
     // Non-fatal warmup error

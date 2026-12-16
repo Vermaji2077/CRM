@@ -72,8 +72,20 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
   onNavigate,
   onDraftFollowUpEmail,
 }) => {
-  const { currentUser } = useAuth();
+  const { currentUser, hasPermission, role } = useAuth();
   const { showToast } = useToast();
+
+  // Enforce RBAC when an authenticated user session is present (keeps isolated unit test harnesses working)
+  const enforceRbac = Boolean(currentUser);
+  const canCreateLead = !enforceRbac || hasPermission('leads.create');
+  const canCreateContact = !enforceRbac || hasPermission('contacts.create');
+  const canCreateDeal = !enforceRbac || hasPermission('deals.create');
+  const canCreateTask = !enforceRbac || hasPermission('tasks.create');
+  const canAnyCreate = canCreateLead || canCreateContact || canCreateDeal || canCreateTask;
+  const canReadLead = !enforceRbac || hasPermission('leads.read');
+  const canReadContact = !enforceRbac || hasPermission('contacts.read');
+  const canReadDeal = !enforceRbac || hasPermission('deals.read');
+  const canReadTask = !enforceRbac || hasPermission('tasks.read');
 
   const [name, setName] = useState(extractedData.lead?.name || extractedData.contact?.name || '');
   const [companyName, setCompanyName] = useState(
@@ -139,6 +151,9 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
     const created = await companiesService.createCompany({
       name: cleanCo,
       industry: 'Enterprise Software & Cloud',
+      website: '',
+      location: '',
+      employees: '100-499',
       email: isValidEmail(cEmail) ? cEmail : undefined,
       phone: cleanText(phone) || undefined,
       status: 'Prospect',
@@ -215,6 +230,7 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
           title: cleanText(row.title) || undefined,
           source,
           status: 'New',
+          leadScore: 60,
           estimatedValue: Math.max(0, Number(row.estimatedValue) || 0),
           ownerId,
           ownerName,
@@ -255,6 +271,7 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
       companyName: cCompany,
       jobTitle: cleanText(title) || undefined,
       status: 'Active',
+      lastActivityAt: new Date().toISOString(),
       notes: `Added from AI upload (${extractedData.documentType || 'document'}).`,
       ownerId,
       ownerName,
@@ -371,6 +388,17 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
     fn: () => Promise<{ ok: boolean; reason?: string }>
   ) => {
     if (busyAction) return;
+    const permByAction: Record<string, boolean> = {
+      batch: canCreateLead,
+      lead: canCreateLead,
+      contact: canCreateContact,
+      deal: canCreateDeal,
+      task: canCreateTask,
+    };
+    if (permByAction[actionKey] === false) {
+      showToast(`Your role (${role}) is not permitted to create ${label}.`, 'warning');
+      return;
+    }
     setBusyAction(actionKey);
     setFeedback(null);
     try {
@@ -395,7 +423,7 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
   };
 
   const handleRunAllSteps = async (specificActions?: CrmStepAction[]) => {
-    if (busyAction) return;
+    if (busyAction || !canAnyCreate) return;
     setBusyAction('all');
     setFeedback(null);
 
@@ -420,7 +448,9 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
 
     try {
       if (runAll || specificActions?.includes('lead')) {
-        if (extractedData.leadsBatch && extractedData.leadsBatch.length > 1) {
+        if (!canCreateLead) {
+          skipped.push(`Lead (${role} read-only)`);
+        } else if (extractedData.leadsBatch && extractedData.leadsBatch.length > 1) {
           if (!executed.batch) {
             try {
               const bRes = await handleImportBatchLeads();
@@ -435,13 +465,13 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
         }
       }
 
-      if (runAll || specificActions?.includes('contact')) {
+      if ((runAll || specificActions?.includes('contact')) && canCreateContact) {
         await tryStep('Contact', Boolean(executed.contact), handleCreateContact);
       }
-      if (runAll || specificActions?.includes('deal')) {
+      if ((runAll || specificActions?.includes('deal')) && canCreateDeal) {
         await tryStep('Deal', Boolean(executed.deal), handleCreateDeal);
       }
-      if (runAll || specificActions?.includes('task')) {
+      if ((runAll || specificActions?.includes('task')) && canCreateTask) {
         await tryStep('Task', Boolean(executed.task), handleCreateTask);
       }
 
@@ -466,17 +496,17 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
   };
 
   useEffect(() => {
-    if (autoTriggeredRef.current || !autoActions || autoActions.length === 0) return;
+    if (autoTriggeredRef.current || !autoActions || autoActions.length === 0 || !canAnyCreate) return;
     autoTriggeredRef.current = true;
     void handleRunAllSteps(autoActions);
-  }, [autoActions]);
+  }, [autoActions, canAnyCreate]);
 
   const hasBatch = Boolean(extractedData.leadsBatch && extractedData.leadsBatch.length > 1);
   const allStepsDone = Boolean(
-    (hasBatch ? executed.batch : executed.lead) &&
-      executed.contact &&
-      executed.deal &&
-      executed.task
+    (!canCreateLead || (hasBatch ? executed.batch : executed.lead)) &&
+      (!canCreateContact || executed.contact) &&
+      (!canCreateDeal || executed.deal) &&
+      (!canCreateTask || executed.task)
   );
 
   return (
@@ -493,14 +523,16 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsEditing((prev) => !prev)}
-          className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer"
-        >
-          <Edit3 className="w-3 h-3" aria-hidden="true" />
-          <span>{isEditing ? 'Hide Fields' : 'Edit Fields'}</span>
-        </button>
+        {canAnyCreate && (
+          <button
+            type="button"
+            onClick={() => setIsEditing((prev) => !prev)}
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer"
+          >
+            <Edit3 className="w-3 h-3" aria-hidden="true" />
+            <span>{isEditing ? 'Hide Fields' : 'Edit Fields'}</span>
+          </button>
+        )}
       </div>
 
       {isEditing && (
@@ -598,9 +630,14 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
         </div>
       )}
 
-      {/* Action Execution Buttons */}
+      {/* Action Execution Buttons (RBAC-filtered) */}
+      {!canAnyCreate ? (
+        <div className="px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300">
+          Read-only access (<strong>{role}</strong>): record creation and CRM modifications are disabled for your role.
+        </div>
+      ) : (
       <div className="flex flex-wrap items-center gap-1.5">
-        {hasBatch && (
+        {hasBatch && canCreateLead && (
           <button
             type="button"
             disabled={Boolean(busyAction) || Boolean(executed.batch)}
@@ -622,71 +659,79 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
           </button>
         )}
 
-        <button
-          type="button"
-          disabled={Boolean(busyAction) || Boolean(executed.lead)}
-          onClick={() => runSingleAction('lead', 'Lead', handleCreateLead)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white transition-colors cursor-pointer"
-        >
-          {busyAction === 'lead' ? (
-            <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
-          ) : executed.lead ? (
-            <Check className="w-3 h-3" aria-hidden="true" />
-          ) : (
-            <UserPlus className="w-3 h-3" aria-hidden="true" />
-          )}
-          <span>{executed.lead ? 'Lead Saved' : 'Create Lead'}</span>
-        </button>
+        {canCreateLead && (
+          <button
+            type="button"
+            disabled={Boolean(busyAction) || Boolean(executed.lead)}
+            onClick={() => runSingleAction('lead', 'Lead', handleCreateLead)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white transition-colors cursor-pointer"
+          >
+            {busyAction === 'lead' ? (
+              <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
+            ) : executed.lead ? (
+              <Check className="w-3 h-3" aria-hidden="true" />
+            ) : (
+              <UserPlus className="w-3 h-3" aria-hidden="true" />
+            )}
+            <span>{executed.lead ? 'Lead Saved' : 'Create Lead'}</span>
+          </button>
+        )}
 
-        <button
-          type="button"
-          disabled={Boolean(busyAction) || Boolean(executed.contact)}
-          onClick={() => runSingleAction('contact', 'Contact', handleCreateContact)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 disabled:opacity-60 transition-colors cursor-pointer"
-        >
-          {busyAction === 'contact' ? (
-            <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
-          ) : executed.contact ? (
-            <Check className="w-3 h-3 text-emerald-500" aria-hidden="true" />
-          ) : (
-            <Users className="w-3 h-3 text-blue-500" aria-hidden="true" />
-          )}
-          <span>{executed.contact ? 'Contact Saved' : 'Create Contact'}</span>
-        </button>
+        {canCreateContact && (
+          <button
+            type="button"
+            disabled={Boolean(busyAction) || Boolean(executed.contact)}
+            onClick={() => runSingleAction('contact', 'Contact', handleCreateContact)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 disabled:opacity-60 transition-colors cursor-pointer"
+          >
+            {busyAction === 'contact' ? (
+              <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
+            ) : executed.contact ? (
+              <Check className="w-3 h-3 text-emerald-500" aria-hidden="true" />
+            ) : (
+              <Users className="w-3 h-3 text-blue-500" aria-hidden="true" />
+            )}
+            <span>{executed.contact ? 'Contact Saved' : 'Create Contact'}</span>
+          </button>
+        )}
 
-        <button
-          type="button"
-          disabled={Boolean(busyAction) || Boolean(executed.deal)}
-          onClick={() => runSingleAction('deal', 'Deal', handleCreateDeal)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 disabled:opacity-60 transition-colors cursor-pointer"
-        >
-          {busyAction === 'deal' ? (
-            <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
-          ) : executed.deal ? (
-            <Check className="w-3 h-3 text-emerald-500" aria-hidden="true" />
-          ) : (
-            <Briefcase className="w-3 h-3 text-purple-500" aria-hidden="true" />
-          )}
-          <span>{executed.deal ? 'Deal Created' : 'Create Deal'}</span>
-        </button>
+        {canCreateDeal && (
+          <button
+            type="button"
+            disabled={Boolean(busyAction) || Boolean(executed.deal)}
+            onClick={() => runSingleAction('deal', 'Deal', handleCreateDeal)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 disabled:opacity-60 transition-colors cursor-pointer"
+          >
+            {busyAction === 'deal' ? (
+              <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
+            ) : executed.deal ? (
+              <Check className="w-3 h-3 text-emerald-500" aria-hidden="true" />
+            ) : (
+              <Briefcase className="w-3 h-3 text-purple-500" aria-hidden="true" />
+            )}
+            <span>{executed.deal ? 'Deal Created' : 'Create Deal'}</span>
+          </button>
+        )}
 
-        <button
-          type="button"
-          disabled={Boolean(busyAction) || Boolean(executed.task)}
-          onClick={() => runSingleAction('task', 'Task', handleCreateTask)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 disabled:opacity-60 transition-colors cursor-pointer"
-        >
-          {busyAction === 'task' ? (
-            <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
-          ) : executed.task ? (
-            <Check className="w-3 h-3 text-emerald-500" aria-hidden="true" />
-          ) : (
-            <CheckSquare className="w-3 h-3 text-amber-500" aria-hidden="true" />
-          )}
-          <span>{executed.task ? 'Task Added' : 'Add Task'}</span>
-        </button>
+        {canCreateTask && (
+          <button
+            type="button"
+            disabled={Boolean(busyAction) || Boolean(executed.task)}
+            onClick={() => runSingleAction('task', 'Task', handleCreateTask)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 disabled:opacity-60 transition-colors cursor-pointer"
+          >
+            {busyAction === 'task' ? (
+              <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
+            ) : executed.task ? (
+              <Check className="w-3 h-3 text-emerald-500" aria-hidden="true" />
+            ) : (
+              <CheckSquare className="w-3 h-3 text-amber-500" aria-hidden="true" />
+            )}
+            <span>{executed.task ? 'Task Added' : 'Add Task'}</span>
+          </button>
+        )}
 
-        {!allStepsDone && (
+        {!allStepsDone && (canCreateLead || canCreateContact || canCreateDeal) && (
           <button
             type="button"
             disabled={Boolean(busyAction)}
@@ -702,7 +747,7 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
           </button>
         )}
 
-        {onDraftFollowUpEmail && cleanText(name) && (
+        {onDraftFollowUpEmail && cleanText(name) && role !== 'Viewer' && (
           <button
             type="button"
             onClick={() =>
@@ -716,11 +761,12 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
           </button>
         )}
       </div>
+      )}
 
       {/* Created Record Navigation Badges */}
       {(executed.lead || executed.batch || executed.contact || executed.deal || executed.task) && (
         <div className="flex flex-wrap gap-1.5 pt-1 border-t border-slate-200/70 dark:border-slate-800">
-          {executed.lead && onNavigate && (
+          {executed.lead && canReadLead && onNavigate && (
             <button
               type="button"
               onClick={() => onNavigate(`/leads?open=${encodeURIComponent(executed.lead!.id)}`)}
@@ -730,7 +776,7 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
               <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
             </button>
           )}
-          {executed.batch && onNavigate && (
+          {executed.batch && canReadLead && onNavigate && (
             <button
               type="button"
               onClick={() => onNavigate('/leads')}
@@ -740,7 +786,7 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
               <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
             </button>
           )}
-          {executed.contact && onNavigate && (
+          {executed.contact && canReadContact && onNavigate && (
             <button
               type="button"
               onClick={() => onNavigate(`/contacts?open=${encodeURIComponent(executed.contact!.id)}`)}
@@ -750,7 +796,7 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
               <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
             </button>
           )}
-          {executed.deal && onNavigate && (
+          {executed.deal && canReadDeal && onNavigate && (
             <button
               type="button"
               onClick={() => onNavigate(`/deals?open=${encodeURIComponent(executed.deal!.id)}`)}
@@ -760,7 +806,7 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
               <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
             </button>
           )}
-          {executed.task && onNavigate && (
+          {executed.task && canReadTask && onNavigate && (
             <button
               type="button"
               onClick={() => onNavigate(`/tasks?open=${encodeURIComponent(executed.task!.id)}`)}

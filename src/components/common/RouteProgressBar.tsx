@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { CheckCircle2, RefreshCw } from 'lucide-react';
 import { subscribeNetworkLoading } from '../../services/api';
 import { subscribeRefreshStatus, RefreshStatusState } from '../../utils/refreshStatus';
+import { subscribeActionProgress, ActionProgressState } from '../../utils/actionProgress';
 import { useAuth } from '../../context/AuthContext';
 import { InboxLogo } from './InboxLogo';
 
@@ -15,6 +16,10 @@ const ROUTE_LABELS: Record<string, string> = {
   '/deals': 'Deals & Pipeline',
   '/tasks': 'Tasks',
   '/activities': 'Activities',
+  '/tickets': 'Support Tickets',
+  '/marketing': 'Marketing & Segments',
+  '/knowledge': 'Knowledge Base',
+  '/automation': 'Workflows & API',
   '/reports': 'Reports & Analytics',
   '/ai-assistant': 'Inbox AI Assistant',
   '/admin': 'System Control',
@@ -73,6 +78,10 @@ export const RouteProgressBar: React.FC = () => {
     progress: 0,
     done: false,
   });
+  const [actionProgress, setActionProgress] = useState<ActionProgressState>({
+    active: false,
+    label: '',
+  });
 
   const lastHandledEntryRef = useRef<string | null>(null);
   const lastScopeKeyRef = useRef<string>(scopeKey);
@@ -110,6 +119,13 @@ export const RouteProgressBar: React.FC = () => {
     if (isJsdom) return;
     return subscribeRefreshStatus((next) => {
       setRefreshStatus(next);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (isJsdom) return;
+    return subscribeActionProgress((next) => {
+      setActionProgress(next);
     });
   }, []);
 
@@ -244,7 +260,31 @@ export const RouteProgressBar: React.FC = () => {
     location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : location.pathname;
   const routeName = ROUTE_LABELS[normalizedRoutePath] || 'Workspace';
 
-  if (!phase && !refreshStatus.active) return null;
+  if (!phase && !refreshStatus.active && !actionProgress.active) return null;
+
+  if (actionProgress.active && !phase) {
+    return (
+      <div
+        role="status"
+        aria-live="assertive"
+        className="fixed inset-0 z-[270] flex items-center justify-center bg-slate-950/35 backdrop-blur-[2px] cursor-wait"
+      >
+        <div className="flex flex-col items-center gap-3 px-6 py-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl min-w-[260px] max-w-xs text-center animate-in zoom-in-95">
+          <InboxLogo size="sm" crmBadge={true} />
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
+            <RefreshCw className="w-4 h-4 text-blue-600 dark:text-blue-400 animate-spin shrink-0" />
+            <span>{actionProgress.label || 'Performing task...'}</span>
+          </div>
+          <div className="w-48 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div className="h-full w-2/3 bg-gradient-to-r from-blue-600 via-sky-500 to-indigo-600 animate-pulse rounded-full" />
+          </div>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            Please wait — action in progress
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (!phase && refreshStatus.active) {
     const refreshTarget = refreshStatus.label || routeName;

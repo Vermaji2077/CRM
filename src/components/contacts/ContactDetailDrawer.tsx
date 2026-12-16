@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
+  ArrowUpRight,
   Building2,
   Calendar,
   CheckSquare,
@@ -7,17 +9,21 @@ import {
   Edit,
   ExternalLink,
   History,
+  LifeBuoy,
   Linkedin,
   Mail,
   PhoneCall,
   Twitter,
 } from 'lucide-react';
-import { Activity, Contact, Role, Task } from '../../types';
+import { Activity, Contact, Role, SupportTicket, Task } from '../../types';
+import { useAuth } from '../../context/AuthContext';
 import { ContactDetail } from '../../services/contactsService';
+import { ticketsService } from '../../services/ticketsService';
 import { Avatar } from '../common/Avatar';
 import { Drawer } from '../common/Drawer';
 import { LoadingSkeleton } from '../common/LoadingSkeleton';
 import { StatusBadge } from '../common/StatusBadge';
+import { PRIORITY_BADGE, SLA_BADGE } from '../tickets/TicketBadges';
 import { logActivity } from '../../utils/activityLogger';
 
 interface ContactDetailDrawerProps {
@@ -35,7 +41,7 @@ interface ContactDetailDrawerProps {
   onQuickTask: (contact: Contact) => void;
 }
 
-export const ContactDetailDrawer: React.FC<ContactDetailDrawerProps> = ({
+export const ContactDetailDrawer: React.FC<ContactDetailDrawerProps> = React.memo(({
   isOpen,
   onClose,
   contact,
@@ -48,7 +54,52 @@ export const ContactDetailDrawer: React.FC<ContactDetailDrawerProps> = ({
   onEdit,
   onLogCall,
   onQuickTask,
-}) => (
+}) => {
+  const navigate = useNavigate();
+  const { hasPermission } = useAuth();
+  const canReadTickets = hasPermission('tickets.read');
+  const canCreateTicket = hasPermission('tickets.create');
+  const [contactTickets, setContactTickets] = useState<SupportTicket[]>([]);
+
+  useEffect(() => {
+    if (!isOpen || !contact?.name || !canReadTickets) {
+      setContactTickets([]);
+      return;
+    }
+    let cancelled = false;
+    ticketsService
+      .getTickets({ search: contact.name })
+      .then((res) => {
+        if (!cancelled && res.success && Array.isArray(res.data)) {
+          const target = contact.name.trim().toLowerCase();
+          setContactTickets(
+            res.data.filter(
+              (t) =>
+                (t.relatedContactName || '').trim().toLowerCase() === target ||
+                (t.subject || '').toLowerCase().includes(target)
+            )
+          );
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setContactTickets([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, contact?.name, canReadTickets]);
+
+  const handleOpenCompany = () => {
+    if (!contact) return;
+    onClose();
+    if (contact.companyId) {
+      navigate(`/companies?open=${encodeURIComponent(contact.companyId)}`);
+    } else if (contact.companyName) {
+      navigate(`/companies?search=${encodeURIComponent(contact.companyName)}`);
+    }
+  };
+
+  return (
   <Drawer
     isOpen={isOpen}
     onClose={onClose}
@@ -69,10 +120,16 @@ export const ContactDetailDrawer: React.FC<ContactDetailDrawerProps> = ({
                 <p className="text-slate-600 dark:text-slate-300 font-medium">{contact.jobTitle}</p>
                 <div className="mt-1 flex items-center gap-2">
                   <StatusBadge status={contact.status} size="sm" />
-                  <div className="flex items-center gap-1 text-slate-700 dark:text-slate-200 font-semibold text-[11px]">
-                    <Building2 className="w-3 h-3 text-blue-500" />
-                    <span>{contact.companyName}</span>
-                  </div>
+                  {contact.companyName && (
+                    <button
+                      type="button"
+                      onClick={handleOpenCompany}
+                      className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline font-semibold text-[11px] cursor-pointer"
+                    >
+                      <Building2 className="w-3 h-3" />
+                      <span>{contact.companyName}</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -153,10 +210,26 @@ export const ContactDetailDrawer: React.FC<ContactDetailDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => onQuickTask(contact)}
-                className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold flex items-center gap-1.5 transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <CheckSquare className="w-3.5 h-3.5 text-indigo-500" />
                 <span>+ Add Task</span>
+              </button>
+            )}
+
+            {canCreateTicket && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  const q = new URLSearchParams({ new: '1', contact: contact.name });
+                  if (contact.companyName) q.set('company', contact.companyName);
+                  navigate(`/tickets?${q.toString()}`);
+                }}
+                className="px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <LifeBuoy className="w-3.5 h-3.5" />
+                <span>+ Raise Ticket</span>
               </button>
             )}
           </div>
@@ -206,9 +279,17 @@ export const ContactDetailDrawer: React.FC<ContactDetailDrawerProps> = ({
 
           <div>
             <span className="text-slate-500 dark:text-slate-400 font-medium">Company Account</span>
-            <p className="font-semibold text-slate-900 dark:text-white mt-0.5">
-              {contact.companyName}
-            </p>
+            {contact.companyName ? (
+              <button
+                type="button"
+                onClick={handleOpenCompany}
+                className="block font-semibold text-blue-600 dark:text-blue-400 hover:underline mt-0.5 text-left cursor-pointer"
+              >
+                {contact.companyName}
+              </button>
+            ) : (
+              <p className="font-semibold text-slate-900 dark:text-white mt-0.5">—</p>
+            )}
           </div>
 
           <div>
@@ -257,12 +338,20 @@ export const ContactDetailDrawer: React.FC<ContactDetailDrawerProps> = ({
             </div>
             <div className="space-y-1.5">
               {contactTasks.map((task) => (
-                <div
+                <button
                   key={task.id}
-                  className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-between text-xs"
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    navigate(`/tasks?open=${encodeURIComponent(task.id)}`);
+                  }}
+                  className="w-full text-left p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-400 flex items-center justify-between text-xs cursor-pointer transition-colors group"
                 >
                   <div>
-                    <p className="font-semibold text-slate-900 dark:text-white">{task.title}</p>
+                    <p className="font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center gap-1">
+                      <span>{task.title}</span>
+                      <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </p>
                     <p className="text-[11px] text-slate-400">
                       Due: {new Date(task.dueDate).toLocaleDateString()}
                     </p>
@@ -276,7 +365,57 @@ export const ContactDetailDrawer: React.FC<ContactDetailDrawerProps> = ({
                   >
                     {task.status}
                   </span>
-                </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Linked Support Tickets */}
+        {contactTickets.length > 0 && (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <LifeBuoy className="w-4 h-4 text-amber-500" />
+                <span>Support Tickets ({contactTickets.length})</span>
+              </span>
+            </div>
+            <div className="space-y-1.5">
+              {contactTickets.map((tkt) => (
+                <button
+                  key={tkt.id}
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    navigate(`/tickets?open=${encodeURIComponent(tkt.id)}`);
+                  }}
+                  className="w-full text-left p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-400 flex items-center justify-between gap-2 text-xs cursor-pointer transition-colors group"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-mono text-[10px] font-semibold text-blue-600">
+                        {tkt.ticketNumber}
+                      </span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded-full text-[9px] font-semibold ${
+                          PRIORITY_BADGE[tkt.priority] || ''
+                        }`}
+                      >
+                        {tkt.priority}
+                      </span>
+                    </div>
+                    <p className="font-semibold text-slate-900 dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 mt-0.5">
+                      {tkt.subject}
+                    </p>
+                  </div>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
+                      SLA_BADGE[tkt.slaStatus] || ''
+                    }`}
+                  >
+                    {tkt.status}
+                  </span>
+                </button>
               ))}
             </div>
           </div>
@@ -340,4 +479,5 @@ export const ContactDetailDrawer: React.FC<ContactDetailDrawerProps> = ({
       </div>
     )}
   </Drawer>
-);
+  );
+});

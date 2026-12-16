@@ -197,4 +197,59 @@ function generateRemainingActivities(): Activity[] {
   return activities;
 }
 
-export const MOCK_ACTIVITIES: Activity[] = [...INITIAL_ACTIVITIES, ...generateRemainingActivities()];
+function generateCurrentPeriodActivities(): Activity[] {
+  const isoAgo = (hoursAgo: number) =>
+    new Date(Date.now() - hoursAgo * 3600000).toISOString();
+  return [
+    {
+      id: 'act_cur_1',
+      organizationId: 'org_inbox_01',
+      type: 'Call',
+      title: 'Executive Closing Call — Vanguard SLA & Security Review',
+      description: 'Walked through SOC2 report and signed off final support SLA milestones.',
+      performedById: 'usr_3',
+      performedByName: 'Vikramaditya Rao',
+      occurredAt: isoAgo(3),
+      relatedEntityId: 'deal_cur_1',
+      relatedEntityType: 'Deal',
+      relatedEntityName: 'Tata Elxsi AI Support Hub Expansion',
+      durationMinutes: 35,
+      outcome: 'Verbal approval received; awaiting counter-signature.',
+    },
+    {
+      id: 'act_cur_2',
+      organizationId: 'org_inbox_01',
+      type: 'Demo',
+      title: 'Live AI Ticket Triage & Knowledge Base Walkthrough',
+      description: 'Demonstrated sentiment analysis, auto-classification, and SLA escalation workflows.',
+      performedById: 'usr_5',
+      performedByName: 'Pooja Iyer',
+      occurredAt: isoAgo(18),
+      relatedEntityId: 'comp_3',
+      relatedEntityType: 'Company',
+      relatedEntityName: 'Nexus FinServ Holdings',
+      durationMinutes: 45,
+      outcome: 'Technical stakeholders approved sandbox rollout.',
+    },
+    {
+      id: 'act_cur_3',
+      organizationId: 'org_inbox_01',
+      type: 'Email',
+      title: 'Sent Commercial Proposal & Annual Billing Schedule',
+      description: 'Shared customized volume discount tiers and onboarding timeline.',
+      performedById: 'usr_4',
+      performedByName: 'Rohan Mehta',
+      occurredAt: isoAgo(30),
+      relatedEntityId: 'cnt_3',
+      relatedEntityType: 'Contact',
+      relatedEntityName: 'Rajeshwari Nair',
+      outcome: 'Opened 3 times; follow-up scheduled.',
+    },
+  ];
+}
+
+export const MOCK_ACTIVITIES: Activity[] = [
+  ...generateCurrentPeriodActivities(),
+  ...INITIAL_ACTIVITIES,
+  ...generateRemainingActivities(),
+];

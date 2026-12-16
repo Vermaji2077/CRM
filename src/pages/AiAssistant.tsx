@@ -34,6 +34,7 @@ import {
   saveAiChatSession,
 } from '../utils/aiChatSessionStore';
 import { detectRequestedAutoActions } from '../utils/crmDocumentExtractor';
+import { filterAutoActionsByPermission } from '../utils/crmAiGuardrails';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -47,10 +48,11 @@ import {
 } from '../utils/aiChatbotLanguages';
 
 export const AiAssistant: React.FC = () => {
-  const { currentUser, currentOrg } = useAuth();
+  const { currentUser, currentOrg, hasPermission } = useAuth();
   const { showToast } = useToast();
   const { t, language: appLanguage } = useLanguage();
   const navigate = useNavigate();
+  const isViewerRole = currentUser?.role === 'Viewer';
 
   const handleExitFullscreen = () => {
     if (typeof window !== 'undefined' && window.history.state?.idx > 0) {
@@ -83,7 +85,7 @@ export const AiAssistant: React.FC = () => {
     suggestedActions: [
       strings.quickActions.hotLeads.label,
       strings.quickActions.riskAnalysis.label,
-      strings.quickActions.draftEmail.label,
+      isViewerRole ? strings.openTasksAction.label : strings.quickActions.draftEmail.label,
       strings.quickActions.pipelineAudit.label,
     ],
   });
@@ -164,12 +166,23 @@ export const AiAssistant: React.FC = () => {
       action: ui.quickActions.riskAnalysis.prompt,
       icon: ShieldAlert,
     },
-    {
-      title: ui.quickActions.draftEmail.label,
-      subtitle: 'Ready-to-send email template',
-      action: ui.quickActions.draftEmail.prompt,
-      icon: FileText,
-    },
+    ...(isViewerRole
+      ? [
+          {
+            title: ui.openTasksAction.label,
+            subtitle: 'View pending CRM follow-ups (read-only)',
+            action: ui.openTasksAction.prompt,
+            icon: FileText,
+          },
+        ]
+      : [
+          {
+            title: ui.quickActions.draftEmail.label,
+            subtitle: 'Ready-to-send email template',
+            action: ui.quickActions.draftEmail.prompt,
+            icon: FileText,
+          },
+        ]),
     {
       title: ui.quickActions.pipelineAudit.label,
       subtitle: 'Executive SWOT & action plan',
@@ -202,12 +215,15 @@ export const AiAssistant: React.FC = () => {
           dataUrl: attachment.dataUrl,
           language: chatLanguage,
         });
-        const autoActions = detectRequestedAutoActions(query);
+        const rawAutoActions = detectRequestedAutoActions(query);
+        const permittedActions = currentUser
+          ? filterAutoActionsByPermission(rawAutoActions, hasPermission)
+          : rawAutoActions;
         setMessages((prev) => [
           ...prev,
           {
             ...res.data,
-            autoActions: autoActions.length > 0 ? autoActions : undefined,
+            autoActions: permittedActions.length > 0 ? permittedActions : undefined,
           },
         ]);
         return;
@@ -399,6 +415,25 @@ export const AiAssistant: React.FC = () => {
               ))}
             </select>
           </label>
+          <button
+            type="button"
+            disabled={isTyping}
+            onClick={async () => {
+              setIsTyping(true);
+              try {
+                const res = await aiService.predictChurn();
+                if (res.success && res.data) {
+                  setMessages((prev) => [...prev, res.data]);
+                }
+              } finally {
+                setIsTyping(false);
+              }
+            }}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/50 rounded-lg transition-colors border border-purple-200 dark:border-purple-800 cursor-pointer"
+          >
+            <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Churn Forecast</span>
+          </button>
           <button
             type="button"
             onClick={handleClearChat}

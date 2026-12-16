@@ -14,6 +14,13 @@ export interface UnifiedSearchMatch {
   record: Contact | Company | Lead;
 }
 
+export interface UnifiedSearchResults {
+  contacts: UnifiedSearchMatch[];
+  companies: UnifiedSearchMatch[];
+  leads: UnifiedSearchMatch[];
+  all: UnifiedSearchMatch[];
+}
+
 /**
  * Computes bounded Damerau/Levenshtein similarity ratio (0..1) between two short words
  */
@@ -257,12 +264,7 @@ export function searchAllCrmEntities(
     companies?: Company[];
     leads?: Lead[];
   }
-): {
-  contacts: UnifiedSearchMatch[];
-  companies: UnifiedSearchMatch[];
-  leads: UnifiedSearchMatch[];
-  all: UnifiedSearchMatch[];
-} {
+): UnifiedSearchResults {
   const trimmed = query.trim();
   if (!trimmed) {
     return { contacts: [], companies: [], leads: [], all: [] };

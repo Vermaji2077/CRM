@@ -194,12 +194,6 @@ export const Tasks: React.FC = () => {
   }, [fetchTasks]);
 
   useEffect(() => {
-    const paramSearch = searchParams.get('search');
-    if (paramSearch !== null && paramSearch !== search) {
-      setSearch(paramSearch);
-      setCurrentPage(1);
-    }
-
     const openId = searchParams.get('open');
     if (!openId || loading) return;
     let active = true;

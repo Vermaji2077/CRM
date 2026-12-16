@@ -23,6 +23,10 @@ const Tasks = lazy(() => pageLoaders.tasks().then((m) => ({ default: m.Tasks }))
 const Activities = lazy(() => pageLoaders.activities().then((m) => ({ default: m.Activities })));
 const Reports = lazy(() => pageLoaders.reports().then((m) => ({ default: m.Reports })));
 const AiAssistant = lazy(() => pageLoaders.ai().then((m) => ({ default: m.AiAssistant })));
+const Tickets = lazy(() => pageLoaders.tickets().then((m) => ({ default: m.Tickets })));
+const Marketing = lazy(() => pageLoaders.marketing().then((m) => ({ default: m.Marketing })));
+const KnowledgeBase = lazy(() => pageLoaders.knowledge().then((m) => ({ default: m.KnowledgeBase })));
+const AutomationHub = lazy(() => pageLoaders.automation().then((m) => ({ default: m.AutomationHub })));
 const Settings = lazy(() => pageLoaders.settings().then((m) => ({ default: m.Settings })));
 
 export default function App() {
@@ -51,13 +55,24 @@ export default function App() {
                       >
                         <Route path="/" element={<Navigate to="/dashboard" replace />} />
                         <Route path="/dashboard" element={<Dashboard />} />
-                        <Route path="/leads" element={<Leads />} />
-                        <Route path="/contacts" element={<Contacts />} />
-                        <Route path="/companies" element={<Companies />} />
-                        <Route path="/deals" element={<Deals />} />
-                        <Route path="/tasks" element={<Tasks />} />
+                        <Route path="/leads" element={<ProtectedRoute requiredPermission="leads.read"><Leads /></ProtectedRoute>} />
+                        <Route path="/contacts" element={<ProtectedRoute requiredPermission="contacts.read"><Contacts /></ProtectedRoute>} />
+                        <Route path="/companies" element={<ProtectedRoute requiredPermission="companies.read"><Companies /></ProtectedRoute>} />
+                        <Route path="/deals" element={<ProtectedRoute requiredPermission="deals.read"><Deals /></ProtectedRoute>} />
+                        <Route path="/tasks" element={<ProtectedRoute requiredPermission="tasks.read"><Tasks /></ProtectedRoute>} />
                         <Route path="/activities" element={<Activities />} />
-                        <Route path="/reports" element={<Reports />} />
+                        <Route path="/reports" element={<ProtectedRoute requiredPermission="reports.read"><Reports /></ProtectedRoute>} />
+                        <Route path="/tickets" element={<ProtectedRoute requiredPermission="tickets.read"><Tickets /></ProtectedRoute>} />
+                        <Route path="/marketing" element={<ProtectedRoute requiredPermission="campaigns.read"><Marketing /></ProtectedRoute>} />
+                        <Route path="/knowledge" element={<ProtectedRoute requiredPermission="kb.read"><KnowledgeBase /></ProtectedRoute>} />
+                        <Route
+                          path="/automation"
+                          element={
+                            <ProtectedRoute allowedRoles={['Super Admin', 'Admin', 'Manager']}>
+                              <AutomationHub />
+                            </ProtectedRoute>
+                          }
+                        />
                         <Route path="/ai-assistant" element={<AiAssistant />} />
                         <Route path="/ai" element={<Navigate to="/ai-assistant" replace />} />
                         <Route

@@ -583,4 +583,85 @@ export const aiService = {
       },
     });
   },
+
+  async classifyTicket(subject: string, description: string): Promise<
+    ApiResponse<{
+      category: string;
+      priority: 'Low' | 'Medium' | 'High' | 'Urgent';
+      slaHours: number;
+      suggestedTeam: string;
+      confidence: number;
+      rationale: string;
+    }>
+  > {
+    const res = await fetch(`${API_BASE_URL}/ai/classify-ticket`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ subject, description }),
+    });
+    return res.json();
+  },
+
+  async analyzeSentiment(text: string): Promise<
+    ApiResponse<{
+      sentiment: 'Positive' | 'Neutral' | 'Negative';
+      score: number;
+      indicators: string[];
+      summary: string;
+      provider: string;
+    }>
+  > {
+    const res = await fetch(`${API_BASE_URL}/ai/sentiment`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ text }),
+    });
+    return res.json();
+  },
+
+  async summarizeConversation(text: string, title?: string): Promise<ApiResponse<AiChatMessage>> {
+    const res = await fetch(`${API_BASE_URL}/ai/summarize-conversation`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ text, title }),
+    });
+    return res.json();
+  },
+
+  async predictChurn(): Promise<
+    ApiResponse<
+      AiChatMessage & {
+        accounts?: Array<{
+          company: string;
+          status: string;
+          openTickets: number;
+          riskScore: number;
+          tier: string;
+          action: string;
+        }>;
+      }
+    >
+  > {
+    const res = await fetch(`${API_BASE_URL}/ai/churn-prediction`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({}),
+    });
+    return res.json();
+  },
+
+  async askKnowledgeBase(question: string): Promise<
+    ApiResponse<
+      AiChatMessage & {
+        sources?: Array<{ id: string; title: string; category: string }>;
+      }
+    >
+  > {
+    const res = await fetch(`${API_BASE_URL}/ai/kb-ask`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ question }),
+    });
+    return res.json();
+  },
 };

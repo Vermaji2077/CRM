@@ -33,6 +33,7 @@ interface DealDetailDrawerProps {
   loadingDetail: boolean;
   isOpen: boolean;
   canUpdate: boolean;
+  canStageMove?: boolean;
   canDelete: boolean;
   onClose: () => void;
   onStageSelect: (deal: Deal, stage: DealStage) => void;
@@ -46,12 +47,14 @@ export const DealDetailDrawer: React.FC<DealDetailDrawerProps> = ({
   loadingDetail,
   isOpen,
   canUpdate,
+  canStageMove,
   canDelete,
   onClose,
   onStageSelect,
   onEdit,
   onDelete,
 }) => {
+  const allowStageMove = canStageMove ?? canUpdate;
   const displayDeal = detail && deal && detail.id === deal.id ? detail : deal;
   const activities = detail?.activities || [];
 
@@ -138,26 +141,52 @@ export const DealDetailDrawer: React.FC<DealDetailDrawerProps> = ({
 
             {/* Pipeline Stage Stepper */}
             <div className="space-y-2">
-              <span className="font-bold text-slate-700 dark:text-slate-300">
-                Pipeline Stage Progression
-              </span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-slate-700 dark:text-slate-300">
+                  Pipeline Stage Progression
+                </span>
+                {!allowStageMove && (
+                  <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                    Read-only
+                  </span>
+                )}
+              </div>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
                 {PIPELINE_STAGES.map((st) => {
                   const isCurrent = displayDeal.stage === st.id;
+                  const baseClass = `py-1.5 px-2 rounded-lg text-[11px] font-semibold text-center border transition-all ${
+                    isCurrent
+                      ? st.id === 'Won'
+                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                        : st.id === 'Lost'
+                        ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                        : 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                      : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                  }`;
+
+                  if (!allowStageMove) {
+                    return (
+                      <div
+                        key={st.id}
+                        aria-current={isCurrent ? 'step' : undefined}
+                        className={`${baseClass} cursor-default select-none ${
+                          isCurrent ? '' : 'opacity-70'
+                        }`}
+                      >
+                        <div>{st.label}</div>
+                        <div className="text-[9px] font-mono opacity-80">{st.defaultProbability}%</div>
+                      </div>
+                    );
+                  }
+
                   return (
                     <button
                       key={st.id}
                       type="button"
                       onClick={() => onStageSelect(displayDeal, st.id)}
-                      className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold text-center border transition-all ${
-                        isCurrent
-                          ? st.id === 'Won'
-                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                            : st.id === 'Lost'
-                            ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
-                            : 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                          : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
-                      }`}
+                      className={`${baseClass} ${
+                        isCurrent ? '' : 'hover:bg-slate-50 dark:hover:bg-slate-700'
+                      } cursor-pointer`}
                     >
                       <div>{st.label}</div>
                       <div className="text-[9px] font-mono opacity-80">{st.defaultProbability}%</div>

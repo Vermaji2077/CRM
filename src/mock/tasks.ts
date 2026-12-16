@@ -240,4 +240,64 @@ function generateRemainingTasks(): Task[] {
   return tasks;
 }
 
-export const MOCK_TASKS: Task[] = [...INITIAL_TASKS, ...generateRemainingTasks()];
+function generateCurrentPeriodTasks(): Task[] {
+  const dayStr = (offsetDays: number) =>
+    new Date(Date.now() + offsetDays * 86400000).toISOString().split('T')[0];
+  const nowIso = new Date().toISOString();
+  return [
+    {
+      id: 'tsk_cur_1',
+      organizationId: 'org_inbox_01',
+      title: 'Confirm legal redlines on Vanguard SLA addendum',
+      description: 'Coordinate with procurement to finalize annual enterprise MSA before close.',
+      dueDate: dayStr(0),
+      priority: 'Urgent',
+      status: 'Pending',
+      assignedToId: 'usr_3',
+      assignedToName: 'Vikramaditya Rao',
+      relatedEntityId: 'deal_cur_1',
+      relatedEntityType: 'Deal',
+      relatedEntityName: 'Tata Elxsi AI Support Hub Expansion',
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    },
+    {
+      id: 'tsk_cur_2',
+      organizationId: 'org_inbox_01',
+      title: 'Send FinTech ROI deck & pricing breakdown',
+      description: 'Share updated multi-seat tier comparison with Nexus FinServ leadership.',
+      dueDate: dayStr(1),
+      priority: 'High',
+      status: 'In Progress',
+      assignedToId: 'usr_4',
+      assignedToName: 'Rohan Mehta',
+      relatedEntityId: 'deal_cur_2',
+      relatedEntityType: 'Deal',
+      relatedEntityName: 'FinTech Compliance Automation Suite',
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    },
+    {
+      id: 'tsk_cur_3',
+      organizationId: 'org_inbox_01',
+      title: 'Kickoff QBR & ticket escalation review call',
+      description: 'Review SLA response metrics and automated ticket triage rules with key sponsors.',
+      dueDate: dayStr(3),
+      priority: 'Medium',
+      status: 'Pending',
+      assignedToId: 'usr_6',
+      assignedToName: 'Kavita Patel',
+      relatedEntityId: 'comp_7',
+      relatedEntityType: 'Company',
+      relatedEntityName: 'Aura Cloud Infrastructure',
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    },
+  ];
+}
+
+export const MOCK_TASKS: Task[] = [
+  ...generateCurrentPeriodTasks(),
+  ...INITIAL_TASKS,
+  ...generateRemainingTasks(),
+];

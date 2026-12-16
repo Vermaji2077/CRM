@@ -33,6 +33,7 @@ import {
   saveAiChatSession,
 } from '../../utils/aiChatSessionStore';
 import { detectRequestedAutoActions } from '../../utils/crmDocumentExtractor';
+import { filterAutoActionsByPermission } from '../../utils/crmAiGuardrails';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -50,11 +51,12 @@ import {
  * across all authenticated CRM pages (in place of the Dashboard-only Quick Create FAB).
  */
 export const FloatingAiChatbot: React.FC = () => {
-  const { currentUser, currentOrg } = useAuth();
+  const { currentUser, currentOrg, hasPermission } = useAuth();
   const { showToast } = useToast();
   const { language: appLanguage } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
+  const isViewerRole = currentUser?.role === 'Viewer';
 
   const [chatLanguage, setChatLanguage] = useState<AiChatLanguage>(() => {
     if (typeof localStorage === 'undefined') return 'auto';
@@ -69,7 +71,7 @@ export const FloatingAiChatbot: React.FC = () => {
   const suggestedQuickActions = [
     ui.quickActions.hotLeads.label,
     ui.quickActions.riskAnalysis.label,
-    ui.quickActions.draftEmail.label,
+    isViewerRole ? ui.openTasksAction.label : ui.quickActions.draftEmail.label,
     ui.quickActions.pipelineAudit.label,
   ];
 
@@ -87,16 +89,17 @@ export const FloatingAiChatbot: React.FC = () => {
       suggestedActions: [
         strings.quickActions.hotLeads.label,
         strings.quickActions.riskAnalysis.label,
-        strings.quickActions.draftEmail.label,
+        isViewerRole ? strings.openTasksAction.label : strings.quickActions.draftEmail.label,
         strings.quickActions.pipelineAudit.label,
       ],
     }),
-    [currentUser?.name, currentUser?.role, currentOrg?.name, ui]
+    [currentUser?.name, currentUser?.role, currentOrg?.name, isViewerRole, ui]
   );
 
   const sessionScopeKey = `${currentOrg?.id || 'org_inbox_01'}:${currentUser?.id || 'guest'}:${currentUser?.role || 'Viewer'}`;
 
   const [isOpen, setIsOpen] = useState(false);
+  const [isPromptDismissed, setIsPromptDismissed] = useState(false);
   const [messages, setMessages] = useState<AiChatMessage[]>(() => {
     const saved = loadAiChatSession(currentOrg?.id, currentUser?.id, currentUser?.role);
     return saved?.messages?.length ? saved.messages : [buildWelcomeMessage()];
@@ -222,12 +225,15 @@ export const FloatingAiChatbot: React.FC = () => {
           dataUrl: attachment.dataUrl,
           language: chatLanguage,
         });
-        const autoActions = detectRequestedAutoActions(query);
+        const rawAutoActions = detectRequestedAutoActions(query);
+        const permittedActions = currentUser
+          ? filterAutoActionsByPermission(rawAutoActions, hasPermission)
+          : rawAutoActions;
         setMessages((prev) => [
           ...prev,
           {
             ...res.data,
-            autoActions: autoActions.length > 0 ? autoActions : undefined,
+            autoActions: permittedActions.length > 0 ? permittedActions : undefined,
           },
         ]);
         return;
@@ -360,7 +366,7 @@ export const FloatingAiChatbot: React.FC = () => {
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-3">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-3 pointer-events-none">
       <AnimatePresence>
         {isOpen && (
           <motion.section
@@ -371,7 +377,7 @@ export const FloatingAiChatbot: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.18 }}
-            className="w-[min(24rem,calc(100vw-2rem))] sm:w-[26rem] h-[min(35rem,calc(100vh-8rem))] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+            className="pointer-events-auto w-[min(24rem,calc(100vw-2rem))] sm:w-[26rem] h-[min(35rem,calc(100vh-8rem))] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white shrink-0">
@@ -682,15 +688,26 @@ export const FloatingAiChatbot: React.FC = () => {
       </AnimatePresence>
 
       {/* Global Floating AI Chatbot Trigger (Bottom-Right on All Pages) */}
-      <div className="flex items-center gap-2.5">
-        {!isOpen && (
-          <button
-            type="button"
-            onClick={() => setIsOpen(true)}
-            className="px-3.5 py-2 rounded-2xl rounded-br-xs bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 shadow-lg text-xs font-semibold transition-all hover:-translate-y-0.5 cursor-pointer"
-          >
-            {ui.launcherPrompt}
-          </button>
+      <div className="flex items-center gap-2 pointer-events-auto">
+        {!isOpen && !isPromptDismissed && (
+          <div className="inline-flex items-center rounded-2xl rounded-br-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 shadow-lg transition-all hover:-translate-y-0.5 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              className="pl-3.5 pr-2 py-2 text-slate-800 dark:text-slate-100 text-xs font-semibold cursor-pointer"
+            >
+              {ui.launcherPrompt}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPromptDismissed(true)}
+              aria-label="Dismiss chatbot prompt"
+              title="Minimize prompt"
+              className="pr-2.5 pl-1 py-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+            >
+              <X className="w-3 h-3" aria-hidden="true" />
+            </button>
+          </div>
         )}
 
         <button

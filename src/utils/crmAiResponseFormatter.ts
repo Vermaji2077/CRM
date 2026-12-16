@@ -1,3 +1,6 @@
+import { ROLE_PERMISSIONS } from '../constants/crmDefaults';
+import { Permission, Role } from '../types';
+
 export interface CrmStageSummary {
   stage: string;
   count: number;
@@ -102,6 +105,7 @@ export interface CrmAiContextSnapshot {
   matchedCompanies?: CrmMatchedCompany[];
   matchedTasks?: CrmTaskSummary[];
   matchedTeamMembers?: CrmMatchedTeamMember[];
+  workspaceUsers?: CrmMatchedTeamMember[];
 }
 
 export function summarizeDealsByStage(
@@ -414,6 +418,20 @@ export function buildContextualEntityCards(
 
   for (const card of orderedPool) {
     pushCard(card);
+  }
+
+  const activeRole = (ctx.userRole || '') as Role;
+  if (activeRole && ROLE_PERMISSIONS[activeRole]) {
+    const allowedPerms = ROLE_PERMISSIONS[activeRole];
+    const permByCardType: Record<AiEntityCard['type'], Permission> = {
+      deal: 'deals.read',
+      lead: 'leads.read',
+      contact: 'contacts.read',
+      company: 'companies.read',
+      task: 'tasks.read',
+      stats: 'reports.read',
+    };
+    return selected.filter((card) => allowedPerms.includes(permByCardType[card.type]));
   }
 
   return selected;
@@ -807,6 +825,67 @@ function buildEntityLookupResponse(prompt: string, ctx: CrmAiContextSnapshot): s
 
 export function buildSmartCrmFallback(prompt: string, ctx: CrmAiContextSnapshot): string {
   const q = prompt.toLowerCase();
+
+  if (
+    /\b(user|users|role|roles|permission|permissions|rbac|team\s*members?|staff|access\s+level)\b/.test(q) &&
+    !/\b(deal|deals|pipeline|revenue|stalled|lead\s+score|overdue\s+task)\b/.test(q)
+  ) {
+    const activeRole = (ctx.userRole || 'Viewer') as Role;
+    const activePerms = ROLE_PERMISSIONS[activeRole] || [];
+    const directory =
+      (ctx.workspaceUsers && ctx.workspaceUsers.length > 0
+        ? ctx.workspaceUsers
+        : ctx.matchedTeamMembers) || [];
+
+    const usersRows = directory
+      .slice(0, 12)
+      .map(
+        (u) =>
+          `| **${escapeMarkdownCell(u.name)}** | ${escapeMarkdownCell(u.role || 'Viewer')} | ${escapeMarkdownCell(
+            u.department || '—'
+          )} | ${escapeMarkdownCell(u.status || 'Active')} |`
+      )
+      .join('\n');
+
+    const roleMatrixRows = (Object.keys(ROLE_PERMISSIONS) as Role[])
+      .map((r) => {
+        const perms = ROLE_PERMISSIONS[r];
+        const summary =
+          r === 'Super Admin'
+            ? 'Full system, multi-org switching, RBAC user management & delete'
+            : r === 'Admin'
+            ? 'Full workspace CRUD, RBAC users, settings, workflows & API keys'
+            : r === 'Manager'
+            ? 'Team pipeline oversight, workflows, KB, bulk import & reports export'
+            : r === 'Sales'
+            ? 'Leads, deals (stage moves), contacts, companies, tasks & ticket create'
+            : r === 'Support Executive'
+            ? 'Tickets (create/update/escalate), Knowledge Base & read-only accounts'
+            : r === 'Marketing Executive'
+            ? 'Campaigns, segments, leads, contacts, KB & read-only reports'
+            : 'Strictly read-only access across permitted dashboards & reports (no edits)';
+        return `| **${escapeMarkdownCell(r)}** | ${perms.length} | ${summary} |`;
+      })
+      .join('\n');
+
+    return `### Workspace Users, Roles & RBAC Permissions (${escapeMarkdownCell(ctx.organizationName)})
+You are signed in as **${escapeMarkdownCell(ctx.userName || 'CRM User')}** with role **${escapeMarkdownCell(
+      activeRole
+    )}** (${activePerms.length} granted permissions).
+
+${
+  usersRows
+    ? `#### Active Team Directory\n| User | Role | Department | Status |\n| :--- | :--- | :--- | :---: |\n${usersRows}\n\n`
+    : ''
+}#### Inbox Sales CRM Role Matrix
+| Role | Permissions | Access Scope |
+| :--- | :---: | :--- |
+${roleMatrixRows}
+
+**Access Guardrail:** InboxAI Copilot respects your **${escapeMarkdownCell(
+      activeRole
+    )}** permissions and never modifies users, roles, or CRM progress via chat.`;
+  }
 
   if (
     /\b(email|draft|write an email|follow-?up message|outreach|e-mail)\b/.test(q) ||

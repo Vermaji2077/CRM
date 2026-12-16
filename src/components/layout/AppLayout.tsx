@@ -1,16 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { TopNav } from './TopNav';
-import { FloatingAiChatbot } from '../ai/FloatingAiChatbot';
 import { Modal } from '../common/Modal';
-import { QuickLeadModal, QuickLeadFormValues } from '../leads/QuickLeadModal';
-import { DealFormModal, DealFormValues } from '../deals/DealFormModal';
-import { TaskFormModal, TaskFormValues } from '../tasks/TaskFormModal';
-import {
-  LogTouchpointModal,
-  TouchpointFormValues,
-} from '../activities/LogTouchpointModal';
+import type { QuickLeadFormValues } from '../leads/QuickLeadModal';
+import type { DealFormValues } from '../deals/DealFormModal';
+import type { TaskFormValues } from '../tasks/TaskFormModal';
+import type { TouchpointFormValues } from '../activities/LogTouchpointModal';
+
+const FloatingAiChatbot = lazy(() =>
+  import('../ai/FloatingAiChatbot').then((m) => ({ default: m.FloatingAiChatbot }))
+);
+const QuickLeadModal = lazy(() =>
+  import('../leads/QuickLeadModal').then((m) => ({ default: m.QuickLeadModal }))
+);
+const DealFormModal = lazy(() =>
+  import('../deals/DealFormModal').then((m) => ({ default: m.DealFormModal }))
+);
+const TaskFormModal = lazy(() =>
+  import('../tasks/TaskFormModal').then((m) => ({ default: m.TaskFormModal }))
+);
+const LogTouchpointModal = lazy(() =>
+  import('../activities/LogTouchpointModal').then((m) => ({ default: m.LogTouchpointModal }))
+);
 import { leadsService } from '../../services/leadsService';
 import { dealsService } from '../../services/dealsService';
 import { tasksService } from '../../services/tasksService';
@@ -56,13 +68,21 @@ export const AppLayout: React.FC = () => {
 
   const canManageSettings = hasPermission('settings.manage');
   const canCreateLead = hasPermission('leads.create');
-  const visibleShortcuts = QUICK_NAV_SHORTCUTS.filter(
-    (s) => s.to !== '/settings' || canManageSettings
-  );
+  const visibleShortcuts = QUICK_NAV_SHORTCUTS.filter((s) => {
+    if (s.to === '/deals') return hasPermission('deals.read');
+    if (s.to === '/leads') return hasPermission('leads.read');
+    if (s.to === '/contacts') return hasPermission('contacts.read');
+    if (s.to === '/companies') return hasPermission('companies.read');
+    if (s.to === '/tasks') return hasPermission('tasks.read');
+    if (s.to === '/reports') return hasPermission('reports.read');
+    if (s.to === '/settings') return canManageSettings;
+    return true;
+  });
 
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
+  const isFullscreenAiRoute = location.pathname === '/ai-assistant' || location.pathname === '/ai';
 
   useEffect(() => {
     setMobileOpen(false);
@@ -244,56 +264,78 @@ export const AppLayout: React.FC = () => {
           collapsed ? 'md:ml-18' : 'md:ml-64'
         }`}
       >
-        <div className="p-4 sm:p-5 lg:p-6 xl:px-7 max-w-[2400px] mx-auto w-full min-w-0">
+        <div
+          className={`p-4 sm:p-5 lg:p-6 xl:px-7 max-w-[2400px] mx-auto w-full min-w-0 ${
+            isFullscreenAiRoute ? '' : 'pb-24 sm:pb-24 lg:pb-24'
+          }`}
+        >
           <div key={currentOrg?.id || 'org_inbox_01'} className="min-w-0 w-full">
             <Outlet />
           </div>
         </div>
       </main>
 
-      <FloatingAiChatbot />
+      <Suspense fallback={null}>
+        <FloatingAiChatbot />
+      </Suspense>
 
-      <QuickLeadModal
-        isOpen={quickActionType === 'lead'}
-        currentUser={currentUser}
-        onClose={() => setQuickActionType(null)}
-        onSubmit={handleCreateLead}
-      />
+      {quickActionType === 'lead' && (
+        <Suspense fallback={null}>
+          <QuickLeadModal
+            isOpen={true}
+            currentUser={currentUser}
+            onClose={() => setQuickActionType(null)}
+            onSubmit={handleCreateLead}
+          />
+        </Suspense>
+      )}
 
-      <DealFormModal
-        isOpen={quickActionType === 'deal'}
-        mode="create"
-        companies={quickRefs.companies}
-        contacts={quickRefs.contacts}
-        owners={teamUsers}
-        defaultOwner={currentUser}
-        onClose={() => setQuickActionType(null)}
-        onSubmit={handleCreateDeal}
-      />
+      {quickActionType === 'deal' && (
+        <Suspense fallback={null}>
+          <DealFormModal
+            isOpen={true}
+            mode="create"
+            companies={quickRefs.companies}
+            contacts={quickRefs.contacts}
+            owners={teamUsers}
+            defaultOwner={currentUser}
+            onClose={() => setQuickActionType(null)}
+            onSubmit={handleCreateDeal}
+          />
+        </Suspense>
+      )}
 
-      <TaskFormModal
-        isOpen={quickActionType === 'task'}
-        mode="create"
-        leads={quickRefs.leads}
-        contacts={quickRefs.contacts}
-        companies={quickRefs.companies}
-        deals={quickRefs.deals}
-        owners={teamUsers}
-        defaultOwner={currentUser}
-        onClose={() => setQuickActionType(null)}
-        onSubmit={handleCreateTask}
-      />
+      {quickActionType === 'task' && (
+        <Suspense fallback={null}>
+          <TaskFormModal
+            isOpen={true}
+            mode="create"
+            leads={quickRefs.leads}
+            contacts={quickRefs.contacts}
+            companies={quickRefs.companies}
+            deals={quickRefs.deals}
+            owners={teamUsers}
+            defaultOwner={currentUser}
+            onClose={() => setQuickActionType(null)}
+            onSubmit={handleCreateTask}
+          />
+        </Suspense>
+      )}
 
-      <LogTouchpointModal
-        isOpen={quickActionType === 'activity'}
-        leads={quickRefs.leads}
-        contacts={quickRefs.contacts}
-        companies={quickRefs.companies}
-        deals={quickRefs.deals}
-        currentUser={currentUser}
-        onClose={() => setQuickActionType(null)}
-        onSubmit={handleCreateActivity}
-      />
+      {quickActionType === 'activity' && (
+        <Suspense fallback={null}>
+          <LogTouchpointModal
+            isOpen={true}
+            leads={quickRefs.leads}
+            contacts={quickRefs.contacts}
+            companies={quickRefs.companies}
+            deals={quickRefs.deals}
+            currentUser={currentUser}
+            onClose={() => setQuickActionType(null)}
+            onSubmit={handleCreateActivity}
+          />
+        </Suspense>
+      )}
 
       {/* Keyboard Shortcuts Cheat-Sheet Modal */}
       <Modal

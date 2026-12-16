@@ -411,4 +411,73 @@ function generateRemainingLeads(): Lead[] {
   return generated;
 }
 
-export const MOCK_LEADS: Lead[] = [...SHOWCASE_LEADS, ...generateRemainingLeads()];
+function generateCurrentPeriodLeads(): Lead[] {
+  const isoAgo = (daysAgo: number) =>
+    new Date(Date.now() - daysAgo * 86400000).toISOString();
+  return [
+    {
+      id: 'lead_cur_1',
+      organizationId: 'org_inbox_01',
+      name: 'Siddharth Malhotra',
+      companyName: 'Apex Mobility Systems',
+      email: 'siddharth.m@apexmobility.in',
+      phone: '+91 98201 44510',
+      source: 'Website',
+      status: 'Qualified',
+      leadScore: 93,
+      aiInsight: {
+        score: 93,
+        factors: [
+          'Requested multi-region SLA automation & RBAC security briefing',
+          'VP-level budget sponsor engaged for Q4 rollout',
+        ],
+        recommendedAction: 'Schedule commercial proposal review this week.',
+        lastEvaluatedAt: isoAgo(0),
+        intentLevel: 'High',
+      },
+      ownerId: 'usr_3',
+      ownerName: 'Vikramaditya Rao',
+      estimatedValue: 1650000,
+      title: 'VP of Revenue Operations',
+      location: 'Bengaluru, Karnataka',
+      notes: 'Evaluating Inbox CRM for 120 sales and support seats.',
+      createdAt: isoAgo(2),
+      updatedAt: isoAgo(0),
+    },
+    {
+      id: 'lead_cur_2',
+      organizationId: 'org_inbox_01',
+      name: 'Nandini Kulkarni',
+      companyName: 'Helios BioHealth Labs',
+      email: 'nandini.k@heliosbio.co.in',
+      phone: '+91 98450 33190',
+      source: 'Referral',
+      status: 'Contacted',
+      leadScore: 86,
+      aiInsight: {
+        score: 86,
+        factors: [
+          'Referred by existing customer Aura Cloud Infrastructure',
+          'Seeking omnichannel support ticket escalation & KB assistant',
+        ],
+        recommendedAction: 'Share healthcare compliance pack and book technical demo.',
+        lastEvaluatedAt: isoAgo(1),
+        intentLevel: 'High',
+      },
+      ownerId: 'usr_4',
+      ownerName: 'Rohan Mehta',
+      estimatedValue: 980000,
+      title: 'Head of Customer Experience',
+      location: 'Hyderabad, Telangana',
+      notes: 'High urgency around SLA breach alerting.',
+      createdAt: isoAgo(4),
+      updatedAt: isoAgo(1),
+    },
+  ];
+}
+
+export const MOCK_LEADS: Lead[] = [
+  ...generateCurrentPeriodLeads(),
+  ...SHOWCASE_LEADS,
+  ...generateRemainingLeads(),
+];

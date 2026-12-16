@@ -264,3 +264,148 @@ model Notification {
   @@index([organizationId, userId, createdAt], map: "notifications_org_user_created_idx")
   @@map("notifications")
 }
+
+model SupportTicket {
+  id                 String   @id
+  organizationId     String   @map("organization_id")
+  ticketNumber       String   @map("ticket_number") @db.VarChar(32)
+  subject            String   @db.VarChar(200)
+  description        String   @db.VarChar(4000)
+  category           String   @default("General") @db.VarChar(80)
+  priority           String   @default("Medium") @db.VarChar(24)
+  status             String   @default("Open") @db.VarChar(32)
+  slaHours           Int      @default(24) @map("sla_hours")
+  slaDueAt           String   @map("sla_due_at")
+  slaStatus          String   @default("On Track") @map("sla_status") @db.VarChar(24)
+  escalationLevel    Int      @default(0) @map("escalation_level")
+  escalatedAt        String?  @map("escalated_at")
+  escalationReason   String?  @map("escalation_reason") @db.VarChar(500)
+  assignedToId       String   @map("assigned_to_id")
+  assignedToName     String   @map("assigned_to_name")
+  relatedContactId   String?  @map("related_contact_id")
+  relatedContactName String?  @map("related_contact_name")
+  relatedCompanyId   String?  @map("related_company_id")
+  relatedCompanyName String?  @map("related_company_name")
+  relatedDealId      String?  @map("related_deal_id")
+  relatedDealName    String?  @map("related_deal_name")
+  sentiment          String?  @db.VarChar(24)
+  sentimentScore     Int?     @map("sentiment_score")
+  aiCategory         String?  @map("ai_category") @db.VarChar(80)
+  resolutionNotes    String?  @map("resolution_notes") @db.VarChar(2000)
+  resolvedAt         String?  @map("resolved_at")
+  resolutionHistory  Json     @default("[]") @map("resolution_history")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([organizationId, status, priority], map: "support_tickets_org_status_idx")
+  @@index([organizationId, createdAt], map: "support_tickets_org_created_idx")
+  @@map("support_tickets")
+}
+
+model MarketingSegment {
+  id            String   @id
+  organizationId String  @map("organization_id")
+  name          String   @db.VarChar(140)
+  description   String   @default("") @db.VarChar(500)
+  criteria      Json     @default("{}")
+  matchedCount  Int      @default(0) @map("matched_count")
+  createdByName String   @map("created_by_name") @db.VarChar(120)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([organizationId, createdAt], map: "marketing_segments_org_created_idx")
+  @@map("marketing_segments")
+}
+
+model MarketingCampaign {
+  id              String   @id
+  organizationId  String   @map("organization_id")
+  name            String   @db.VarChar(160)
+  channel         String   @default("Email") @db.VarChar(40)
+  status          String   @default("Draft") @db.VarChar(32)
+  segmentId       String?  @map("segment_id")
+  segmentName     String?  @map("segment_name")
+  budget          Float    @default(0)
+  audienceCount   Int      @default(0) @map("audience_count")
+  sentCount       Int      @default(0) @map("sent_count")
+  responseCount   Int      @default(0) @map("response_count")
+  conversionCount Int      @default(0) @map("conversion_count")
+  startDate       String   @map("start_date")
+  endDate         String?  @map("end_date")
+  ownerName       String   @map("owner_name")
+  notes           String?  @db.VarChar(2000)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([organizationId, status, createdAt], map: "marketing_campaigns_org_status_idx")
+  @@map("marketing_campaigns")
+}
+
+model WorkflowRule {
+  id                String   @id
+  organizationId    String   @map("organization_id")
+  name              String   @db.VarChar(140)
+  description       String   @default("") @db.VarChar(500)
+  trigger           String   @db.VarChar(64)
+  conditionField    String?  @map("condition_field") @db.VarChar(64)
+  conditionOperator String?  @map("condition_operator") @db.VarChar(24)
+  conditionValue    String?  @map("condition_value") @db.VarChar(140)
+  actionType        String   @map("action_type") @db.VarChar(64)
+  actionConfig      Json     @default("{}") @map("action_config")
+  enabled           Boolean  @default(true)
+  runCount          Int      @default(0) @map("run_count")
+  lastRunAt         String?  @map("last_run_at")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([organizationId, trigger, enabled], map: "workflow_rules_org_trigger_idx")
+  @@map("workflow_rules")
+}
+
+model ApiKey {
+  id             String   @id
+  organizationId String   @map("organization_id")
+  name           String   @db.VarChar(120)
+  prefix         String   @db.VarChar(32)
+  keyHash        String   @map("key_hash") @db.VarChar(128)
+  scopes         Json     @default("[]")
+  createdByName  String   @map("created_by_name") @db.VarChar(120)
+  lastUsedAt     String?  @map("last_used_at")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([organizationId, createdAt], map: "api_keys_org_created_idx")
+  @@map("api_keys")
+}
+
+model WebhookEndpoint {
+  id                 String   @id
+  organizationId     String   @map("organization_id")
+  name               String   @db.VarChar(120)
+  url                String   @db.VarChar(500)
+  events             Json     @default("[]")
+  secretPreview      String   @map("secret_preview") @db.VarChar(32)
+  enabled            Boolean  @default(true)
+  lastDeliveryStatus String?  @map("last_delivery_status") @db.VarChar(64)
+  lastDeliveryAt     String?  @map("last_delivery_at")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([organizationId, createdAt], map: "webhook_endpoints_org_created_idx")
+  @@map("webhook_endpoints")
+}
+
+model KnowledgeArticle {
+  id             String   @id
+  organizationId String   @map("organization_id")
+  title          String   @db.VarChar(200)
+  category       String   @default("General") @db.VarChar(80)
+  content        String   @db.VarChar(10000)
+  tags           Json     @default("[]")
+  status         String   @default("Published") @db.VarChar(24)
+  authorName     String   @map("author_name") @db.VarChar(120)
+  views          Int      @default(0)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([organizationId, category, status], map: "knowledge_articles_org_cat_idx")
+  @@map("knowledge_articles")
+}

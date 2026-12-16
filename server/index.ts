@@ -20,6 +20,9 @@ import reportsRoutes from './routes/reports';
 import aiRoutes from './routes/ai';
 import settingsRoutes from './routes/settings';
 import notificationsRoutes from './routes/notifications';
+import ticketsRoutes from './routes/tickets';
+import marketingRoutes from './routes/marketing';
+import enterpriseRoutes from './routes/enterprise';
 import { authenticateToken, requireRole } from './middleware/auth';
 import { gzipCompression } from './middleware/compression';
 import {
@@ -168,6 +171,9 @@ app.use('/api/reports', authenticateToken, requireDatabase, reportsRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/notifications', notificationsRoutes);
+app.use('/api/tickets', ticketsRoutes);
+app.use('/api/marketing', marketingRoutes);
+app.use('/api/enterprise', enterpriseRoutes);
 
 // Admin Database Re-seed Endpoint (opt-in only via ENABLE_DEMO_SEED=true)
 app.post(

@@ -2,15 +2,20 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { InboxLogo } from '../common/InboxLogo';
-import { Role } from '../../types';
+import { Permission, Role } from '../../types';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
   allowedRoles?: Role[];
+  requiredPermission?: Permission;
 }
 
-export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles }) => {
-  const { isAuthenticated, isLoading, role } = useAuth();
+export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
+  children,
+  allowedRoles,
+  requiredPermission,
+}) => {
+  const { isAuthenticated, isLoading, role, hasPermission } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -34,6 +39,10 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
   }
 
   if (allowedRoles && !allowedRoles.includes(role)) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  if (requiredPermission && !hasPermission(requiredPermission)) {
     return <Navigate to="/dashboard" replace />;
   }
 

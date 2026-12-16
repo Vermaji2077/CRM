@@ -1,0 +1,224 @@
+import { describe, it, expect, beforeAll } from '@jest/globals';
+import request from 'supertest';
+import app from '../../server/index';
+
+describe('Enterprise CRM Modules (Support, Marketing, Automation, KB & AI)', () => {
+  let superAdminToken = '';
+  let salesToken = '';
+  let supportToken = '';
+  let marketingToken = '';
+
+  beforeAll(async () => {
+    const adminLogin = await request(app).post('/api/auth/login').send({
+      email: 'admin@inboxinfotech.com',
+      password: 'admin@inbox2025',
+      targetRole: 'admin',
+    });
+    expect(adminLogin.status).toBe(200);
+    superAdminToken = adminLogin.body.data.token;
+
+    const salesLogin = await request(app).post('/api/auth/login').send({
+      email: 'sales@inboxinfotech.com',
+      password: 'sales@inbox2025',
+      targetRole: 'user',
+    });
+    expect(salesLogin.status).toBe(200);
+    salesToken = salesLogin.body.data.token;
+
+    const supReg = await request(app)
+      .post('/api/auth/register')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({
+        name: 'Support Lead QA',
+        email: `support_qa_${Date.now()}@inboxinfotech.com`,
+        password: 'Password@123',
+        role: 'Support Executive',
+      });
+    expect(supReg.status).toBe(201);
+    supportToken = supReg.body.data.token;
+
+    const mktReg = await request(app)
+      .post('/api/auth/register')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({
+        name: 'Marketing Lead QA',
+        email: `marketing_qa_${Date.now()}@inboxinfotech.com`,
+        password: 'Password@123',
+        role: 'Marketing Executive',
+      });
+    expect(mktReg.status).toBe(201);
+    marketingToken = mktReg.body.data.token;
+  });
+
+  it('supports Ticket lifecycle: AI classify, create, escalate, resolve, and RBAC guards', async () => {
+    const classify = await request(app)
+      .post('/api/ai/classify-ticket')
+      .set('Authorization', `Bearer ${supportToken}`)
+      .send({
+        subject: 'Urgent SAML SSO login 403 outage',
+        description: 'Production users are blocked on Okta SAML authentication.',
+      });
+    expect(classify.status).toBe(200);
+    expect(classify.body.data.category).toBe('Authentication & SSO');
+    expect(classify.body.data.priority).toBe('Urgent');
+
+    const createRes = await request(app)
+      .post('/api/tickets')
+      .set('Authorization', `Bearer ${supportToken}`)
+      .send({
+        subject: 'Urgent SAML SSO login 403 outage',
+        description: 'Production users blocked.',
+        priority: 'Urgent',
+        assignedToId: 'usr_2',
+        assignedToName: 'Ananya Sharma',
+      });
+    expect(createRes.status).toBe(201);
+    const ticketId = createRes.body.data.id;
+    expect(createRes.body.data.slaHours).toBe(2);
+    expect(createRes.body.data.assignedToName).toBe('Ananya Sharma');
+
+    const reassignRes = await request(app)
+      .put(`/api/tickets/${ticketId}`)
+      .set('Authorization', `Bearer ${supportToken}`)
+      .send({ assignedToId: 'usr_11', assignedToName: 'Priya Menon' });
+    expect(reassignRes.status).toBe(200);
+    expect(reassignRes.body.data.assignedToName).toBe('Priya Menon');
+
+    const escRes = await request(app)
+      .post(`/api/tickets/${ticketId}/escalate`)
+      .set('Authorization', `Bearer ${supportToken}`)
+      .send({ reason: 'Escalating to L2 Identity Engineering' });
+    expect(escRes.status).toBe(200);
+    expect(escRes.body.data.status).toBe('Escalated');
+    expect(escRes.body.data.escalationLevel).toBe(1);
+
+    const resolveRes = await request(app)
+      .post(`/api/tickets/${ticketId}/resolve`)
+      .set('Authorization', `Bearer ${supportToken}`)
+      .send({ resolutionNotes: 'Rotated IdP certificate and verified SSO login.' });
+    expect(resolveRes.status).toBe(200);
+    expect(resolveRes.body.data.status).toBe('Resolved');
+    expect(resolveRes.body.data.resolutionHistory.length).toBeGreaterThanOrEqual(3);
+
+    // Support Executive cannot delete tickets or create marketing campaigns
+    const deniedDel = await request(app)
+      .delete(`/api/tickets/${ticketId}`)
+      .set('Authorization', `Bearer ${supportToken}`);
+    expect(deniedDel.status).toBe(403);
+
+    const deniedCampaign = await request(app)
+      .post('/api/marketing/campaigns')
+      .set('Authorization', `Bearer ${supportToken}`)
+      .send({ name: 'Unauthorized Campaign' });
+    expect(deniedCampaign.status).toBe(403);
+  });
+
+  it('supports Marketing Segmentation & Campaigns for Marketing Executive', async () => {
+    const previewRes = await request(app)
+      .post('/api/marketing/segments/preview')
+      .set('Authorization', `Bearer ${marketingToken}`)
+      .send({ criteria: { entity: 'Lead', minLeadScore: 60 } });
+    expect(previewRes.status).toBe(200);
+    expect(typeof previewRes.body.data.count).toBe('number');
+
+    const segRes = await request(app)
+      .post('/api/marketing/segments')
+      .set('Authorization', `Bearer ${marketingToken}`)
+      .send({
+        name: 'Warm Enterprise Leads QA',
+        criteria: { entity: 'Lead', minLeadScore: 60 },
+      });
+    expect(segRes.status).toBe(201);
+
+    const cmpRes = await request(app)
+      .post('/api/marketing/campaigns')
+      .set('Authorization', `Bearer ${marketingToken}`)
+      .send({
+        name: 'Enterprise Renewal Push QA',
+        channel: 'Email',
+        status: 'Active',
+        segmentId: segRes.body.data.id,
+        segmentName: segRes.body.data.name,
+        budget: 50000,
+      });
+    expect(cmpRes.status).toBe(201);
+    expect(cmpRes.body.data.status).toBe('Active');
+  });
+
+  it('supports Workflows, API Keys, Webhooks, Knowledge Base RAG, Sentiment, Summarization & Churn AI', async () => {
+    const wfRes = await request(app)
+      .post('/api/enterprise/workflows')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({
+        name: 'QA Auto Task Workflow',
+        trigger: 'lead.created',
+        actionType: 'send_notification',
+      });
+    expect(wfRes.status).toBe(201);
+
+    const execRes = await request(app)
+      .post(`/api/enterprise/workflows/${wfRes.body.data.id}/execute`)
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({});
+    expect(execRes.status).toBe(200);
+    expect(execRes.body.data.runCount).toBe(1);
+
+    const keyRes = await request(app)
+      .post('/api/enterprise/api-keys')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({ name: 'QA Sync Key', scopes: ['leads:read'] });
+    expect(keyRes.status).toBe(201);
+    expect(keyRes.body.data.rawKey).toMatch(/^ibx_live_/);
+
+    // X-API-Key authenticates against /api/tickets
+    const apiKeyAuthRes = await request(app)
+      .get('/api/tickets')
+      .set('X-API-Key', keyRes.body.data.rawKey);
+    expect(apiKeyAuthRes.status).toBe(200);
+
+    // Sales role cannot read API keys
+    const deniedKeys = await request(app)
+      .get('/api/enterprise/api-keys')
+      .set('Authorization', `Bearer ${salesToken}`);
+    expect(deniedKeys.status).toBe(403);
+
+    const kbCreate = await request(app)
+      .post('/api/enterprise/knowledge')
+      .set('Authorization', `Bearer ${supportToken}`)
+      .send({
+        title: 'Webhook Verification Guide',
+        category: 'Product Docs',
+        content: 'Verify outbound webhooks using the whsec HMAC signature header.',
+        tags: ['webhook', 'security'],
+      });
+    expect(kbCreate.status).toBe(201);
+
+    const kbAsk = await request(app)
+      .post('/api/ai/kb-ask')
+      .set('Authorization', `Bearer ${salesToken}`)
+      .send({ question: 'How do I verify outbound webhooks?' });
+    expect(kbAsk.status).toBe(200);
+    expect(kbAsk.body.data.text).toContain('Webhook Verification Guide');
+
+    const sentRes = await request(app)
+      .post('/api/ai/sentiment')
+      .set('Authorization', `Bearer ${supportToken}`)
+      .send({ text: 'Your checkout API has been failing and we are blocked and frustrated.' });
+    expect(sentRes.status).toBe(200);
+    expect(sentRes.body.data.sentiment).toBe('Negative');
+
+    const sumRes = await request(app)
+      .post('/api/ai/summarize-conversation')
+      .set('Authorization', `Bearer ${supportToken}`)
+      .send({ title: 'SSO Outage', text: 'Customer reported 403 on Okta SAML.\nSupport rotated cert.' });
+    expect(sumRes.status).toBe(200);
+    expect(sumRes.body.data.text).toContain('SSO Outage');
+
+    const churnRes = await request(app)
+      .post('/api/ai/churn-prediction')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({});
+    expect(churnRes.status).toBe(200);
+    expect(churnRes.body.data.text).toContain('Predictive Customer Churn');
+  });
+});

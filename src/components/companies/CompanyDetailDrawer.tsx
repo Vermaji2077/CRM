@@ -1,25 +1,31 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  ArrowUpRight,
   Briefcase,
   Building2,
   CheckSquare,
   DollarSign,
   Edit,
   ExternalLink,
+  LifeBuoy,
   Mail,
   MapPin,
   PhoneCall,
   Users2,
 } from 'lucide-react';
-import { Company, Contact, Deal, Role } from '../../types';
+import { Company, Contact, Deal, Role, SupportTicket } from '../../types';
+import { useAuth } from '../../context/AuthContext';
+import { ticketsService } from '../../services/ticketsService';
 import { Avatar } from '../common/Avatar';
 import { Drawer } from '../common/Drawer';
 import { LoadingSkeleton } from '../common/LoadingSkeleton';
 import { StatusBadge } from '../common/StatusBadge';
+import { PRIORITY_BADGE, SLA_BADGE } from '../tickets/TicketBadges';
 import { formatCompanyAnnualRevenue } from '../../utils/companyRevenue';
 
-export type CompanyDrawerTab = 'overview' | 'contacts' | 'deals';
+export type CompanyDrawerTab = 'overview' | 'contacts' | 'deals' | 'tickets';
 
 interface CompanyDetailDrawerProps {
   isOpen: boolean;
@@ -39,7 +45,7 @@ interface CompanyDetailDrawerProps {
   onQuickTask: (comp: Company) => void;
 }
 
-export const CompanyDetailDrawer: React.FC<CompanyDetailDrawerProps> = ({
+export const CompanyDetailDrawer: React.FC<CompanyDetailDrawerProps> = React.memo(({
   isOpen,
   onClose,
   company,
@@ -56,20 +62,73 @@ export const CompanyDetailDrawer: React.FC<CompanyDetailDrawerProps> = ({
   onLogCall,
   onQuickTask,
 }) => {
+  const navigate = useNavigate();
+  const { hasPermission } = useAuth();
+  const canReadDeals = hasPermission('deals.read');
+  const canReadTickets = hasPermission('tickets.read');
+  const canCreateTicket = hasPermission('tickets.create');
+  const [associatedTickets, setAssociatedTickets] = useState<SupportTicket[]>([]);
+  const [ticketsLoading, setTicketsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen || !company?.name || !canReadTickets) {
+      setAssociatedTickets([]);
+      return;
+    }
+    let cancelled = false;
+    setTicketsLoading(true);
+    ticketsService
+      .getTickets({ search: company.name })
+      .then((res) => {
+        if (!cancelled && res.success && Array.isArray(res.data)) {
+          const target = company.name.trim().toLowerCase();
+          setAssociatedTickets(
+            res.data.filter(
+              (t) =>
+                (t.relatedCompanyName || '').trim().toLowerCase() === target ||
+                (t.subject || '').toLowerCase().includes(target)
+            )
+          );
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setAssociatedTickets([]);
+      })
+      .finally(() => {
+        if (!cancelled) setTicketsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, company?.name, canReadTickets]);
+
   const totalPipelineValue = associatedDeals.reduce((sum, d) => sum + (d.value || 0), 0);
 
   const tabs: Array<{ id: CompanyDrawerTab; label: string; icon: React.ReactNode }> = [
     { id: 'overview', label: 'Overview', icon: <Briefcase className="w-3.5 h-3.5" /> },
     {
       id: 'contacts',
-      label: `Associated Contacts (${associatedContacts.length})`,
+      label: `Contacts (${associatedContacts.length})`,
       icon: <Users2 className="w-3.5 h-3.5" />,
     },
-    {
-      id: 'deals',
-      label: `Associated Deals (${associatedDeals.length})`,
-      icon: <DollarSign className="w-3.5 h-3.5" />,
-    },
+    ...(canReadDeals
+      ? [
+          {
+            id: 'deals' as CompanyDrawerTab,
+            label: `Deals (${associatedDeals.length})`,
+            icon: <DollarSign className="w-3.5 h-3.5" />,
+          },
+        ]
+      : []),
+    ...(canReadTickets
+      ? [
+          {
+            id: 'tickets' as CompanyDrawerTab,
+            label: `Tickets (${associatedTickets.length})`,
+            icon: <LifeBuoy className="w-3.5 h-3.5" />,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -145,17 +204,31 @@ export const CompanyDetailDrawer: React.FC<CompanyDetailDrawerProps> = ({
                 <button
                   type="button"
                   onClick={() => onQuickTask(company)}
-                  className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold flex items-center gap-1.5 transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <CheckSquare className="w-3.5 h-3.5 text-indigo-500" />
                   <span>+ Add Task</span>
+                </button>
+              )}
+
+              {canCreateTicket && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    navigate(`/tickets?new=1&company=${encodeURIComponent(company.name)}`);
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <LifeBuoy className="w-3.5 h-3.5" />
+                  <span>+ Raise Ticket</span>
                 </button>
               )}
             </div>
           </div>
 
           {/* Drawer Tabs */}
-          <div className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800">
+          <div className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800 overflow-x-auto">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
@@ -299,23 +372,28 @@ export const CompanyDetailDrawer: React.FC<CompanyDetailDrawerProps> = ({
                       {associatedContacts.map((contact) => (
                         <div
                           key={contact.id}
-                          className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-between gap-3 hover:border-blue-300 dark:hover:border-blue-700 transition-colors"
+                          onClick={() => {
+                            onClose();
+                            navigate(`/contacts?open=${encodeURIComponent(contact.id)}`);
+                          }}
+                          className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-between gap-3 hover:border-blue-400 dark:hover:border-blue-600 transition-colors cursor-pointer group"
                         >
-                          <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
                             <Avatar name={contact.name} size="md" />
-                            <div>
-                              <p className="font-bold text-slate-900 dark:text-white">
-                                {contact.name}
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center gap-1">
+                                <span className="truncate">{contact.name}</span>
+                                <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                               </p>
-                              <p className="text-slate-500 text-[11px]">{contact.jobTitle}</p>
+                              <p className="text-slate-500 text-[11px] truncate">{contact.jobTitle}</p>
                               <div className="flex items-center gap-3 mt-1 text-[11px] text-slate-400">
-                                <span className="font-mono">{contact.email}</span>
+                                <span className="font-mono truncate">{contact.email}</span>
                                 {contact.phone && <span className="font-mono">{contact.phone}</span>}
                               </div>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
                             {role !== 'Viewer' && (
                               <button
                                 type="button"
@@ -380,10 +458,17 @@ export const CompanyDetailDrawer: React.FC<CompanyDetailDrawerProps> = ({
                       {associatedDeals.map((deal) => (
                         <div
                           key={deal.id}
-                          className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-between gap-3 hover:border-blue-300 transition-colors"
+                          onClick={() => {
+                            onClose();
+                            navigate(`/deals?open=${encodeURIComponent(deal.id)}`);
+                          }}
+                          className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-between gap-3 hover:border-blue-400 dark:hover:border-blue-600 transition-colors cursor-pointer group"
                         >
                           <div>
-                            <p className="font-bold text-slate-900 dark:text-white">{deal.name}</p>
+                            <p className="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center gap-1">
+                              <span>{deal.name}</span>
+                              <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                            </p>
                             <div className="flex items-center gap-2 mt-1">
                               <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
                                 {deal.stage}
@@ -409,10 +494,92 @@ export const CompanyDetailDrawer: React.FC<CompanyDetailDrawerProps> = ({
                   )}
                 </div>
               )}
+
+              {drawerTab === 'tickets' && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      Support cases for {company.name}
+                    </span>
+                    {canCreateTicket && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          navigate(`/tickets?new=1&company=${encodeURIComponent(company.name)}`);
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold cursor-pointer"
+                      >
+                        + Raise Ticket
+                      </button>
+                    )}
+                  </div>
+
+                  {ticketsLoading ? (
+                    <LoadingSkeleton count={3} />
+                  ) : associatedTickets.length === 0 ? (
+                    <div className="p-6 text-center rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
+                      <LifeBuoy className="w-8 h-8 text-slate-400 mx-auto mb-2" />
+                      <p className="font-semibold text-slate-700 dark:text-slate-300">
+                        No support tickets found
+                      </p>
+                      <p className="text-slate-500 mt-1 text-[11px]">
+                        This account currently has zero logged support tickets.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {associatedTickets.map((tkt) => (
+                        <button
+                          key={tkt.id}
+                          type="button"
+                          onClick={() => {
+                            onClose();
+                            navigate(`/tickets?open=${encodeURIComponent(tkt.id)}`);
+                          }}
+                          className="w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-400 transition-colors cursor-pointer group space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-[11px] font-semibold text-blue-600">
+                                {tkt.ticketNumber}
+                              </span>
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                                  PRIORITY_BADGE[tkt.priority] || ''
+                                }`}
+                              >
+                                {tkt.priority}
+                              </span>
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                                  SLA_BADGE[tkt.slaStatus] || ''
+                                }`}
+                              >
+                                {tkt.slaStatus}
+                              </span>
+                            </div>
+                            <span className="text-[10px] font-semibold text-slate-500 flex items-center gap-1">
+                              <span>{tkt.status}</span>
+                              <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                            </span>
+                          </div>
+                          <p className="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                            {tkt.subject}
+                          </p>
+                          <p className="text-[11px] text-slate-500">
+                            Assignee: {tkt.assignedToName} • Category: {tkt.category}
+                          </p>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>
       )}
     </Drawer>
   );
-};
+});

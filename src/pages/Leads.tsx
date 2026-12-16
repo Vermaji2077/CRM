@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Plus,
   Download,
+  Upload,
   LayoutList,
   LayoutGrid,
   SlidersHorizontal,
@@ -31,6 +32,7 @@ import { LeadFormModal, LeadFormValues } from '../components/leads/LeadFormModal
 import { LeadDetailDrawer } from '../components/leads/LeadDetailDrawer';
 import { LeadScoreModal } from '../components/leads/LeadScoreModal';
 import { ConvertLeadModal } from '../components/leads/ConvertLeadModal';
+import { BulkImportModal } from '../components/common/BulkImportModal';
 import { buildCsvString, triggerCsvDownload } from '../utils/csvExport';
 
 export const Leads: React.FC = () => {
@@ -42,6 +44,7 @@ export const Leads: React.FC = () => {
   const initialSource = (searchParams.get('source') as LeadSource) || 'All';
 
   const [leads, setLeads] = useState<Lead[]>([]);
+  const [isBulkImportOpen, setIsBulkImportOpen] = useState(false);
   const [totalLeads, setTotalLeads] = useState(0);
   const [loading, setLoading] = useState(true);
 
@@ -542,6 +545,17 @@ export const Leads: React.FC = () => {
               </button>
             )}
 
+            {hasPermission('import.execute') && (
+              <button
+                type="button"
+                onClick={() => setIsBulkImportOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg shadow-xs transition-colors cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Import CSV</span>
+              </button>
+            )}
+
             {hasPermission('reports.export') && (
               <button
                 type="button"
@@ -728,6 +742,15 @@ export const Leads: React.FC = () => {
         }}
         lead={editingLead}
         onSubmit={handleSaveLead}
+      />
+
+      <BulkImportModal
+        isOpen={isBulkImportOpen}
+        onClose={() => setIsBulkImportOpen(false)}
+        entity="Lead"
+        onImported={() => {
+          void fetchLeads();
+        }}
       />
 
       {/* Confirm Deletion Dialog */}

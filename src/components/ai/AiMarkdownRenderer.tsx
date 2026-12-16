@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Copy, Check, Mail } from 'lucide-react';
 
 interface AiMarkdownRendererProps {
-  text: string;
+  text?: string;
 }
 
 function renderInlineFormatting(line: string): React.ReactNode[] {
@@ -36,10 +36,10 @@ function renderInlineFormatting(line: string): React.ReactNode[] {
   });
 }
 
-export const AiMarkdownRenderer: React.FC<AiMarkdownRendererProps> = ({ text }) => {
+export const AiMarkdownRenderer: React.FC<AiMarkdownRendererProps> = ({ text = '' }) => {
   const [copiedBlockIndex, setCopiedBlockIndex] = useState<number | null>(null);
 
-  const segments = text.split(/(```[\s\S]*?```)/g);
+  const segments = (text || '').split(/(```[\s\S]*?```)/g);
 
   const handleCopyBlock = async (idx: number, content: string) => {
     const clean = content.trim();

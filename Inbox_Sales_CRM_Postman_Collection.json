@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Inbox Sales CRM — Complete API Suite (Neon PostgreSQL + Performance + Automated Tests)",
-    "description": "Complete Postman collection for Inbox Sales CRM covering Auth/RBAC, Companies, Contacts, Leads + Atomic Conversion, Deals/Kanban, Tasks, Activities, Single-RTT Reports & Nav-Counts, Role-Aware Multi-Turn AI Copilot, Governance Settings, Notifications, Cache HIT (<300ms) checks, and SLA assertions.",
+    "description": "Complete Postman collection for Inbox Sales CRM covering Auth/RBAC (7 roles), Companies, Contacts, Leads + Atomic Conversion, Deals/Kanban, Tasks, Activities, Reports & Nav-Counts, AI Copilot + Ticket Classification + Sentiment + Summary + Churn + KB AI, Support Tickets & SLAs, Marketing & Segments, Knowledge Base & Bulk Import, Workflow Automation + API Keys + Webhooks, Governance Settings, Notifications, Cache HIT (<300ms) checks, and self-cleaning teardown.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -158,6 +158,46 @@
     },
     {
       "key": "notificationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdTicketId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdSegmentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdCampaignId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdArticleId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdWorkflowId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdApiKeyId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdWebhookId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdImportedLeadId",
       "value": "",
       "type": "string"
     }
@@ -2449,6 +2489,174 @@
             },
             "url": "{{baseUrl}}/api/ai/risk-analysis"
           }
+        },
+        {
+          "name": "AI Ticket Auto-Classification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns category, priority, and rationale', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.category).to.be.a('string').and.not.empty;",
+                  "  pm.expect(['Urgent', 'High', 'Medium', 'Low']).to.include(json.data.priority);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/ai/classify-ticket",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Production SSO outage blocking 40 users\",\n  \"description\": \"Our SAML assertion fails after key rotation and login is down.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "AI Sentiment Analysis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns sentiment label and score', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(['Positive', 'Neutral', 'Negative']).to.include(json.data.sentiment);",
+                  "  pm.expect(json.data.score).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/ai/sentiment",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Customer reported frustrating delay on invoice reconciliation but praised our engineer for fast diagnostics.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "AI Conversation Summarization",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns concise summary Markdown', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.text).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/ai/summarize-conversation",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"TKT-1042: Enterprise API sync\",\n  \"text\": \"Customer noticed rate limits at 500 req/min. Support enabled burst quota and confirmed green webhook sync.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "AI Predictive Churn Forecast",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns churn risk prediction Markdown', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.text).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/ai/churn-prediction",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "AI Knowledge Base RAG Assistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns grounded answer and cited sources array', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.text).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.data.sources).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/ai/kb-ask",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"What is the SLA target and escalation procedure for urgent tickets?\"\n}"
+            }
+          }
         }
       ]
     },
@@ -2805,7 +3013,896 @@
       ]
     },
     {
-      "name": "13. Maintenance (Opt-In Seed Only)",
+      "name": "13. Support & Ticket Management",
+      "item": [
+        {
+          "name": "Get Support SLA Summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns support SLA metrics', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.slaComplianceRate).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tickets/summary"
+          }
+        },
+        {
+          "name": "List Support Tickets",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns support tickets array', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tickets"
+          }
+        },
+        {
+          "name": "List Support Tickets — Cache HIT (<300ms)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Served from response cache (X-Cache: HIT)', function () {",
+                  "  pm.expect(pm.response.headers.get('X-Cache')).to.eql('HIT');",
+                  "});",
+                  "pm.test('Cache HIT completes strictly under 300ms', function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(300);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tickets"
+          }
+        },
+        {
+          "name": "Create Support Ticket",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Ticket created with SLA hours and ticketNumber', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.id).to.be.a('string');",
+                  "  pm.expect(json.data.ticketNumber).to.be.a('string');",
+                  "  pm.variables.set('createdTicketId', json.data.id);",
+                  "  pm.collectionVariables.set('createdTicketId', json.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/tickets",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"QA Ticket {{$guid}}\",\n  \"description\": \"Automated Postman ticket verification with SLA computation.\",\n  \"category\": \"Technical\",\n  \"priority\": \"High\",\n  \"relatedCompanyName\": \"Inbox Infotech Demo\",\n  \"relatedContactName\": \"Priya Menon\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Support Ticket",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Ticket status updated to In Progress', function () {",
+                  "  pm.expect(pm.response.json().data.status).to.eql('In Progress');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/tickets/{{createdTicketId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"In Progress\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Escalate Support Ticket",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Ticket escalated with level >= 1', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.status).to.eql('Escalated');",
+                  "  pm.expect(json.data.escalationLevel).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/tickets/{{createdTicketId}}/escalate",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"QA escalation simulation for L1 engineering tier\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Resolve Support Ticket",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Ticket resolved and recorded in resolutionHistory', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.status).to.eql('Resolved');",
+                  "  pm.expect(json.data.resolutionHistory).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/tickets/{{createdTicketId}}/resolve",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolutionNotes\": \"Root cause verified and patched cleanly during QA run.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Support Ticket (Cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('QA ticket cleaned up', function () { pm.expect(pm.response.json().success).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/tickets/{{createdTicketId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Marketing & Customer Segments",
+      "item": [
+        {
+          "name": "Get Marketing Summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns marketing metrics', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.totalSegments).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/marketing/summary"
+          }
+        },
+        {
+          "name": "Preview Dynamic Segment Criteria",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns audience match count and sample records', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.count).to.be.a('number');",
+                  "  pm.expect(json.data.sample).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/marketing/segments/preview",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"criteria\": {\n    \"entity\": \"Lead\",\n    \"minLeadScore\": 60\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Customer Segment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Segment saved with matchedCount', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.variables.set('createdSegmentId', json.data.id);",
+                  "  pm.collectionVariables.set('createdSegmentId', json.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/marketing/segments",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA Segment {{$guid}}\",\n  \"description\": \"High-intent leads >= 70 score\",\n  \"criteria\": {\n    \"entity\": \"Lead\",\n    \"minLeadScore\": 70\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "List Customer Segments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns segments array', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/marketing/segments"
+          }
+        },
+        {
+          "name": "Create Marketing Campaign",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Campaign created', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.variables.set('createdCampaignId', json.data.id);",
+                  "  pm.collectionVariables.set('createdCampaignId', json.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/marketing/campaigns",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA Campaign {{$guid}}\",\n  \"channel\": \"Email\",\n  \"status\": \"Active\",\n  \"segmentId\": \"{{createdSegmentId}}\",\n  \"budget\": 75000\n}"
+            }
+          }
+        },
+        {
+          "name": "List Marketing Campaigns",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns campaigns array', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/marketing/campaigns"
+          }
+        },
+        {
+          "name": "Pause Marketing Campaign",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Campaign paused', function () { pm.expect(pm.response.json().data.status).to.eql('Paused'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/marketing/campaigns/{{createdCampaignId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Paused\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Marketing Campaign (Cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('QA campaign cleaned up', function () { pm.expect(pm.response.json().success).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/marketing/campaigns/{{createdCampaignId}}"
+          }
+        },
+        {
+          "name": "Delete Customer Segment (Cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('QA segment cleaned up', function () { pm.expect(pm.response.json().success).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/marketing/segments/{{createdSegmentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. Knowledge Base & Bulk Import",
+      "item": [
+        {
+          "name": "Publish Knowledge Base Article",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Article published', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.variables.set('createdArticleId', json.data.id);",
+                  "  pm.collectionVariables.set('createdArticleId', json.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/enterprise/knowledge",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"QA Runbook {{$guid}}\",\n  \"category\": \"Support SOP\",\n  \"content\": \"Standard operating steps for enterprise SLA verification and escalations.\",\n  \"tags\": [\n    \"qa\",\n    \"sla\",\n    \"sop\"\n  ],\n  \"status\": \"Published\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Knowledge Base Articles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns articles array', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/enterprise/knowledge"
+          }
+        },
+        {
+          "name": "Update Knowledge Base Article",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Article updated', function () { pm.expect(pm.response.json().success).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/enterprise/knowledge/{{createdArticleId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"incrementView\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Knowledge Base Article (Cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('QA article cleaned up', function () { pm.expect(pm.response.json().success).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/enterprise/knowledge/{{createdArticleId}}"
+          }
+        },
+        {
+          "name": "Bulk Import Leads (JSON/CSV Payload)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Imported 1 Lead cleanly', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.importedCount).to.eql(1);",
+                  "  if (json.data.createdIds && json.data.createdIds[0]) {",
+                  "    pm.variables.set('createdImportedLeadId', json.data.createdIds[0]);",
+                  "    pm.collectionVariables.set('createdImportedLeadId', json.data.createdIds[0]);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/enterprise/import/bulk",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entity\": \"Lead\",\n  \"records\": [\n    {\n      \"name\": \"QA Bulk Lead {{$guid}}\",\n      \"companyName\": \"QA Automation Corp\",\n      \"email\": \"bulk.qa.{{$guid}}@example.com\",\n      \"phone\": \"+91 98000 00001\",\n      \"source\": \"Website\",\n      \"status\": \"New\",\n      \"leadScore\": 78,\n      \"estimatedValue\": 250000\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Cleanup Imported Bulk Lead",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Imported lead hard-deleted', function () { pm.expect(pm.response.json().success).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/leads/{{createdImportedLeadId}}?hard=true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "16. Workflows, API Keys & Webhooks",
+      "item": [
+        {
+          "name": "Create Workflow Rule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Workflow saved', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.variables.set('createdWorkflowId', json.data.id);",
+                  "  pm.collectionVariables.set('createdWorkflowId', json.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/enterprise/workflows",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA High-Score Lead Alert {{$guid}}\",\n  \"trigger\": \"lead.high_score\",\n  \"conditionField\": \"leadScore\",\n  \"conditionOperator\": \"gte\",\n  \"conditionValue\": \"80\",\n  \"actionType\": \"send_notification\",\n  \"actionConfig\": {\n    \"title\": \"High Score Lead Detected\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "List Workflow Rules",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns workflow rules array', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/enterprise/workflows"
+          }
+        },
+        {
+          "name": "Execute Workflow Rule Test Run",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Workflow executed and incremented runCount', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.runCount).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/enterprise/workflows/{{createdWorkflowId}}/execute",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Delete Workflow Rule (Cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('QA workflow deleted', function () { pm.expect(pm.response.json().success).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/enterprise/workflows/{{createdWorkflowId}}"
+          }
+        },
+        {
+          "name": "Generate Scoped API Key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Returns rawKey once and hashed prefix record', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.rawKey).to.include('ibx_live_');",
+                  "  pm.variables.set('createdApiKeyId', json.data.id);",
+                  "  pm.collectionVariables.set('createdApiKeyId', json.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/enterprise/api-keys",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA Integration Key {{$guid}}\",\n  \"scopes\": [\n    \"leads:read\",\n    \"tickets:read\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "List API Keys",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns redacted API key list', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/enterprise/api-keys"
+          }
+        },
+        {
+          "name": "Revoke API Key (Cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('QA API key revoked', function () { pm.expect(pm.response.json().success).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/enterprise/api-keys/{{createdApiKeyId}}"
+          }
+        },
+        {
+          "name": "Register Outbound Webhook",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Webhook registered with secret preview', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.variables.set('createdWebhookId', json.data.id);",
+                  "  pm.collectionVariables.set('createdWebhookId', json.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/enterprise/webhooks",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA Webhook {{$guid}}\",\n  \"url\": \"https://example.com/webhooks/crm-qa\",\n  \"events\": [\n    \"lead.created\",\n    \"ticket.sla_breached\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Test Outbound Webhook Ping",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Webhook test ping recorded', function () { pm.expect(pm.response.json().success).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/enterprise/webhooks/{{createdWebhookId}}/test",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Delete Outbound Webhook (Cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('QA webhook deleted', function () { pm.expect(pm.response.json().success).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/enterprise/webhooks/{{createdWebhookId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "17. Maintenance (Opt-In Seed Only)",
       "item": [
         {
           "name": "Reset Demo Database (Super Admin + Opt-in)",

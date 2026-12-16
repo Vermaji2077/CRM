@@ -17,6 +17,10 @@ import {
   ShieldAlert,
   LogOut,
   X,
+  LifeBuoy,
+  Megaphone,
+  BookOpen,
+  Workflow,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useAuth } from '../../context/AuthContext';
@@ -58,6 +62,28 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
 
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);
+  const asideRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const aside = asideRef.current;
+    if (!aside) return;
+    const onWheel = (e: WheelEvent) => {
+      const nav = navRef.current;
+      if (!nav || !nav.contains(e.target as Node)) {
+        e.preventDefault();
+        return;
+      }
+      const { scrollTop, scrollHeight, clientHeight } = nav;
+      const atTop = scrollTop <= 0 && e.deltaY < 0;
+      const atBottom = scrollTop + clientHeight >= scrollHeight - 1 && e.deltaY > 0;
+      if (scrollHeight <= clientHeight || atTop || atBottom) {
+        e.preventDefault();
+      }
+    };
+    aside.addEventListener('wheel', onWheel, { passive: false });
+    return () => aside.removeEventListener('wheel', onWheel);
+  }, []);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -89,6 +115,11 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
     companies: 0,
     deals: 0,
     tasks: 0,
+    activities: 0,
+    tickets: 0,
+    marketing: 0,
+    knowledge: 0,
+    workflows: 0,
   });
 
   const refreshCounts = useCallback(async () => {
@@ -132,13 +163,37 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
 
   const navItems = [
     { to: '/dashboard', label: t('nav.dashboard', 'Dashboard'), icon: LayoutDashboard },
-    { to: '/leads', label: t('nav.leads', 'Leads'), icon: Users, badge: String(counts.leads) },
-    { to: '/contacts', label: t('nav.contacts', 'Contacts'), icon: Contact, badge: String(counts.contacts) },
-    { to: '/companies', label: t('nav.companies', 'Companies'), icon: Building2, badge: String(counts.companies) },
-    { to: '/deals', label: t('nav.deals', 'Deals & Pipeline'), icon: Kanban, badge: String(counts.deals) },
-    { to: '/tasks', label: t('nav.tasks', 'Tasks'), icon: CheckSquare, badge: String(counts.tasks) },
-    { to: '/activities', label: t('nav.activities', 'Activities'), icon: History },
-    { to: '/reports', label: t('nav.reports', 'Reports & Analytics'), icon: BarChart3 },
+    ...(hasPermission('leads.read')
+      ? [{ to: '/leads', label: t('nav.leads', 'Leads'), icon: Users, badge: String(counts.leads) }]
+      : []),
+    ...(hasPermission('contacts.read')
+      ? [{ to: '/contacts', label: t('nav.contacts', 'Contacts'), icon: Contact, badge: String(counts.contacts) }]
+      : []),
+    ...(hasPermission('companies.read')
+      ? [{ to: '/companies', label: t('nav.companies', 'Companies'), icon: Building2, badge: String(counts.companies) }]
+      : []),
+    ...(hasPermission('deals.read')
+      ? [{ to: '/deals', label: t('nav.deals', 'Deals & Pipeline'), icon: Kanban, badge: String(counts.deals) }]
+      : []),
+    ...(hasPermission('tasks.read')
+      ? [{ to: '/tasks', label: t('nav.tasks', 'Tasks'), icon: CheckSquare, badge: String(counts.tasks) }]
+      : []),
+    { to: '/activities', label: t('nav.activities', 'Activities'), icon: History, badge: String(counts.activities) },
+    ...(hasPermission('tickets.read')
+      ? [{ to: '/tickets', label: t('nav.tickets', 'Support Tickets'), icon: LifeBuoy, badge: String(counts.tickets) }]
+      : []),
+    ...(hasPermission('campaigns.read')
+      ? [{ to: '/marketing', label: t('nav.marketing', 'Marketing & Segments'), icon: Megaphone, badge: String(counts.marketing) }]
+      : []),
+    ...(hasPermission('kb.read')
+      ? [{ to: '/knowledge', label: t('nav.knowledge', 'Knowledge Base'), icon: BookOpen, badge: String(counts.knowledge) }]
+      : []),
+    ...(hasPermission('reports.read')
+      ? [{ to: '/reports', label: t('nav.reports', 'Reports & Analytics'), icon: BarChart3 }]
+      : []),
+    ...(hasPermission('workflows.manage') || hasPermission('integrations.manage')
+      ? [{ to: '/automation', label: t('nav.automation', 'Workflows & API'), icon: Workflow, badge: String(counts.workflows) }]
+      : []),
     ...(isAdmin ? [{ to: '/admin', label: t('nav.admin', 'System Control'), icon: ShieldAlert, isAdminOnly: true }] : []),
     ...(canManageSettings ? [{ to: '/settings', label: t('nav.settings', 'Settings'), icon: Settings }] : []),
   ];
@@ -153,9 +208,10 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
         />
       )}
       <aside
+        ref={asideRef}
         id="app-sidebar"
         aria-label={t('nav.primary', 'Primary Navigation')}
-        className={`fixed top-0 bottom-0 left-0 z-50 md:z-40 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col ${
+        className={`fixed top-0 bottom-0 left-0 z-50 md:z-40 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col overscroll-contain ${
           mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'
         } ${collapsed ? 'w-64 md:w-18' : 'w-64'}`}
       >
@@ -198,7 +254,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
         </div>
 
         {/* Navigation Links */}
-        <nav aria-label="Workspace sections" className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+        <nav ref={navRef} aria-label="Workspace sections" className="flex-1 overflow-y-auto overscroll-contain py-4 px-3 space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (

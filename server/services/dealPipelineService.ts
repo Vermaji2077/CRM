@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { getDb } from '../db/connection';
 import { buildDateRangeQuery, getOrgWhere, logServerActivity } from '../utils/activityLogger';
 import { recordNotification } from '../utils/notificationLogger';
+import { triggerMatchingWorkflows } from './enterpriseService';
 import {
   buildSearchOr,
   cleanupEntityActivities,
@@ -345,6 +346,8 @@ export async function transitionDealStage(
     to: `/deals?open=${encodeURIComponent(updated.id)}`,
     severity: stage === 'Won' || stage === 'Negotiation' ? 'high' : 'info',
   });
+
+  void triggerMatchingWorkflows(updated.organizationId, 'deal.stage_changed', updated, user?.name);
 
   return updated;
 }

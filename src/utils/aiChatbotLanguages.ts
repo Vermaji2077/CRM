@@ -86,7 +86,7 @@ export function resolveAiChatLanguage(
   }
 
   if (selectedLanguage && selectedLanguage !== 'auto' && isValidAiChatLanguage(selectedLanguage)) {
-    return selectedLanguage;
+    return selectedLanguage as ConcreteAiLanguage;
   }
 
   return fallbackUiLanguage;

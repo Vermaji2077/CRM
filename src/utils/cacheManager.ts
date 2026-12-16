@@ -5,6 +5,9 @@ export type CrmSlice =
   | 'deals'
   | 'tasks'
   | 'activities'
+  | 'tickets'
+  | 'marketing'
+  | 'enterprise'
   | 'reports'
   | 'settings'
   | 'users'
@@ -18,6 +21,9 @@ export const ALL_CRM_SLICES: readonly CrmSlice[] = [
   'deals',
   'tasks',
   'activities',
+  'tickets',
+  'marketing',
+  'enterprise',
   'reports',
   'settings',
   'users',
@@ -55,6 +61,12 @@ const SLICE_MATCHERS: ReadonlyArray<[string, CrmSlice]> = [
   ['/deals', 'deals'],
   ['/tasks', 'tasks'],
   ['/activities', 'activities'],
+  ['/tickets', 'tickets'],
+  ['/marketing', 'marketing'],
+  ['/enterprise/workflows', 'enterprise'],
+  ['/enterprise/knowledge', 'enterprise'],
+  ['/enterprise/api-keys', 'enterprise'],
+  ['/enterprise/webhooks', 'enterprise'],
   ['/reports', 'reports'],
   ['/settings', 'settings'],
   ['/auth/users', 'users'],

@@ -77,6 +77,8 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                     <option value="Admin">Admin</option>
                     <option value="Manager">Manager</option>
                     <option value="Sales">Sales</option>
+                    <option value="Support Executive">Support Executive</option>
+                    <option value="Marketing Executive">Marketing Executive</option>
                     <option value="Viewer">Viewer</option>
                   </select>
                 </td>

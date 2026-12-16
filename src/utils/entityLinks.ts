@@ -93,3 +93,88 @@ export function resolveRelatedEntityTarget(record: EntityLinkFields): ResolvedEn
 
   return { type, id, name: name || type, url };
 }
+
+const NOTIFICATION_TITLE_PREFIX_RE =
+  /^(?:Active Deal|Overdue Deal|New Deal|Deal Won|Stage Updated|Deal Marked Lost|New Task|Overdue Task|High-Intent Lead|New Lead Captured|Lead Converted|New Ticket|Ticket Escalated|Ticket Resolved|Workflow Executed|Campaign Launched|KB Published):\s*/i;
+
+/**
+ * Resolves any notification item into a concrete deep-link URL (`?open=` or `?search=`).
+ * Preserves existing query deep-links and upgrades bare module routes using ticket codes or titles.
+ */
+export function resolveNotificationTarget(item: {
+  title: string;
+  detail?: string;
+  to?: string;
+}): string {
+  const rawTo = (item.to || '/dashboard').trim() || '/dashboard';
+  if (rawTo.includes('?open=') || rawTo.includes('&open=') || rawTo.includes('?search=') || rawTo.includes('&search=')) {
+    return rawTo;
+  }
+
+  const [basePath, rawQuery = ''] = rawTo.split('?');
+  const combinedText = `${item.title || ''} ${item.detail || ''}`;
+
+  if (basePath === '/tickets') {
+    const ticketCodeMatch = combinedText.match(/\b(TKT-\d+)\b/i);
+    if (ticketCodeMatch) {
+      return `/tickets?open=${encodeURIComponent(ticketCodeMatch[1].toUpperCase())}`;
+    }
+    const afterPrefix = item.title
+      .replace(/^(?:New Ticket|Ticket Escalated|Ticket Resolved):?\s*/i, '')
+      .trim();
+    if (afterPrefix) {
+      return `/tickets?search=${encodeURIComponent(afterPrefix)}`;
+    }
+  }
+
+  const cleanTitle = (item.title || '').replace(NOTIFICATION_TITLE_PREFIX_RE, '').trim();
+  const deepSearchRoutes = new Set([
+    '/deals',
+    '/leads',
+    '/tasks',
+    '/contacts',
+    '/companies',
+    '/activities',
+    '/marketing',
+    '/knowledge',
+    '/automation',
+  ]);
+
+  if (cleanTitle && deepSearchRoutes.has(basePath)) {
+    const sep = rawQuery ? '&' : '?';
+    return `${rawTo}${sep}search=${encodeURIComponent(cleanTitle)}`;
+  }
+
+  return rawTo;
+}
+
+/**
+ * Human-readable action label shown beside notification deep-links in TopNav.
+ */
+export function getNotificationActionLabel(resolvedTo: string): string {
+  const pathOnly = resolvedTo.split('?')[0];
+  switch (pathOnly) {
+    case '/deals':
+      return 'Open Deal';
+    case '/leads':
+      return 'Open Lead';
+    case '/tasks':
+      return 'Open Task';
+    case '/tickets':
+      return 'Open Ticket';
+    case '/contacts':
+      return 'Open Contact';
+    case '/companies':
+      return 'Open Company';
+    case '/marketing':
+      return 'Open Campaign';
+    case '/knowledge':
+      return 'Open Article';
+    case '/automation':
+      return 'Open Workflow';
+    case '/activities':
+      return 'View Activity';
+    default:
+      return 'View';
+  }
+}

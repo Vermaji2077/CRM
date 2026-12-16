@@ -144,7 +144,7 @@ router.get(
     if (pagination.hasPagination) {
       const { items, total } = await getAuditLogsPage(req.user?.organizationId, {
         skip: pagination.prismaArgs.skip,
-        take: pagination.prismaArgs.take,
+        limit: pagination.prismaArgs.take,
       });
       res.json({
         success: true,

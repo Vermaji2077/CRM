@@ -52,7 +52,7 @@ export const Deals: React.FC = () => {
   const { showToast } = useToast();
   const { hasPermission, currentUser, currentOrg } = useAuth();
   const [searchParams] = useSearchParams();
-  const canDragDeals = Boolean(currentUser);
+  const canDragDeals = hasPermission('deals.create') || hasPermission('deals.update');
 
   const initialStage = (searchParams.get('stage') as DealStage) || 'All';
   const initialOwnerId = searchParams.get('ownerId') || 'All';
@@ -315,7 +315,7 @@ export const Deals: React.FC = () => {
   };
 
   const handleStageTransition = async (deal: Deal, targetStage: DealStage) => {
-    if (deal.stage === targetStage) return;
+    if (!canDragDeals || deal.stage === targetStage) return;
 
     if (targetStage === 'Lost') {
       setLossModalDeal(deal);
@@ -360,6 +360,7 @@ export const Deals: React.FC = () => {
   };
 
   const handleConfirmLost = async (dealId: string, reason: LossReason, notes?: string) => {
+    if (!canDragDeals) return;
     try {
       skipNextSelfSyncRef.current = true;
       const res = await dealsService.markDealLost(dealId, reason, notes);
@@ -377,6 +378,13 @@ export const Deals: React.FC = () => {
   };
 
   const handleSaveDealForm = async (values: DealFormValues) => {
+    if (
+      formModalState.mode === 'create'
+        ? !hasPermission('deals.create')
+        : !hasPermission('deals.update')
+    ) {
+      return;
+    }
     try {
       if (formModalState.mode === 'create') {
         skipNextSelfSyncRef.current = true;
@@ -662,6 +670,7 @@ export const Deals: React.FC = () => {
         loadingDetail={loadingDetail}
         isOpen={isDetailOpen}
         canUpdate={hasPermission('deals.update')}
+        canStageMove={canDragDeals}
         canDelete={hasPermission('deals.delete')}
         onClose={() => setIsDetailOpen(false)}
         onStageSelect={handleStageTransition}

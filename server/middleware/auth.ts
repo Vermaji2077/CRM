@@ -4,6 +4,7 @@ import { config, resolveEffectiveRole } from '../config';
 import { usersDb, SafeUser, Role } from '../db/usersDb';
 import { getDb, isDbConnected, safeUserSelect } from '../db/connection';
 import { performanceCache } from '../utils/performanceCache';
+import { verifyApiKeyToken } from '../services/enterpriseService';
 
 const BUILTIN_TENANT_IDS = new Set([
   'org_inbox_01',
@@ -47,6 +48,25 @@ export async function authenticateToken(
   const token = authHeader && authHeader.startsWith('Bearer ')
     ? authHeader.substring(7)
     : null;
+  const apiKeyHeader = typeof req.headers['x-api-key'] === 'string' ? req.headers['x-api-key'].trim() : '';
+
+  if (!token && apiKeyHeader) {
+    const matchedKey = await verifyApiKeyToken(apiKeyHeader);
+    if (matchedKey) {
+      req.user = {
+        id: `apikey:${matchedKey.name}`,
+        organizationId: matchedKey.organizationId,
+        name: `API Key (${matchedKey.name})`,
+        email: 'api-integration@inboxinfotech.com',
+        role: 'Admin',
+        status: 'Active',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      next();
+      return;
+    }
+  }
 
   if (!token) {
     res.status(401).json({

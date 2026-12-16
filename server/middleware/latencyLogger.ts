@@ -69,7 +69,10 @@ function normalizeEndpointPath(url: string): string {
   const cleanUrl = (url || '/').split('?')[0];
   return cleanUrl
     .replace(/\/[a-f0-9]{24}(?=\/|$)/gi, '/:id')
-    .replace(/\/(lead|deal|cnt|comp|tsk|act|usr)_[a-zA-Z0-9_]+(?=\/|$)/g, '/:id');
+    .replace(
+      /\/(lead|ld|deal|dl|cnt|comp|cmp|tsk|act|usr|tkt|seg|wf|key|wh|kb)_[a-zA-Z0-9_]+(?=\/|$)/g,
+      '/:id'
+    );
 }
 
 function scheduleFlush(): void {
@@ -317,6 +320,34 @@ function getAffectedCachePrefixes(urlPath: string): string[] | null {
   }
   if (urlPath.startsWith('/api/activities')) {
     return ['/api/activities', '/api/leads', '/api/deals', '/api/contacts', '/api/reports'];
+  }
+  if (urlPath.startsWith('/api/tickets')) {
+    return ['/api/tickets', '/api/notifications', '/api/reports'];
+  }
+  if (urlPath.startsWith('/api/marketing')) {
+    return ['/api/marketing', '/api/notifications', '/api/reports'];
+  }
+  if (urlPath.startsWith('/api/enterprise/workflows')) {
+    return ['/api/enterprise/workflows', '/api/notifications', '/api/reports'];
+  }
+  if (urlPath.startsWith('/api/enterprise/knowledge')) {
+    return ['/api/enterprise/knowledge', '/api/notifications', '/api/reports'];
+  }
+  if (urlPath.startsWith('/api/enterprise/api-keys')) {
+    return ['/api/enterprise/api-keys'];
+  }
+  if (urlPath.startsWith('/api/enterprise/webhooks')) {
+    return ['/api/enterprise/webhooks'];
+  }
+  if (urlPath.startsWith('/api/enterprise/import')) {
+    return [
+      '/api/leads',
+      '/api/contacts',
+      '/api/companies',
+      '/api/marketing',
+      '/api/notifications',
+      '/api/reports',
+    ];
   }
   return null;
 }

@@ -11,6 +11,9 @@ import {
   ConcreteAiLanguage,
   resolveAiChatLanguage,
 } from './aiChatbotLanguages';
+import type { CrmStepAction } from './crmDocumentExtractor';
+import { ROLE_PERMISSIONS } from '../constants/crmDefaults';
+import { Permission, Role } from '../types';
 
 export const CRM_SCOPE_REFUSAL_MESSAGE = `### Out of Scope — CRM Questions Only
 
@@ -356,7 +359,7 @@ export function buildBasicInteractionReply(
 }
 
 const CRM_DOMAIN_TERM_PATTERN =
-  /(?:^|[^\p{L}\p{N}_])(crm|inboxcrm|inboxai|inbox\s+sales\s+crm|lead|leads|deal|deals|pipeline|funnel|contact|contacts|company|companies|account|accounts|prospect|prospects|opportunity|opportunities|task|tasks|activity|activities|touchpoint|touchpoints|stage|stages|negotiation|proposal|qualified|unqualified|converted|won|lost|stalled|overdue|forecast|weighted|revenue|quota|win\s*rate|conversion|convert|retention|churn|upsell|cross-sell|renewal|onboarding|follow-up|follow\s+up|outreach|cold\s+email|sales\s+email|draft\s+email|email\s+template|pitch|objection|pricing|discount|procurement|sla|roi|bant|meddic|ai\s+score|lead\s+score|recalculate|intent|high\s+intent|medium\s+intent|low\s+intent|swot|kpi|kpis|report|reports|dashboard|analytics|export|csv|tenant|organization|workspace|role|roles|permission|permissions|rbac|admin|super\s+admin|manager|sales\s+rep|viewer|owner|stakeholder|decision\s+maker|close\s+date|expected\s+close|meeting|call\s+log|demo|briefing|audit|risk\s+analysis|hot\s+leads?|vertrieb|verkauf|geschäft|geschäfte|angebot|angebote|kunde|kunden|kontakt|kontakte|unternehmen|aufgabe|aufgaben|bericht|berichte|umsatz|prognose|pijplijn|omzet|klant|klanten|bedrijf|bedrijven|taak|taken|kansen|opvolgen|rapport|ventas|cliente|clientes|empresa|empresas|tarea|tareas|informe|negocio|seguimiento|pronóstico|ventes|tâche|tâches|devis|entreprise|relance|grahak|bikri|sauda|saude|karya|khata|kamai|kam|kaam|bakaya|hisab|munafa|nuksan)(?=$|[^\p{L}\p{N}_])/iu;
+  /(?:^|[^\p{L}\p{N}_])(crm|inboxcrm|inboxai|inbox\s+sales\s+crm|lead|leads|deal|deals|pipeline|funnel|contact|contacts|company|companies|account|accounts|prospect|prospects|opportunity|opportunities|task|tasks|activity|activities|touchpoint|touchpoints|ticket|tickets|campaign|campaigns|segment|segments|workflow|workflows|knowledge|webhook|webhooks|api\s*keys?|stage|stages|negotiation|proposal|qualified|unqualified|converted|won|lost|stalled|overdue|forecast|weighted|revenue|quota|win\s*rate|conversion|convert|retention|churn|upsell|cross-sell|renewal|onboarding|follow-up|follow\s+up|outreach|cold\s+email|sales\s+email|draft\s+email|email\s+template|pitch|objection|pricing|discount|procurement|sla|roi|bant|meddic|ai\s+score|lead\s+score|recalculate|intent|high\s+intent|medium\s+intent|low\s+intent|swot|kpi|kpis|report|reports|dashboard|analytics|export|csv|tenant|organization|workspace|user|users|role|roles|permission|permissions|rbac|admin|super\s+admin|manager|sales\s+rep|sales\s+executive|support\s+executive|marketing\s+executive|viewer|owner|stakeholder|decision\s+maker|close\s+date|expected\s+close|meeting|call\s+log|demo|briefing|audit|risk\s+analysis|hot\s+leads?|vertrieb|verkauf|geschäft|geschäfte|angebot|angebote|kunde|kunden|kontakt|kontakte|unternehmen|aufgabe|aufgaben|bericht|berichte|umsatz|prognose|pijplijn|omzet|klant|klanten|bedrijf|bedrijven|taak|taken|kansen|opvolgen|rapport|ventas|cliente|clientes|empresa|empresas|tarea|tareas|informe|negocio|seguimiento|pronóstico|ventes|tâche|tâches|devis|entreprise|relance|grahak|bikri|sauda|saude|karya|khata|kamai|kam|kaam|bakaya|hisab|munafa|nuksan)(?=$|[^\p{L}\p{N}_])/iu;
 
 // Devanagari CRM stems (inflection-safe because JS \b does not treat Devanagari as \w)
 const HINDI_CRM_STEM_PATTERN =
@@ -593,4 +596,200 @@ export function evaluateCrmPromptScope(
     message: refusalMessage,
     isHardBlock: false,
   };
+}
+
+export interface RoleMutationGuardResult {
+  blocked: boolean;
+  reason?: string;
+  requiredPermission?: Permission;
+  message?: string;
+}
+
+const QUESTION_ONLY_PREFIX_RE =
+  /^(?:what|which|who|where|when|why|how\s+(?:many|much|do\s+i|to|can\s+a)|explain|describe|list|show|summarize|summarise|tell\s+me\s+(?:about|who|what)|can\s+a\s+(?:viewer|manager|sales|admin|support|marketing))\b/i;
+
+const ACTION_VERB_RE =
+  /\b(?:create|add|new|insert|make|update|edit|modify|change|move|advance|progress|shift|set|mark|close|win|lose|convert|complete|finish|delete|remove|drop|assign|reassign|escalate|resolve|reopen|promote|demote|grant|revoke|launch|pause|activate|publish|execute|run|trigger|generate|import)\b/i;
+
+const ACTION_INTENT_RULES: Array<{
+  pattern: RegExp;
+  permission: Permission;
+  actionLabel: string;
+  allowedRolesHint: string;
+}> = [
+  {
+    pattern: /\b(?:user|users|role|roles|permission|permissions|rbac|admin|promote|demote|staff|member)\b/i,
+    permission: 'users.manage',
+    actionLabel: 'create, delete, or change users and roles',
+    allowedRolesHint: 'Super Admin or Admin',
+  },
+  {
+    pattern: /\b(?:deal|deals|pipeline|stage|stages|won|lost|negotiation|proposal|close\s+date)\b/i,
+    permission: 'deals.update',
+    actionLabel: 'create, update, or progress deal pipeline stages',
+    allowedRolesHint: 'Super Admin, Admin (full edit), or Manager / Sales (stage progression)',
+  },
+  {
+    pattern: /\b(?:lead|leads|prospect|convert)\b/i,
+    permission: 'leads.create',
+    actionLabel: 'create, modify, or convert leads',
+    allowedRolesHint: 'Super Admin, Admin, Manager, Sales, or Marketing Executive (create)',
+  },
+  {
+    pattern: /\b(?:ticket|tickets|sla|escalate|resolve)\b/i,
+    permission: 'tickets.update',
+    actionLabel: 'create, escalate, resolve, or modify support tickets',
+    allowedRolesHint: 'Super Admin, Admin, Manager, or Support Executive',
+  },
+  {
+    pattern: /\b(?:task|tasks|todo|reminder|complete\s+task|follow-?up)\b/i,
+    permission: 'tasks.update',
+    actionLabel: 'create, complete, or modify tasks',
+    allowedRolesHint: 'Super Admin, Admin, Manager, Sales, Support Executive, or Marketing Executive',
+  },
+  {
+    pattern: /\b(?:campaign|campaigns|segment|segments)\b/i,
+    permission: 'campaigns.update',
+    actionLabel: 'create, launch, pause, or delete campaigns and segments',
+    allowedRolesHint: 'Super Admin, Admin, Manager, or Marketing Executive',
+  },
+  {
+    pattern: /\b(?:workflow|workflows|automation|api\s*key|webhook|webhooks)\b/i,
+    permission: 'workflows.manage',
+    actionLabel: 'create, run, or revoke workflows, API keys, or webhooks',
+    allowedRolesHint: 'Super Admin, Admin, or Manager (workflows)',
+  },
+  {
+    pattern: /\b(?:knowledge|article|kb|sop)\b/i,
+    permission: 'kb.manage',
+    actionLabel: 'publish or delete Knowledge Base articles',
+    allowedRolesHint: 'Super Admin, Admin, Manager, Support Executive, or Marketing Executive',
+  },
+  {
+    pattern: /\b(?:contact|contacts|company|companies|account|accounts)\b/i,
+    permission: 'contacts.create',
+    actionLabel: 'create or modify contacts and companies',
+    allowedRolesHint: 'Super Admin, Admin, Manager, Sales, or Marketing Executive',
+  },
+  {
+    pattern: /\b(?:setting|settings|organization|workspace)\b/i,
+    permission: 'settings.manage',
+    actionLabel: 'modify workspace or organization settings',
+    allowedRolesHint: 'Super Admin or Admin',
+  },
+];
+
+function hasRoleCapability(userRole: string | undefined, perm: Permission): boolean {
+  const normalizedRole = (userRole || 'Viewer') as Role;
+  const perms = ROLE_PERMISSIONS[normalizedRole] || [];
+  if (perms.includes(perm)) return true;
+  // Manager & Sales can move deal stages via deals.create even without full deals.update
+  if (perm === 'deals.update' && (normalizedRole === 'Manager' || normalizedRole === 'Sales')) {
+    return perms.includes('deals.create');
+  }
+  return false;
+}
+
+/**
+ * Prevents the AI Chatbot from making or simulating unauthorized CRM progress,
+ * deal/stage changes, or user/role edits based on the caller's RBAC role.
+ */
+export function evaluateRoleMutationIntent(
+  prompt: string,
+  userRole?: string
+): RoleMutationGuardResult {
+  const clean = prompt.trim();
+  if (!clean) return { blocked: false };
+
+  // Pure informational / analytical questions should not trigger mutation blocking
+  if (QUESTION_ONLY_PREFIX_RE.test(clean) && !/\b(?:please|can\s+you|could\s+you)\s+(?:create|add|delete|remove|change|move|update|mark|promote|demote|assign|escalate|resolve|convert|complete)\b/i.test(clean)) {
+    return { blocked: false };
+  }
+
+  // Never block email drafting when asked by non-Viewer roles (handled separately for Viewer)
+  if (/^\s*draft\b/i.test(clean) && userRole !== 'Viewer') {
+    return { blocked: false };
+  }
+
+  const hasVerb = ACTION_VERB_RE.test(clean);
+  if (!hasVerb) {
+    return { blocked: false };
+  }
+
+  const normalizedRole = userRole || 'Viewer';
+  const matchedRule = ACTION_INTENT_RULES.find((rule) => rule.pattern.test(clean));
+
+  // Strictly block Viewer from any mutation, progress, stage change, or write request
+  if (normalizedRole === 'Viewer') {
+    if (matchedRule || /\b(?:save|change|move|progress|create|update|delete|edit|mark|convert|assign|draft)\b/i.test(clean)) {
+      return {
+        blocked: true,
+        requiredPermission: matchedRule?.permission,
+        message: `### Action Blocked — Read-Only Role (${normalizedRole})
+
+No changes or pipeline progress were made. Your signed-in role (**${normalizedRole}**) has strictly **read-only** access across Inbox Sales CRM, so **InboxAI Copilot** cannot ${
+          matchedRule ? matchedRule.actionLabel : 'create, update, progress, or delete CRM records'
+        }.
+
+- **Allowed for ${normalizedRole}:** Viewing dashboards, pipeline forecasts, reports, and read-only CRM insights.
+- **Required role for this action:** ${matchedRule?.allowedRolesHint || 'Authorized operational roles (Super Admin, Admin, Manager, or Sales)'}.`,
+      };
+    }
+    return { blocked: false };
+  }
+
+  if (matchedRule && !hasRoleCapability(normalizedRole, matchedRule.permission)) {
+    return {
+      blocked: true,
+      requiredPermission: matchedRule.permission,
+      message: `### Permission Denied — Role Restricted (${normalizedRole})
+
+No changes or progress were made. Your current role (**${normalizedRole}**) does not have permission to **${matchedRule.actionLabel}**.
+
+- **Your Role:** ${normalizedRole}
+- **Required Role:** ${matchedRule.allowedRolesHint}
+- Contact a workspace **Super Admin** or **Admin** if your role requires elevated access.`,
+    };
+  }
+
+  // Even for authorized roles, InboxAI Copilot must never claim to mutate DB/roles via raw chat text
+  if (
+    matchedRule &&
+    /\b(?:change|move|advance|progress|mark|delete|remove|promote|demote|assign|reassign|escalate|resolve|update|create|add)\b/i.test(clean) &&
+    /\b(?:please|now|it|this|to\s+(?:won|lost|negotiation|proposal|qualified|admin|manager|sales|viewer|super\s+admin|completed|resolved))\b/i.test(clean)
+  ) {
+    return {
+      blocked: true,
+      requiredPermission: matchedRule.permission,
+      message: `### Direct Chat Edits Disabled — Use CRM Controls (${normalizedRole})
+
+No changes or progress were executed from chat text. **InboxAI Copilot** does not directly modify database records, pipeline stages, or user roles from conversational commands.
+
+- Your role (**${normalizedRole}**) is verified, so please use the corresponding CRM screen (**Deals**, **Leads**, **Tickets**, **Tasks**, or **Settings → User Management & RBAC**) to apply the update safely with audit logging.`,
+    };
+  }
+
+  return { blocked: false };
+}
+
+/** Filters extracted document auto-execution steps against a caller's RBAC permissions. */
+export function filterAutoActionsByPermission(
+  actions: CrmStepAction[],
+  hasPermission: (permission: Permission) => boolean
+): CrmStepAction[] {
+  return actions.filter((step) => {
+    if (step === 'lead') return hasPermission('leads.create');
+    if (step === 'contact') return hasPermission('contacts.create');
+    if (step === 'deal') return hasPermission('deals.create');
+    if (step === 'task') return hasPermission('tasks.create');
+    if (step === 'all') {
+      return (
+        hasPermission('leads.create') ||
+        hasPermission('contacts.create') ||
+        hasPermission('deals.create') ||
+        hasPermission('tasks.create')
+      );
+    }
+    return false;
+  });
 }

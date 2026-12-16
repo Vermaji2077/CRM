@@ -164,6 +164,8 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
             className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
           >
             <option value="Sales">Sales Executive</option>
+            <option value="Support Executive">Support Executive</option>
+            <option value="Marketing Executive">Marketing Executive</option>
             <option value="Manager">Sales Manager</option>
             <option value="Admin">Operations Admin</option>
             {allowSuperAdmin && <option value="Super Admin">Super Admin</option>}

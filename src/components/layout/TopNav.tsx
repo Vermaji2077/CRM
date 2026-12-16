@@ -12,6 +12,7 @@ import {
   History,
   Menu,
   Keyboard,
+  ArrowUpRight,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCrmNotifications } from '../../context/CrmStoreContext';
@@ -19,6 +20,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { LanguageSelector } from '../common/LanguageSelector';
 import { GlobalSearch } from '../common/GlobalSearch';
+import { getNotificationActionLabel, resolveNotificationTarget } from '../../utils/entityLinks';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 
@@ -64,25 +66,6 @@ export const TopNav: React.FC<TopNavProps> = ({
   const quickRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
   const notifButtonRef = useRef<HTMLButtonElement>(null);
-
-  const resolveNotificationTarget = (item: { title: string; to: string }) => {
-    if (item.to.includes('?open=') || item.to.includes('?search=')) {
-      return item.to;
-    }
-    const cleanTitle = item.title
-      .replace(
-        /^(?:Active Deal|New Deal|Deal Won|Stage Updated|Deal Marked Lost|New Task|High-Intent Lead|New Lead Captured|Lead Converted):\s*/i,
-        ''
-      )
-      .trim();
-    if (
-      cleanTitle &&
-      (item.to === '/deals' || item.to === '/leads' || item.to === '/tasks' || item.to === '/contacts')
-    ) {
-      return `${item.to}?search=${encodeURIComponent(cleanTitle)}`;
-    }
-    return item.to;
-  };
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -374,38 +357,48 @@ export const TopNav: React.FC<TopNavProps> = ({
                   </div>
                   <div className="divide-y divide-slate-100 dark:divide-slate-800/60 max-h-64 overflow-y-auto">
                     {notifications.length > 0 ? (
-                      notifications.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            markNotificationRead(item.id);
-                            setShowNotifications(false);
-                            navigate(resolveNotificationTarget(item));
-                          }}
-                          aria-label={`Open notification: ${item.title}`}
-                          className={`w-full text-left py-2.5 px-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/60 focus-visible:outline-2 focus-visible:outline-blue-600 transition-colors cursor-pointer ${
-                            item.isRead ? 'opacity-65' : 'bg-blue-50/35 dark:bg-blue-950/20'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="font-medium text-slate-900 dark:text-white truncate">{item.title}</p>
-                            {!item.isRead && (
-                              <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
-                            )}
-                          </div>
-                          <p className="text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">{item.detail}</p>
-                          <span
-                            className={`text-[10px] font-medium ${
-                              item.severity === 'high'
-                                ? 'text-rose-600 dark:text-rose-400'
-                                : 'text-blue-600 dark:text-blue-400'
+                      notifications.map((item) => {
+                        const targetUrl = resolveNotificationTarget(item);
+                        const actionLabel = getNotificationActionLabel(targetUrl);
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => {
+                              markNotificationRead(item.id);
+                              setShowNotifications(false);
+                              navigate(targetUrl);
+                            }}
+                            aria-label={`Open notification: ${item.title}`}
+                            className={`w-full text-left py-2.5 px-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/60 focus-visible:outline-2 focus-visible:outline-blue-600 transition-colors cursor-pointer group ${
+                              item.isRead ? 'opacity-65' : 'bg-blue-50/35 dark:bg-blue-950/20'
                             }`}
                           >
-                            {item.meta}
-                          </span>
-                        </button>
-                      ))
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="font-medium text-slate-900 dark:text-white truncate">{item.title}</p>
+                              {!item.isRead && (
+                                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
+                              )}
+                            </div>
+                            <p className="text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">{item.detail}</p>
+                            <div className="flex items-center justify-between gap-2 mt-1">
+                              <span
+                                className={`text-[10px] font-medium truncate ${
+                                  item.severity === 'high'
+                                    ? 'text-rose-600 dark:text-rose-400'
+                                    : 'text-blue-600 dark:text-blue-400'
+                                }`}
+                              >
+                                {item.meta}
+                              </span>
+                              <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 shrink-0">
+                                <span>{actionLabel}</span>
+                                <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })
                     ) : (
                       <div className="py-6 text-center text-slate-500 dark:text-slate-400">
                         No urgent alerts right now.

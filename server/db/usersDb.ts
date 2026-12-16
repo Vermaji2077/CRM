@@ -10,7 +10,14 @@ const __dirname =
     : path.resolve(process.cwd(), 'server/db');
 const isServerlessRuntime = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
 
-export type Role = 'Super Admin' | 'Admin' | 'Manager' | 'Sales' | 'Viewer';
+export type Role =
+  | 'Super Admin'
+  | 'Admin'
+  | 'Manager'
+  | 'Sales'
+  | 'Support Executive'
+  | 'Marketing Executive'
+  | 'Viewer';
 
 export interface UserRecord {
   id: string;
@@ -94,6 +101,26 @@ const INITIAL_ACCOUNTS: Array<{
       department: 'Mid-Market Sales',
       phone: '+91 97401 55621',
       avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
+    },
+    {
+      id: 'usr_11',
+      name: 'Priya Menon',
+      email: 'support@inboxinfotech.com',
+      role: 'Support Executive',
+      rawPassword: 'support@inbox2025',
+      department: 'Customer Support',
+      phone: '+91 98190 31122',
+      avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80',
+    },
+    {
+      id: 'usr_12',
+      name: 'Kabir Malhotra',
+      email: 'marketing@inboxinfotech.com',
+      role: 'Marketing Executive',
+      rawPassword: 'marketing@inbox2025',
+      department: 'Growth Marketing',
+      phone: '+91 98210 77890',
+      avatarUrl: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80',
     },
   ];
 

@@ -80,7 +80,27 @@ export interface ReportsKpiResponse {
   pipelineByStage: PipelineStageMetric[];
 }
 
+export interface SupportReportsMetrics {
+  totalTickets: number;
+  openTickets: number;
+  escalatedTickets: number;
+  breachedTickets: number;
+  resolvedTickets: number;
+  avgResolutionHours: number;
+  slaComplianceRate: number;
+}
+
+export interface MarketingReportsMetrics {
+  totalSegments: number;
+  totalSegmentedAudience: number;
+  totalCampaigns: number;
+  activeCampaigns: number;
+  totalCampaignConversions: number;
+  totalCampaignBudget: number;
+}
+
 export interface ReportsData {
+  period?: string;
   summary: ReportsKpiResponse;
   leadGrowth: { period: string; leads: number; qualified: number }[];
   revenueData: { month: string; actual: number; target: number; pipeline: number }[];
@@ -89,7 +109,9 @@ export interface ReportsData {
   leadsBySource: LeadSourceItem[];
   salesFunnel: { stage: string; count: number; conversion: string; dropoff: string }[];
   repPerformance: RepPerformanceRow[];
-  conversionRates: { month: string; rate: number }[];
+  conversionRates?: { month: string; rate: number }[];
+  supportMetrics?: SupportReportsMetrics;
+  marketingMetrics?: MarketingReportsMetrics;
 }
 
 const STAGE_ORDER = ['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost'] as const;
@@ -600,6 +622,8 @@ export const reportsService = {
             repPerformance,
             leadGrowth,
             salesFunnel,
+            supportMetrics: (overviewRes.data as any).supportMetrics,
+            marketingMetrics: (overviewRes.data as any).marketingMetrics,
           },
         };
       }
@@ -684,6 +708,11 @@ export const reportsService = {
     companies: number;
     deals: number;
     tasks: number;
+    activities: number;
+    tickets: number;
+    marketing: number;
+    knowledge: number;
+    workflows: number;
   }> {
     try {
       const res = await fetchApi<{
@@ -692,9 +721,25 @@ export const reportsService = {
         companies: number;
         deals: number;
         tasks: number;
+        activities?: number;
+        tickets?: number;
+        marketing?: number;
+        knowledge?: number;
+        workflows?: number;
       }>('/reports/nav-counts');
       if (res.success && res.data) {
-        return res.data;
+        return {
+          leads: res.data.leads ?? 0,
+          contacts: res.data.contacts ?? 0,
+          companies: res.data.companies ?? 0,
+          deals: res.data.deals ?? 0,
+          tasks: res.data.tasks ?? 0,
+          activities: res.data.activities ?? 0,
+          tickets: res.data.tickets ?? 0,
+          marketing: res.data.marketing ?? 0,
+          knowledge: res.data.knowledge ?? 0,
+          workflows: res.data.workflows ?? 0,
+        };
       }
     } catch {
       // Offline / disconnected fallback to mockDb counts
@@ -707,6 +752,11 @@ export const reportsService = {
       companies: mockDb.getCompanies().length,
       deals: mockDb.getDeals().length,
       tasks: mockDb.getTasks().length,
+      activities: mockDb.getActivities().length,
+      tickets: 0,
+      marketing: 0,
+      knowledge: 0,
+      workflows: 0,
     };
   },
 };

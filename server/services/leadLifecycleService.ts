@@ -5,6 +5,7 @@ import { calculatePredictiveLeadScore } from '../../src/utils/leadScoring';
 import { buildDateRangeQuery, getOrgWhere, logServerActivity } from '../utils/activityLogger';
 import { performanceCache, normalizeOrgKey } from '../utils/performanceCache';
 import { recordNotification } from '../utils/notificationLogger';
+import { triggerMatchingWorkflows } from './enterpriseService';
 import {
   buildSearchOr,
   cleanupEntityActivities,
@@ -193,6 +194,11 @@ export async function createLead(
     to: `/leads?open=${encodeURIComponent(newLead.id)}`,
     severity: aiInsight.score >= 75 ? 'high' : 'info',
   });
+
+  void triggerMatchingWorkflows(orgId, 'lead.created', newLead, user?.name);
+  if (aiInsight.score >= 75) {
+    void triggerMatchingWorkflows(orgId, 'lead.high_score', newLead, user?.name);
+  }
 
   return newLead;
 }

@@ -1,6 +1,11 @@
 import { getDb } from '../db/connection';
 import { getOrgIds } from '../utils/activityLogger';
 import { escapeCsvCell } from '../utils/csv';
+import {
+  getSupportAndMarketingSummary,
+  listKnowledgeArticles,
+  listWorkflows,
+} from './enterpriseService';
 
 export const STAGE_ORDER = ['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost'] as const;
 
@@ -166,19 +171,30 @@ export async function getNavCounts(orgId?: string): Promise<{
   companies: number;
   deals: number;
   tasks: number;
+  activities: number;
+  tickets: number;
+  marketing: number;
+  knowledge: number;
+  workflows: number;
 }> {
   const orgIds = getOrgIds(orgId);
-  const rows = await getDb().$queryRawUnsafe<
-    Array<{ leads: number; contacts: number; companies: number; deals: number; tasks: number }>
-  >(
-    `SELECT
-       (SELECT COUNT(*)::int FROM leads WHERE organization_id = ANY($1::text[]) AND is_deleted = false) AS leads,
-       (SELECT COUNT(*)::int FROM contacts WHERE organization_id = ANY($1::text[])) AS contacts,
-       (SELECT COUNT(*)::int FROM companies WHERE organization_id = ANY($1::text[])) AS companies,
-       (SELECT COUNT(*)::int FROM deals WHERE organization_id = ANY($1::text[])) AS deals,
-       (SELECT COUNT(*)::int FROM tasks WHERE organization_id = ANY($1::text[])) AS tasks`,
-    orgIds
-  );
+  const [rows, entSummary, kbRows, wfRows] = await Promise.all([
+    getDb().$queryRawUnsafe<
+      Array<{ leads: number; contacts: number; companies: number; deals: number; tasks: number; activities: number }>
+    >(
+      `SELECT
+         (SELECT COUNT(*)::int FROM leads WHERE organization_id = ANY($1::text[]) AND is_deleted = false) AS leads,
+         (SELECT COUNT(*)::int FROM contacts WHERE organization_id = ANY($1::text[])) AS contacts,
+         (SELECT COUNT(*)::int FROM companies WHERE organization_id = ANY($1::text[])) AS companies,
+         (SELECT COUNT(*)::int FROM deals WHERE organization_id = ANY($1::text[])) AS deals,
+         (SELECT COUNT(*)::int FROM tasks WHERE organization_id = ANY($1::text[])) AS tasks,
+         (SELECT COUNT(*)::int FROM activities WHERE organization_id = ANY($1::text[])) AS activities`,
+      orgIds
+    ),
+    getSupportAndMarketingSummary(orgId).catch(() => null),
+    listKnowledgeArticles(orgId).catch(() => []),
+    listWorkflows(orgId).catch(() => []),
+  ]);
   const row = rows[0];
   return {
     leads: Number(row?.leads) || 0,
@@ -186,6 +202,11 @@ export async function getNavCounts(orgId?: string): Promise<{
     companies: Number(row?.companies) || 0,
     deals: Number(row?.deals) || 0,
     tasks: Number(row?.tasks) || 0,
+    activities: Number(row?.activities) || 0,
+    tickets: Number(entSummary?.support?.totalTickets) || 0,
+    marketing: Number(entSummary?.marketing?.totalCampaigns) || 0,
+    knowledge: kbRows.length,
+    workflows: wfRows.length,
   };
 }
 
@@ -924,6 +945,8 @@ export async function getReportsOverview(orgId?: string, periodParam?: unknown) 
     }));
   }
 
+  const enterpriseMetrics = await getSupportAndMarketingSummary(orgId).catch(() => null);
+
   return {
     summary: buildSummaryFromAggregates(dealStageRows, leadAgg, periodCfg),
     revenueData,
@@ -931,6 +954,7 @@ export async function getReportsOverview(orgId?: string, periodParam?: unknown) 
     repPerformance,
     leadGrowth,
     salesFunnel: buildSalesFunnelFromAggregates(dealStageRows, leadAgg),
+    ...(enterpriseMetrics ? { supportMetrics: enterpriseMetrics.support, marketingMetrics: enterpriseMetrics.marketing } : {}),
   };
 }
 

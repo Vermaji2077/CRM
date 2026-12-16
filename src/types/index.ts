@@ -1,4 +1,11 @@
-export type Role = 'Super Admin' | 'Admin' | 'Manager' | 'Sales' | 'Viewer';
+export type Role =
+  | 'Super Admin'
+  | 'Admin'
+  | 'Manager'
+  | 'Sales'
+  | 'Support Executive'
+  | 'Marketing Executive'
+  | 'Viewer';
 
 export type Permission =
   | 'leads.read'
@@ -21,6 +28,21 @@ export type Permission =
   | 'tasks.create'
   | 'tasks.update'
   | 'tasks.delete'
+  | 'tickets.read'
+  | 'tickets.create'
+  | 'tickets.update'
+  | 'tickets.delete'
+  | 'tickets.escalate'
+  | 'campaigns.read'
+  | 'campaigns.create'
+  | 'campaigns.update'
+  | 'campaigns.delete'
+  | 'segments.manage'
+  | 'workflows.manage'
+  | 'kb.read'
+  | 'kb.manage'
+  | 'integrations.manage'
+  | 'import.execute'
   | 'reports.read'
   | 'reports.export'
   | 'users.manage'
@@ -334,11 +356,179 @@ export interface AiChatMessage {
   executedRecords?: AiExtractedExecutedState;
   autoActions?: Array<'lead' | 'contact' | 'deal' | 'task' | 'all'>;
   cards?: {
-    type: 'deal' | 'lead' | 'company' | 'contact' | 'task' | 'stats';
+    type: 'deal' | 'lead' | 'company' | 'contact' | 'task' | 'ticket' | 'campaign' | 'kb' | 'stats';
     title: string;
     subtitle?: string;
     value?: string;
     link?: string;
     meta?: Record<string, string>;
   }[];
+}
+
+export type TicketPriority = 'Low' | 'Medium' | 'High' | 'Urgent';
+export type TicketStatus = 'Open' | 'In Progress' | 'Escalated' | 'Resolved' | 'Closed';
+export type TicketSlaStatus = 'On Track' | 'At Risk' | 'Breached' | 'Met';
+
+export interface TicketResolutionEntry {
+  id: string;
+  action: string;
+  actorName: string;
+  notes?: string;
+  timestamp: string;
+}
+
+export interface SupportTicket {
+  id: string;
+  organizationId: string;
+  ticketNumber: string;
+  subject: string;
+  description: string;
+  category: string;
+  priority: TicketPriority;
+  status: TicketStatus;
+  slaHours: number;
+  slaDueAt: string;
+  slaStatus: TicketSlaStatus;
+  escalationLevel: number;
+  escalatedAt?: string;
+  escalationReason?: string;
+  assignedToId: string;
+  assignedToName: string;
+  relatedContactId?: string;
+  relatedContactName?: string;
+  relatedCompanyId?: string;
+  relatedCompanyName?: string;
+  relatedDealId?: string;
+  relatedDealName?: string;
+  sentiment?: 'Positive' | 'Neutral' | 'Negative';
+  sentimentScore?: number;
+  aiCategory?: string;
+  resolutionNotes?: string;
+  resolvedAt?: string;
+  resolutionHistory: TicketResolutionEntry[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SegmentCriteria {
+  entity: 'Contact' | 'Lead' | 'Company';
+  status?: string;
+  industry?: string;
+  source?: string;
+  minLeadScore?: number;
+  searchTerm?: string;
+}
+
+export interface CustomerSegment {
+  id: string;
+  organizationId: string;
+  name: string;
+  description: string;
+  criteria: SegmentCriteria;
+  matchedCount: number;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CampaignChannel = 'Email' | 'Webinar' | 'Event' | 'Social' | 'Referral' | 'Multi-Channel';
+export type CampaignStatus = 'Draft' | 'Active' | 'Paused' | 'Completed';
+
+export interface MarketingCampaign {
+  id: string;
+  organizationId: string;
+  name: string;
+  channel: CampaignChannel;
+  status: CampaignStatus;
+  segmentId?: string;
+  segmentName?: string;
+  budget: number;
+  audienceCount: number;
+  sentCount: number;
+  responseCount: number;
+  conversionCount: number;
+  startDate: string;
+  endDate?: string;
+  ownerName: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type WorkflowTrigger =
+  | 'lead.created'
+  | 'lead.high_score'
+  | 'deal.stage_changed'
+  | 'ticket.created'
+  | 'ticket.sla_breached'
+  | 'campaign.launched';
+
+export type WorkflowActionType =
+  | 'create_task'
+  | 'send_notification'
+  | 'escalate_ticket'
+  | 'assign_owner'
+  | 'fire_webhook';
+
+export interface WorkflowRule {
+  id: string;
+  organizationId: string;
+  name: string;
+  description: string;
+  trigger: WorkflowTrigger;
+  conditionField?: string;
+  conditionOperator?: 'equals' | 'gte' | 'contains';
+  conditionValue?: string;
+  actionType: WorkflowActionType;
+  actionConfig: Record<string, string>;
+  enabled: boolean;
+  runCount: number;
+  lastRunAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ApiKeyRecord {
+  id: string;
+  organizationId: string;
+  name: string;
+  prefix: string;
+  scopes: string[];
+  createdByName: string;
+  lastUsedAt?: string;
+  createdAt: string;
+  rawKey?: string;
+}
+
+export interface WebhookEndpoint {
+  id: string;
+  organizationId: string;
+  name: string;
+  url: string;
+  events: string[];
+  secretPreview: string;
+  enabled: boolean;
+  lastDeliveryStatus?: string;
+  lastDeliveryAt?: string;
+  createdAt: string;
+}
+
+export interface KnowledgeArticle {
+  id: string;
+  organizationId: string;
+  title: string;
+  category: string;
+  content: string;
+  tags: string[];
+  status: 'Published' | 'Draft';
+  authorName: string;
+  views: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DashboardWidgetConfig {
+  id: 'kpis' | 'charts' | 'support_marketing' | 'top_leads' | 'action_feeds';
+  label: string;
+  visible: boolean;
 }

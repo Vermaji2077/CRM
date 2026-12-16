@@ -104,6 +104,133 @@ async function insertTenantDatasets(onlyMissingTenants: boolean): Promise<void> 
   console.log(`   ✓ Provisioned multi-tenant sample data for: ${targetTenantIds.join(', ')}`);
 }
 
+async function ensureCurrentPeriodDashboardData(): Promise<void> {
+  if (!isDbConnected()) return;
+  const prisma = getDb();
+  const currentMonthPrefix = new Date().toISOString().slice(0, 7);
+
+  const existingCurDeals = await prisma.deal.count({
+    where: {
+      organizationId: 'org_inbox_01',
+      expectedCloseDate: { startsWith: currentMonthPrefix },
+    },
+  });
+
+  if (existingCurDeals === 0) {
+    const curDeals = MOCK_DEALS.filter((d) => d.id.startsWith('deal_cur_'));
+    for (const d of curDeals) {
+      await prisma.deal.upsert({
+        where: { id: d.id },
+        update: {
+          expectedCloseDate: d.expectedCloseDate,
+          stage: d.stage,
+          probability: d.probability,
+        },
+        create: {
+          id: d.id,
+          organizationId: d.organizationId || 'org_inbox_01',
+          name: d.name,
+          companyId: d.companyId,
+          companyName: d.companyName,
+          contactId: d.contactId,
+          contactName: d.contactName,
+          value: d.value,
+          stage: d.stage,
+          probability: d.probability,
+          expectedCloseDate: d.expectedCloseDate,
+          ownerId: d.ownerId,
+          ownerName: d.ownerName,
+          notes: d.notes,
+        },
+      });
+    }
+  }
+
+  const existingCurTasks = await prisma.task.count({
+    where: {
+      organizationId: 'org_inbox_01',
+      dueDate: { startsWith: currentMonthPrefix },
+    },
+  });
+  if (existingCurTasks === 0) {
+    const curTasks = MOCK_TASKS.filter((t) => t.id.startsWith('tsk_cur_'));
+    for (const t of curTasks) {
+      await prisma.task.upsert({
+        where: { id: t.id },
+        update: { dueDate: t.dueDate, status: t.status },
+        create: {
+          id: t.id,
+          organizationId: t.organizationId || 'org_inbox_01',
+          title: t.title,
+          description: t.description,
+          dueDate: t.dueDate,
+          priority: t.priority,
+          status: t.status,
+          assignedToName: t.assignedToName,
+          assignedToId: t.assignedToId,
+          relatedEntityId: t.relatedEntityId,
+          relatedEntityType: t.relatedEntityType,
+          relatedEntityName: t.relatedEntityName,
+          completedAt: t.completedAt,
+        },
+      });
+    }
+  }
+
+  const existingCurActs = await prisma.activity.count({
+    where: {
+      organizationId: 'org_inbox_01',
+      occurredAt: { startsWith: currentMonthPrefix },
+    },
+  });
+  if (existingCurActs === 0) {
+    const curActs = MOCK_ACTIVITIES.filter((a) => a.id.startsWith('act_cur_'));
+    for (const a of curActs) {
+      await prisma.activity.upsert({
+        where: { id: a.id },
+        update: { occurredAt: a.occurredAt },
+        create: {
+          id: a.id,
+          organizationId: a.organizationId || 'org_inbox_01',
+          type: a.type,
+          title: a.title,
+          description: a.description,
+          performedByName: a.performedByName,
+          performedById: a.performedById,
+          occurredAt: a.occurredAt,
+          relatedEntityId: a.relatedEntityId,
+          relatedEntityType: a.relatedEntityType,
+          relatedEntityName: a.relatedEntityName,
+        },
+      });
+    }
+  }
+
+  const curLeads = MOCK_LEADS.filter((l) => l.id.startsWith('lead_cur_'));
+  await prisma.lead.createMany({
+    data: curLeads.map((l) => ({
+      id: l.id,
+      organizationId: l.organizationId || 'org_inbox_01',
+      name: l.name,
+      companyName: l.companyName,
+      email: l.email,
+      phone: l.phone,
+      source: l.source,
+      status: l.status,
+      leadScore: l.leadScore,
+      aiInsight: (l.aiInsight || undefined) as any,
+      scoreFactors: (l.scoreFactors || []) as any,
+      ownerId: l.ownerId,
+      ownerName: l.ownerName,
+      estimatedValue: l.estimatedValue,
+      title: l.title,
+      location: l.location,
+      notes: l.notes,
+    })),
+    skipDuplicates: true,
+  });
+}
+
 export async function seedDatabase(force: boolean = false): Promise<void> {
   if (!isDbConnected()) {
     return;
@@ -116,6 +243,7 @@ export async function seedDatabase(force: boolean = false): Promise<void> {
 
     if (userCount > 0 && !force) {
       await insertTenantDatasets(true);
+      await ensureCurrentPeriodDashboardData();
       console.log(`📦 PostgreSQL already populated (${userCount} users present). Checked multi-tenant datasets.`);
       return;
     }

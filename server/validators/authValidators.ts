@@ -25,6 +25,16 @@ const noMultipleSpacesName = (label: string = 'Name', max: number = 100) =>
         .max(max, `${label} cannot exceed ${max} characters`)
     );
 
+const ROLE_VALUES = [
+  'Super Admin',
+  'Admin',
+  'Manager',
+  'Sales',
+  'Support Executive',
+  'Marketing Executive',
+  'Viewer',
+] as const;
+
 export const loginSchema = z.object({
   email: noSpacesEmail,
   password: z
@@ -32,7 +42,7 @@ export const loginSchema = z.object({
     .min(1, 'Password cannot be empty')
     .refine((v) => !/\s/.test(v), 'Password cannot contain spaces'),
   targetRole: z
-    .enum(['admin', 'user', 'Super Admin', 'Admin', 'Manager', 'Sales', 'Viewer'])
+    .enum(['admin', 'user', ...ROLE_VALUES])
     .optional(),
 });
 
@@ -48,7 +58,7 @@ export const registerSchema = z.object({
       'Password must contain at least 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special symbol'
     ),
   role: z
-    .enum(['Super Admin', 'Admin', 'Manager', 'Sales', 'Viewer'])
+    .enum(ROLE_VALUES)
     .default('Sales'),
   department: z
     .string()
@@ -60,6 +70,6 @@ export const registerSchema = z.object({
 });
 
 export const updateUserAccessSchema = z.object({
-  role: z.enum(['Super Admin', 'Admin', 'Manager', 'Sales', 'Viewer']).optional(),
+  role: z.enum(ROLE_VALUES).optional(),
   status: z.enum(['Active', 'Inactive']).optional(),
 });

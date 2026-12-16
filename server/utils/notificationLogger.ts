@@ -101,15 +101,38 @@ async function createNotificationsTableIfMissing(): Promise<boolean> {
   return notifTableReadyPromise;
 }
 
+function normalizeNotificationDeepLink(rawTo: string | undefined, title: string, detail?: string): string {
+  const to = (rawTo || '/dashboard').trim() || '/dashboard';
+  if (to.includes('?open=') || to.includes('&open=') || to.includes('?search=') || to.includes('&search=')) {
+    return to;
+  }
+  if (to === '/tickets') {
+    const code = `${title} ${detail || ''}`.match(/\b(TKT-\d+)\b/i);
+    if (code) return `/tickets?open=${encodeURIComponent(code[1].toUpperCase())}`;
+  }
+  const clean = title
+    .replace(
+      /^(?:Active Deal|Overdue Deal|New Deal|Deal Won|Stage Updated|Deal Marked Lost|New Task|New Ticket|Ticket Escalated|Ticket Resolved|High-Intent Lead|New Lead Captured|Lead Converted|Workflow Executed|Campaign Launched|KB Published):?\s*/i,
+      ''
+    )
+    .trim();
+  if (clean && ['/deals', '/leads', '/tasks', '/contacts', '/companies', '/tickets', '/automation', '/marketing', '/knowledge'].includes(to)) {
+    return `${to}?search=${encodeURIComponent(clean)}`;
+  }
+  return to;
+}
+
 function mapNotificationRow(row: any): NotificationItem {
+  const title = String(row.title || '');
+  const detail = String(row.detail || '');
   return {
     id: row.id,
     organizationId: row.organizationId ?? row.organization_id,
     userId: (row.userId ?? row.user_id) ?? null,
-    title: row.title,
-    detail: row.detail,
+    title,
+    detail,
     meta: row.meta,
-    to: row.to || '/dashboard',
+    to: normalizeNotificationDeepLink(row.to, title, detail),
     severity: (row.severity === 'high' || row.severity === 'medium' ? row.severity : 'info'),
     isRead: Boolean(row.isRead ?? row.is_read),
     createdAt:
@@ -208,12 +231,12 @@ async function seedInitialWorkspaceNotifications(orgId: string): Promise<Notific
   if (isDbConnected()) {
     try {
       const prisma = getDb();
-      const [deals, tasks] = await Promise.all([
+      const [deals, tasks, tickets] = await Promise.all([
         prisma.deal.findMany({
           where: { organizationId: orgWhere, stage: { notIn: ['Won', 'Lost'] } },
           select: { id: true, name: true, companyName: true, value: true, stage: true, probability: true },
           orderBy: { value: 'desc' },
-          take: 3,
+          take: 2,
         }),
         prisma.task.findMany({
           where: { organizationId: orgWhere, status: { not: 'Completed' } },
@@ -221,6 +244,16 @@ async function seedInitialWorkspaceNotifications(orgId: string): Promise<Notific
           orderBy: { dueDate: 'asc' },
           take: 2,
         }),
+        prisma
+          .$queryRawUnsafe<any[]>(
+            `SELECT "id", "ticket_number", "subject", "priority", "sla_hours"
+             FROM "support_tickets"
+             WHERE "organization_id" = ANY($1::text[]) AND "status" NOT IN ('Resolved', 'Closed')
+             ORDER BY "created_at" DESC
+             LIMIT 1`,
+            getOrgIds(orgId)
+          )
+          .catch(() => []),
       ]);
 
       for (const d of deals) {
@@ -241,6 +274,16 @@ async function seedInitialWorkspaceNotifications(orgId: string): Promise<Notific
           meta: `${t.priority} Priority Task`,
           to: `/tasks?open=${encodeURIComponent(t.id)}`,
           severity: t.priority === 'Urgent' || t.priority === 'High' ? 'medium' : 'info',
+        });
+      }
+
+      for (const tk of tickets) {
+        items.push({
+          title: `Open Ticket ${tk.ticket_number || tk.ticketNumber}`,
+          detail: `${tk.subject} (${tk.priority} • ${tk.sla_hours || tk.slaHours || 24}h SLA)`,
+          meta: `${tk.priority} Support Alert`,
+          to: `/tickets?open=${encodeURIComponent(tk.id)}`,
+          severity: tk.priority === 'Urgent' || tk.priority === 'High' ? 'high' : 'medium',
         });
       }
     } catch {
