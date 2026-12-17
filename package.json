@@ -18,7 +18,7 @@
     "db:seed": "tsx server/seed-cli.ts",
     "db:reset": "tsx server/seed-cli.ts --force",
     "postinstall": "prisma generate",
-    "vercel-build": "prisma generate && npm run build:api && vite build",
+    "vercel-build": "prisma generate && tsx server/vercel-db-sync.ts && npm run build:api && vite build",
     "build:api": "esbuild server/vercel-entry.ts --bundle --platform=node --target=node20 --format=esm --packages=external --outfile=api/index.mjs",
     "build": "vite build",
     "build:prod": "npm run lint && npm run build",

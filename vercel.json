@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npx prisma generate && npm run build:api && npm run build",
+  "buildCommand": "npx prisma generate && npx tsx server/vercel-db-sync.ts && npm run build:api && npm run build",
   "outputDirectory": "dist",
   "functions": {
     "api/index.mjs": {

@@ -1,10 +1,2179 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res) => function __init() {
+  return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// src/mock/users.ts
+var users_exports = {};
+__export(users_exports, {
+  MOCK_USERS: () => MOCK_USERS
+});
+var MOCK_USERS;
+var init_users = __esm({
+  "src/mock/users.ts"() {
+    MOCK_USERS = [
+      {
+        id: "usr_1",
+        organizationId: "org_inbox_01",
+        name: "Tejas Chauhan",
+        email: "admin@inboxinfotech.com",
+        role: "Super Admin",
+        avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+        phone: "+91 98201 44521",
+        department: "Executive Management",
+        status: "Active",
+        createdAt: "2025-01-10T08:30:00Z"
+      },
+      {
+        id: "usr_2",
+        organizationId: "org_inbox_01",
+        name: "Ananya Sharma",
+        email: "ananya@inboxinfotech.com",
+        role: "Admin",
+        avatarUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
+        phone: "+91 98450 11234",
+        department: "Sales Operations",
+        status: "Active",
+        createdAt: "2025-01-15T09:15:00Z"
+      },
+      {
+        id: "usr_3",
+        organizationId: "org_inbox_01",
+        name: "Vikramaditya Rao",
+        email: "manager@inboxinfotech.com",
+        role: "Manager",
+        avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+        phone: "+91 98110 33490",
+        department: "Enterprise Sales",
+        status: "Active",
+        createdAt: "2025-02-01T10:00:00Z"
+      },
+      {
+        id: "usr_4",
+        organizationId: "org_inbox_01",
+        name: "Rohan Mehta",
+        email: "sales@inboxinfotech.com",
+        role: "Sales",
+        avatarUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
+        phone: "+91 98223 99812",
+        department: "Direct Sales",
+        status: "Active",
+        createdAt: "2025-02-10T11:20:00Z"
+      },
+      {
+        id: "usr_5",
+        organizationId: "org_inbox_01",
+        name: "Pooja Iyer",
+        email: "pooja@inboxinfotech.com",
+        role: "Sales",
+        avatarUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+        phone: "+91 97401 55621",
+        department: "Mid-Market Sales",
+        status: "Active",
+        createdAt: "2025-02-14T09:40:00Z"
+      },
+      {
+        id: "usr_6",
+        organizationId: "org_inbox_01",
+        name: "Kavita Patel",
+        email: "kavita@inboxinfotech.com",
+        role: "Sales",
+        avatarUrl: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80",
+        phone: "+91 98920 77123",
+        department: "Strategic Accounts",
+        status: "Active",
+        createdAt: "2025-03-01T10:00:00Z"
+      },
+      {
+        id: "usr_7",
+        organizationId: "org_inbox_01",
+        name: "Arjun Deshmukh",
+        email: "arjun@inboxinfotech.com",
+        role: "Sales",
+        avatarUrl: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80",
+        phone: "+91 97112 44312",
+        department: "Direct Sales",
+        status: "Active",
+        createdAt: "2025-03-05T12:00:00Z"
+      },
+      {
+        id: "usr_8",
+        organizationId: "org_inbox_01",
+        name: "Sneha Nambiar",
+        email: "sneha@inboxinfotech.com",
+        role: "Manager",
+        avatarUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
+        phone: "+91 99001 88231",
+        department: "Customer Success",
+        status: "Active",
+        createdAt: "2025-03-10T14:30:00Z"
+      },
+      {
+        id: "usr_9",
+        organizationId: "org_inbox_01",
+        name: "Deepak Verma",
+        email: "deepak@inboxinfotech.com",
+        role: "Viewer",
+        avatarUrl: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80",
+        phone: "+91 98331 66214",
+        department: "Finance & Audit",
+        status: "Active",
+        createdAt: "2025-03-20T16:00:00Z"
+      },
+      {
+        id: "usr_10",
+        organizationId: "org_inbox_01",
+        name: "Meera Sen",
+        email: "meera@inboxinfotech.com",
+        role: "Sales",
+        avatarUrl: "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?w=150&auto=format&fit=crop&q=80",
+        phone: "+91 98190 22134",
+        department: "Inside Sales",
+        status: "Active",
+        createdAt: "2025-04-01T09:00:00Z"
+      },
+      {
+        id: "usr_11",
+        organizationId: "org_inbox_01",
+        name: "Priya Menon",
+        email: "support@inboxinfotech.com",
+        role: "Support Executive",
+        avatarUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
+        phone: "+91 98190 31122",
+        department: "Customer Support",
+        status: "Active",
+        createdAt: "2025-04-05T09:00:00Z"
+      },
+      {
+        id: "usr_12",
+        organizationId: "org_inbox_01",
+        name: "Kabir Malhotra",
+        email: "marketing@inboxinfotech.com",
+        role: "Marketing Executive",
+        avatarUrl: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80",
+        phone: "+91 98210 77890",
+        department: "Growth Marketing",
+        status: "Active",
+        createdAt: "2025-04-06T09:00:00Z"
+      }
+    ];
+  }
+});
+
+// src/mock/leads.ts
+var leads_exports = {};
+__export(leads_exports, {
+  MOCK_LEADS: () => MOCK_LEADS
+});
+function generateRemainingLeads() {
+  const generated = [];
+  for (let i = 11; i <= 105; i++) {
+    const fn = FIRST_NAMES[i % FIRST_NAMES.length];
+    const ln = LAST_NAMES[i * 3 % LAST_NAMES.length];
+    const fullName = `${fn} ${ln}`;
+    const compName = `${COMPANY_PREFIXES[i * 7 % COMPANY_PREFIXES.length]} ${COMPANY_SUFFIXES[i * 5 % COMPANY_SUFFIXES.length]}`;
+    const source = SOURCES[i % SOURCES.length];
+    const status = STATUSES[i * 2 % STATUSES.length];
+    const owner = OWNERS[i % OWNERS.length];
+    const location = LOCATIONS[i % LOCATIONS.length];
+    const title = TITLES[i % TITLES.length];
+    const score = Math.floor(30 + i * 17 % 68);
+    const estVal = Math.floor(25e4 + i * 43100 % 22e5);
+    const daysAgo = i * 2 % 85;
+    const dateObj = /* @__PURE__ */ new Date("2025-04-12T10:00:00Z");
+    dateObj.setDate(dateObj.getDate() - daysAgo);
+    const createdIso = dateObj.toISOString();
+    const intentLevel = score >= 75 ? "High" : score >= 50 ? "Medium" : "Low";
+    const aiInsight = {
+      score,
+      factors: [
+        `Interaction history shows strong resonance with ${title} buyer persona`,
+        `Organization operates in high-growth sector (${location})`,
+        `Estimated annual pipeline potential exceeds \u20B9${Math.round(estVal / 1e5)} Lakhs`
+      ],
+      recommendedAction: score >= 75 ? "Engage senior sales architect to lead high-level solution pitch." : score >= 50 ? "Enroll in targeted nurture drip campaign with ROI case study." : "Re-qualify intent during monthly marketing check-in.",
+      lastEvaluatedAt: createdIso,
+      intentLevel
+    };
+    generated.push({
+      id: `lead_${i}`,
+      organizationId: "org_inbox_01",
+      name: fullName,
+      companyName: compName,
+      email: `${fn.toLowerCase()}.${ln.toLowerCase()}@${compName.toLowerCase().replace(/[^a-z]/g, "")}.com`,
+      phone: `+91 ${98e3 + i * 137 % 1999} ${1e4 + i * 321 % 89999}`,
+      source,
+      status,
+      leadScore: score,
+      aiInsight,
+      ownerId: owner.id,
+      ownerName: owner.name,
+      estimatedValue: estVal,
+      title,
+      location,
+      notes: `Prospect expressed interest in centralized reporting and multi-tier pipeline visibility.`,
+      createdAt: createdIso,
+      updatedAt: createdIso
+    });
+  }
+  return generated;
+}
+function generateCurrentPeriodLeads() {
+  const isoAgo = (daysAgo) => new Date(Date.now() - daysAgo * 864e5).toISOString();
+  return [
+    {
+      id: "lead_cur_1",
+      organizationId: "org_inbox_01",
+      name: "Siddharth Malhotra",
+      companyName: "Apex Mobility Systems",
+      email: "siddharth.m@apexmobility.in",
+      phone: "+91 98201 44510",
+      source: "Website",
+      status: "Qualified",
+      leadScore: 93,
+      aiInsight: {
+        score: 93,
+        factors: [
+          "Requested multi-region SLA automation & RBAC security briefing",
+          "VP-level budget sponsor engaged for Q4 rollout"
+        ],
+        recommendedAction: "Schedule commercial proposal review this week.",
+        lastEvaluatedAt: isoAgo(0),
+        intentLevel: "High"
+      },
+      ownerId: "usr_3",
+      ownerName: "Vikramaditya Rao",
+      estimatedValue: 165e4,
+      title: "VP of Revenue Operations",
+      location: "Bengaluru, Karnataka",
+      notes: "Evaluating Inbox CRM for 120 sales and support seats.",
+      createdAt: isoAgo(2),
+      updatedAt: isoAgo(0)
+    },
+    {
+      id: "lead_cur_2",
+      organizationId: "org_inbox_01",
+      name: "Nandini Kulkarni",
+      companyName: "Helios BioHealth Labs",
+      email: "nandini.k@heliosbio.co.in",
+      phone: "+91 98450 33190",
+      source: "Referral",
+      status: "Contacted",
+      leadScore: 86,
+      aiInsight: {
+        score: 86,
+        factors: [
+          "Referred by existing customer Aura Cloud Infrastructure",
+          "Seeking omnichannel support ticket escalation & KB assistant"
+        ],
+        recommendedAction: "Share healthcare compliance pack and book technical demo.",
+        lastEvaluatedAt: isoAgo(1),
+        intentLevel: "High"
+      },
+      ownerId: "usr_4",
+      ownerName: "Rohan Mehta",
+      estimatedValue: 98e4,
+      title: "Head of Customer Experience",
+      location: "Hyderabad, Telangana",
+      notes: "High urgency around SLA breach alerting.",
+      createdAt: isoAgo(4),
+      updatedAt: isoAgo(1)
+    }
+  ];
+}
+var SHOWCASE_LEADS, FIRST_NAMES, LAST_NAMES, COMPANY_PREFIXES, COMPANY_SUFFIXES, SOURCES, STATUSES, OWNERS, LOCATIONS, TITLES, MOCK_LEADS;
+var init_leads = __esm({
+  "src/mock/leads.ts"() {
+    SHOWCASE_LEADS = [
+      {
+        id: "lead_1",
+        organizationId: "org_inbox_01",
+        name: "Sunita Menon",
+        companyName: "ABC Technologies",
+        email: "sunita.menon@abctechnologies.io",
+        phone: "+91 98451 99012",
+        source: "Website",
+        status: "Qualified",
+        leadScore: 87,
+        aiInsight: {
+          score: 87,
+          factors: [
+            "Visited enterprise pricing & security whitepaper 6 times in past 48 hours",
+            "Matches ideal customer profile: Enterprise SaaS with 500+ employees",
+            "Chief Decision Maker role verified on LinkedIn (VP Sales Operations)",
+            "Budget capacity confirmed for multi-tenant deployment tier"
+          ],
+          recommendedAction: "Schedule executive architectural demo and share customized pilot agreement.",
+          lastEvaluatedAt: "2025-04-12T08:15:00Z",
+          intentLevel: "High"
+        },
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        estimatedValue: 8e5,
+        title: "VP of Sales Operations",
+        location: "Bengaluru, Karnataka",
+        notes: "Requested a comprehensive demo of pipeline forecasting and role-based permissions.",
+        createdAt: "2025-04-02T10:14:00Z",
+        updatedAt: "2025-04-12T08:15:00Z"
+      },
+      {
+        id: "lead_2",
+        organizationId: "org_inbox_01",
+        name: "Gaurav Bhasin",
+        companyName: "OmniRetail Omnichannel Labs",
+        email: "gaurav.bhasin@omniretail.store",
+        phone: "+91 98100 44810",
+        source: "LinkedIn",
+        status: "Contacted",
+        leadScore: 92,
+        aiInsight: {
+          score: 92,
+          factors: [
+            "Engaged with CEO keynote speech on omnichannel retail integration",
+            "High urgent pain point: Existing legacy CRM suffering sync timeouts across 120 stores",
+            "Direct inquiry submitted through inbound partner portal"
+          ],
+          recommendedAction: "Send technical architecture benchmark and offer 30-day proof of concept.",
+          lastEvaluatedAt: "2025-04-11T14:20:00Z",
+          intentLevel: "High"
+        },
+        ownerId: "usr_4",
+        ownerName: "Rohan Mehta",
+        estimatedValue: 125e4,
+        title: "Head of Omnichannel Commerce",
+        location: "Gurugram, Haryana",
+        notes: "Urgent replacement needed before festive sales season.",
+        createdAt: "2025-04-03T11:30:00Z",
+        updatedAt: "2025-04-11T14:20:00Z"
+      },
+      {
+        id: "lead_3",
+        organizationId: "org_inbox_01",
+        name: "Dr. Shalini Aggarwal",
+        companyName: "Quantum Health Systems",
+        email: "shalini.aggarwal@quantumhealth.in",
+        phone: "+91 98111 67200",
+        source: "Referral",
+        status: "Qualified",
+        leadScore: 84,
+        aiInsight: {
+          score: 84,
+          factors: [
+            "Warm referral from advisory board member",
+            "High regulatory requirement: strict data residency & audit logs needed",
+            "Budget sanctioned for Q2 digital patient intake upgrade"
+          ],
+          recommendedAction: "Deliver compliance checklist and arrange security review call with CISO.",
+          lastEvaluatedAt: "2025-04-10T09:00:00Z",
+          intentLevel: "High"
+        },
+        ownerId: "usr_6",
+        ownerName: "Kavita Patel",
+        estimatedValue: 95e4,
+        title: "Chief Medical Officer",
+        location: "Gurugram, Haryana",
+        notes: "Referred by Dr. Venkat Raman from PulseBio.",
+        createdAt: "2025-04-01T15:20:00Z",
+        updatedAt: "2025-04-10T09:00:00Z"
+      },
+      {
+        id: "lead_4",
+        organizationId: "org_inbox_01",
+        name: "Devendra Joshi",
+        companyName: "Stellar Precision Robotics",
+        email: "devendra.joshi@stellarrobotics.com",
+        phone: "+91 98220 55190",
+        source: "Advertisement",
+        status: "New",
+        leadScore: 76,
+        aiInsight: {
+          score: 76,
+          factors: [
+            'Clicked Google search ad for "Industrial machinery sales pipeline tool"',
+            "Downloaded technical datasheet and filled out request form"
+          ],
+          recommendedAction: "Dispatch introductory email within 2 hours highlighting field engineer mobile app.",
+          lastEvaluatedAt: "2025-04-12T11:45:00Z",
+          intentLevel: "Medium"
+        },
+        ownerId: "usr_7",
+        ownerName: "Arjun Deshmukh",
+        estimatedValue: 62e4,
+        title: "VP of Manufacturing Automation",
+        location: "Pune, Maharashtra",
+        notes: "Interested in offline mobile sync for factory floor reps.",
+        createdAt: "2025-04-08T09:10:00Z",
+        updatedAt: "2025-04-12T11:45:00Z"
+      },
+      {
+        id: "lead_5",
+        organizationId: "org_inbox_01",
+        name: "Aditya Chawla",
+        companyName: "Skyline Urban Infra",
+        email: "aditya.chawla@skylineurban.in",
+        phone: "+91 98112 33499",
+        source: "Cold Call",
+        status: "Contacted",
+        leadScore: 68,
+        aiInsight: {
+          score: 68,
+          factors: [
+            "Outbound rep had 18-minute qualification call with VP of Commercial Leasing",
+            "Needs multi-property leasing workflow and lead provenance tracking"
+          ],
+          recommendedAction: "Follow up with customer case study in real estate asset management.",
+          lastEvaluatedAt: "2025-04-09T16:00:00Z",
+          intentLevel: "Medium"
+        },
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        estimatedValue: 75e4,
+        title: "VP of Commercial Leasing",
+        location: "New Delhi",
+        notes: "Evaluation timeline is mid-May 2025.",
+        createdAt: "2025-04-04T14:00:00Z",
+        updatedAt: "2025-04-09T16:00:00Z"
+      },
+      {
+        id: "lead_6",
+        organizationId: "org_inbox_01",
+        name: "Antonio Fernandes",
+        companyName: "Crestview Hospitality Group",
+        email: "antonio.fernandes@crestviewhotels.in",
+        phone: "+91 98230 44910",
+        source: "Website",
+        status: "Qualified",
+        leadScore: 81,
+        aiInsight: {
+          score: 81,
+          factors: [
+            "Requested quote for 60 sales agents across 14 resort properties",
+            "High customer lifetime value potential with fast expansion"
+          ],
+          recommendedAction: "Book custom demo featuring banquet event order management.",
+          lastEvaluatedAt: "2025-04-11T10:15:00Z",
+          intentLevel: "High"
+        },
+        ownerId: "usr_6",
+        ownerName: "Kavita Patel",
+        estimatedValue: 88e4,
+        title: "VP of Revenue Management",
+        location: "Panaji, Goa",
+        notes: "Current contract with legacy provider expires in June.",
+        createdAt: "2025-04-05T16:40:00Z",
+        updatedAt: "2025-04-11T10:15:00Z"
+      },
+      {
+        id: "lead_7",
+        organizationId: "org_inbox_01",
+        name: "Radhika Merchant-Sen",
+        companyName: "Optima Insurance Brokers",
+        email: "radhika.sen@optimainsure.co.in",
+        phone: "+91 98201 66500",
+        source: "Email",
+        status: "Contacted",
+        leadScore: 73,
+        aiInsight: {
+          score: 73,
+          factors: [
+            "Opened cold outreach email twice and clicked product video link",
+            "Replied inquiring about renewal reminder automation"
+          ],
+          recommendedAction: "Send pre-recorded walkthrough of automated policy renewal notifications.",
+          lastEvaluatedAt: "2025-04-10T12:00:00Z",
+          intentLevel: "Medium"
+        },
+        ownerId: "usr_6",
+        ownerName: "Kavita Patel",
+        estimatedValue: 54e4,
+        title: "VP of Commercial Lines",
+        location: "Mumbai, Maharashtra",
+        notes: "Wants to reduce churn on group mediclaim policies.",
+        createdAt: "2025-04-06T10:30:00Z",
+        updatedAt: "2025-04-10T12:00:00Z"
+      },
+      {
+        id: "lead_8",
+        organizationId: "org_inbox_01",
+        name: "Hardik Trivedi",
+        companyName: "GreenLeaf Packaging Tech",
+        email: "hardik.trivedi@greenleafpack.com",
+        phone: "+91 98240 11990",
+        source: "LinkedIn",
+        status: "New",
+        leadScore: 59,
+        aiInsight: {
+          score: 59,
+          factors: [
+            "Connected with Account Exec on LinkedIn",
+            "Mid-market manufacturer experiencing rapid distributor expansion"
+          ],
+          recommendedAction: "Engage with LinkedIn message offering distributor portal demo.",
+          lastEvaluatedAt: "2025-04-12T09:30:00Z",
+          intentLevel: "Medium"
+        },
+        ownerId: "usr_7",
+        ownerName: "Arjun Deshmukh",
+        estimatedValue: 42e4,
+        title: "Head of Industrial Sales",
+        location: "Vadodara, Gujarat",
+        createdAt: "2025-04-07T11:00:00Z",
+        updatedAt: "2025-04-12T09:30:00Z"
+      },
+      {
+        id: "lead_9",
+        organizationId: "org_inbox_01",
+        name: "Swati Balakrishnan",
+        companyName: "Edify Learning EdTech",
+        email: "swati.bala@edifylearn.ai",
+        phone: "+91 98804 77200",
+        source: "Website",
+        status: "Converted",
+        leadScore: 95,
+        convertedContactId: "cnt_24",
+        convertedCompanyId: "comp_23",
+        aiInsight: {
+          score: 95,
+          factors: [
+            "Completed full technical validation trial",
+            "Signed mutual NDA and requested commercial proposal"
+          ],
+          recommendedAction: "Converted to active deal in Proposal stage.",
+          lastEvaluatedAt: "2025-04-05T13:10:00Z",
+          intentLevel: "High"
+        },
+        ownerId: "usr_10",
+        ownerName: "Meera Sen",
+        estimatedValue: 11e5,
+        title: "Chief Customer Officer",
+        location: "Bengaluru, Karnataka",
+        notes: "Successfully converted during Q1 sales summit.",
+        createdAt: "2025-03-26T11:45:00Z",
+        updatedAt: "2025-04-05T13:10:00Z"
+      },
+      {
+        id: "lead_10",
+        organizationId: "org_inbox_01",
+        name: "Rajat Oberoi",
+        companyName: "Summit Hospitality & Venues",
+        email: "rajat.oberoi@summitvenues.in",
+        phone: "+91 98110 88200",
+        source: "Advertisement",
+        status: "Unqualified",
+        leadScore: 32,
+        aiInsight: {
+          score: 32,
+          factors: [
+            "Single boutique cafe owner looking for low-cost invoicing rather than CRM",
+            "Budget below platform minimum threshold (< \u20B920k/yr)"
+          ],
+          recommendedAction: "Nurture with self-service newsletter; route to micro-business partners.",
+          lastEvaluatedAt: "2025-04-08T15:00:00Z",
+          intentLevel: "Low"
+        },
+        ownerId: "usr_10",
+        ownerName: "Meera Sen",
+        estimatedValue: 6e4,
+        title: "Sole Proprietor",
+        location: "Dehradun, Uttarakhand",
+        notes: "Budget does not match enterprise tier.",
+        createdAt: "2025-04-07T14:15:00Z",
+        updatedAt: "2025-04-08T15:00:00Z"
+      }
+    ];
+    FIRST_NAMES = [
+      "Aarav",
+      "Ananya",
+      "Rohan",
+      "Priya",
+      "Vivek",
+      "Sneha",
+      "Aditya",
+      "Neha",
+      "Kunal",
+      "Pooja",
+      "Rahul",
+      "Divya",
+      "Siddharth",
+      "Tanvi",
+      "Manish",
+      "Kavita",
+      "Vikram",
+      "Meera",
+      "Gaurav",
+      "Shalini",
+      "Karan",
+      "Deepa",
+      "Naveen",
+      "Ritu",
+      "Harish",
+      "Preeti",
+      "Suresh",
+      "Anita",
+      "Sunil",
+      "Swati",
+      "Alok",
+      "Rashmi"
+    ];
+    LAST_NAMES = [
+      "Verma",
+      "Sharma",
+      "Patel",
+      "Iyer",
+      "Deshmukh",
+      "Mehta",
+      "Kulkarni",
+      "Reddy",
+      "Menon",
+      "Chopra",
+      "Nambiar",
+      "Bose",
+      "Gupta",
+      "Joshi",
+      "Aggarwal",
+      "Bhasin",
+      "Saxena",
+      "Sundaram",
+      "Nair",
+      "Chawla",
+      "Trivedi",
+      "Bhatt",
+      "Mishra",
+      "Kapoor"
+    ];
+    COMPANY_PREFIXES = [
+      "Apex",
+      "Quantum",
+      "Nova",
+      "Vertex",
+      "Stellar",
+      "Aura",
+      "Helios",
+      "Zenith",
+      "Pulse",
+      "Cobalt",
+      "Terra",
+      "Titan",
+      "Hyperion",
+      "Kore",
+      "Solace",
+      "Falcon",
+      "Omni",
+      "BlueWave",
+      "Vanguard",
+      "Skyline",
+      "Crest",
+      "Sterling",
+      "Lumina",
+      "Optima"
+    ];
+    COMPANY_SUFFIXES = [
+      "Technologies",
+      "Solutions",
+      "Global",
+      "Enterprises",
+      "Systems",
+      "Networks",
+      "Dynamics",
+      "Industries",
+      "Labs",
+      "Logistics",
+      "Consulting",
+      "Digital",
+      "Energy"
+    ];
+    SOURCES = ["Website", "Referral", "LinkedIn", "Advertisement", "Cold Call", "Email", "Other"];
+    STATUSES = ["New", "Contacted", "Qualified", "Unqualified", "Converted"];
+    OWNERS = [
+      { id: "usr_3", name: "Vikramaditya Rao" },
+      { id: "usr_4", name: "Rohan Mehta" },
+      { id: "usr_5", name: "Pooja Iyer" },
+      { id: "usr_6", name: "Kavita Patel" },
+      { id: "usr_7", name: "Arjun Deshmukh" },
+      { id: "usr_10", name: "Meera Sen" }
+    ];
+    LOCATIONS = [
+      "Bengaluru, Karnataka",
+      "Mumbai, Maharashtra",
+      "New Delhi, Delhi",
+      "Hyderabad, Telangana",
+      "Pune, Maharashtra",
+      "Chennai, Tamil Nadu",
+      "Gurugram, Haryana",
+      "Noida, Uttar Pradesh",
+      "Ahmedabad, Gujarat",
+      "Kolkata, West Bengal"
+    ];
+    TITLES = [
+      "Chief Technology Officer",
+      "VP of Sales Operations",
+      "Head of Business Development",
+      "Director of IT Infrastructure",
+      "Managing Director",
+      "Procurement Manager",
+      "VP of Digital Transformation",
+      "Chief Marketing Officer",
+      "Chief Executive Officer"
+    ];
+    MOCK_LEADS = [
+      ...generateCurrentPeriodLeads(),
+      ...SHOWCASE_LEADS,
+      ...generateRemainingLeads()
+    ];
+  }
+});
+
+// src/mock/contacts.ts
+var contacts_exports = {};
+__export(contacts_exports, {
+  MOCK_CONTACTS: () => MOCK_CONTACTS
+});
+var MOCK_CONTACTS;
+var init_contacts = __esm({
+  "src/mock/contacts.ts"() {
+    MOCK_CONTACTS = [
+      {
+        id: "cnt_1",
+        organizationId: "org_inbox_01",
+        name: "Rajesh Kulkarni",
+        companyId: "comp_1",
+        companyName: "ABC Technologies",
+        email: "rajesh.kulkarni@abctechnologies.io",
+        phone: "+91 98200 12345",
+        jobTitle: "Chief Information Officer",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        lastActivityAt: "2025-04-10T14:30:00Z",
+        status: "Active",
+        location: "Bengaluru, Karnataka",
+        linkedin: "https://linkedin.com/in/rajesh-kulkarni-cio",
+        notes: "Key decision maker for software modernization. Prefers high-level ROI demos.",
+        createdAt: "2025-01-12T10:00:00Z",
+        updatedAt: "2025-04-10T14:30:00Z"
+      },
+      {
+        id: "cnt_2",
+        organizationId: "org_inbox_01",
+        name: "Sunita Menon",
+        companyId: "comp_1",
+        companyName: "ABC Technologies",
+        email: "sunita.menon@abctechnologies.io",
+        phone: "+91 98451 99012",
+        jobTitle: "VP of Sales Operations",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        lastActivityAt: "2025-04-08T11:20:00Z",
+        status: "Active",
+        location: "Bengaluru, Karnataka",
+        linkedin: "https://linkedin.com/in/sunita-menon-ops",
+        notes: "Managing the CRM evaluation committee. Requested custom pipeline stages.",
+        createdAt: "2025-01-15T09:30:00Z",
+        updatedAt: "2025-04-08T11:20:00Z"
+      },
+      {
+        id: "cnt_3",
+        organizationId: "org_inbox_01",
+        name: "Tariq Al-Mansoor",
+        companyId: "comp_2",
+        companyName: "Vertex Logistics Global",
+        email: "tariq.mansoor@vertexlogistics.com",
+        phone: "+91 98205 33210",
+        jobTitle: "Head of Global Fleet Logistics",
+        ownerId: "usr_4",
+        ownerName: "Rohan Mehta",
+        lastActivityAt: "2025-04-02T09:15:00Z",
+        status: "Active",
+        location: "Navi Mumbai, Maharashtra",
+        notes: "Primary point of contact for freight tracking dashboards.",
+        createdAt: "2025-01-15T11:20:00Z",
+        updatedAt: "2025-04-02T09:15:00Z"
+      },
+      {
+        id: "cnt_4",
+        organizationId: "org_inbox_01",
+        name: "Harish Sundaram",
+        companyId: "comp_3",
+        companyName: "Helios Clean Energy",
+        email: "harish.sundaram@heliosenergy.co",
+        phone: "+91 94440 88210",
+        jobTitle: "Director of Business Development",
+        ownerId: "usr_5",
+        ownerName: "Pooja Iyer",
+        lastActivityAt: "2025-03-28T16:45:00Z",
+        status: "Active",
+        location: "Chennai, Tamil Nadu",
+        notes: "Spearheaded the state rooftop solar initiative contract.",
+        createdAt: "2025-01-20T14:00:00Z",
+        updatedAt: "2025-03-28T16:45:00Z"
+      },
+      {
+        id: "cnt_5",
+        organizationId: "org_inbox_01",
+        name: "Dr. Shalini Aggarwal",
+        companyId: "comp_4",
+        companyName: "Quantum Health Systems",
+        email: "shalini.aggarwal@quantumhealth.in",
+        phone: "+91 98111 67200",
+        jobTitle: "Chief Medical Officer",
+        ownerId: "usr_6",
+        ownerName: "Kavita Patel",
+        lastActivityAt: "2025-04-05T11:00:00Z",
+        status: "Prospect",
+        location: "Gurugram, Haryana",
+        notes: "Focused on HIPAA/data privacy compliance and turnaround time tracking.",
+        createdAt: "2025-01-28T09:30:00Z",
+        updatedAt: "2025-04-05T11:00:00Z"
+      },
+      {
+        id: "cnt_6",
+        organizationId: "org_inbox_01",
+        name: "Kunal Singhania",
+        companyId: "comp_5",
+        companyName: "NexaPay Solutions",
+        email: "kunal.singhania@nexapay.network",
+        phone: "+91 98801 44321",
+        jobTitle: "Chief Technology Officer",
+        ownerId: "usr_4",
+        ownerName: "Rohan Mehta",
+        lastActivityAt: "2025-03-30T10:20:00Z",
+        status: "Active",
+        location: "Bengaluru, Karnataka",
+        notes: "Looking for webhook trigger latency under 100ms.",
+        createdAt: "2025-02-02T12:15:00Z",
+        updatedAt: "2025-03-30T10:20:00Z"
+      },
+      {
+        id: "cnt_7",
+        organizationId: "org_inbox_01",
+        name: "Devendra Joshi",
+        companyId: "comp_6",
+        companyName: "Stellar Precision Robotics",
+        email: "devendra.joshi@stellarrobotics.com",
+        phone: "+91 98220 55190",
+        jobTitle: "VP of Manufacturing Automation",
+        ownerId: "usr_7",
+        ownerName: "Arjun Deshmukh",
+        lastActivityAt: "2025-04-08T17:10:00Z",
+        status: "Prospect",
+        location: "Pune, Maharashtra",
+        notes: "Wants integration with Siemens PLCs and automated shift handovers.",
+        createdAt: "2025-02-05T15:40:00Z",
+        updatedAt: "2025-04-08T17:10:00Z"
+      },
+      {
+        id: "cnt_8",
+        organizationId: "org_inbox_01",
+        name: "Farhan Zaidi",
+        companyId: "comp_7",
+        companyName: "Aura Cloud Infrastructure",
+        email: "farhan.zaidi@auracloud.tech",
+        phone: "+91 98490 33412",
+        jobTitle: "Principal Cloud Architect",
+        ownerId: "usr_5",
+        ownerName: "Pooja Iyer",
+        lastActivityAt: "2025-03-25T11:30:00Z",
+        status: "Active",
+        location: "Hyderabad, Telangana",
+        notes: "Handles infrastructure migration for FinTech clients.",
+        createdAt: "2025-02-11T16:00:00Z",
+        updatedAt: "2025-03-25T11:30:00Z"
+      },
+      {
+        id: "cnt_9",
+        organizationId: "org_inbox_01",
+        name: "Nisha Piramal",
+        companyId: "comp_8",
+        companyName: "Zenith Financial Advisory",
+        email: "nisha.piramal@zenithadvisory.in",
+        phone: "+91 98208 90123",
+        jobTitle: "Managing Director, Private Wealth",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        lastActivityAt: "2025-04-03T15:00:00Z",
+        status: "Prospect",
+        location: "Mumbai, Maharashtra",
+        notes: "Needs multi-currency portfolio reporting and audited task logging.",
+        createdAt: "2025-02-18T10:45:00Z",
+        updatedAt: "2025-04-03T15:00:00Z"
+      },
+      {
+        id: "cnt_10",
+        organizationId: "org_inbox_01",
+        name: "Dr. Venkat Raman",
+        companyId: "comp_9",
+        companyName: "PulseBio Therapeutics",
+        email: "venkat.raman@pulsebio.com",
+        phone: "+91 98480 77190",
+        jobTitle: "Chief Scientific Officer",
+        ownerId: "usr_6",
+        ownerName: "Kavita Patel",
+        lastActivityAt: "2025-04-01T14:10:00Z",
+        status: "Active",
+        location: "Hyderabad, Telangana",
+        notes: "Coordinates global trial collaboration agreements.",
+        createdAt: "2025-02-22T13:20:00Z",
+        updatedAt: "2025-04-01T14:10:00Z"
+      },
+      {
+        id: "cnt_11",
+        organizationId: "org_inbox_01",
+        name: "Gaurav Bhasin",
+        companyId: "comp_10",
+        companyName: "OmniRetail Omnichannel Labs",
+        email: "gaurav.bhasin@omniretail.store",
+        phone: "+91 98100 44810",
+        jobTitle: "Head of Omnichannel Commerce",
+        ownerId: "usr_4",
+        ownerName: "Rohan Mehta",
+        lastActivityAt: "2025-04-09T18:00:00Z",
+        status: "Prospect",
+        location: "Gurugram, Haryana",
+        notes: "Rolling out live inventory lookup across 120 brick-and-mortar stores.",
+        createdAt: "2025-02-28T09:10:00Z",
+        updatedAt: "2025-04-09T18:00:00Z"
+      },
+      {
+        id: "cnt_12",
+        organizationId: "org_inbox_01",
+        name: "Manoj Chettiar",
+        companyId: "comp_11",
+        companyName: "Cobalt Cyber Defense",
+        email: "manoj.chettiar@cobaltcyber.security",
+        phone: "+91 98453 11890",
+        jobTitle: "Lead Security Operations Engineer",
+        ownerId: "usr_7",
+        ownerName: "Arjun Deshmukh",
+        lastActivityAt: "2025-04-04T12:00:00Z",
+        status: "Active",
+        location: "Bengaluru, Karnataka",
+        notes: "Handles SOC analyst dispatch and incident escalation.",
+        createdAt: "2025-03-01T11:00:00Z",
+        updatedAt: "2025-04-04T12:00:00Z"
+      },
+      {
+        id: "cnt_13",
+        organizationId: "org_inbox_01",
+        name: "Bhavin Patel",
+        companyId: "comp_12",
+        companyName: "Terraform Agro Farms",
+        email: "bhavin.patel@terraformagro.in",
+        phone: "+91 98250 66320",
+        jobTitle: "Managing Partner",
+        ownerId: "usr_10",
+        ownerName: "Meera Sen",
+        lastActivityAt: "2025-04-06T10:30:00Z",
+        status: "Prospect",
+        location: "Ahmedabad, Gujarat",
+        notes: "Export contracts with UAE and Singapore organic supermarket chains.",
+        createdAt: "2025-03-03T14:40:00Z",
+        updatedAt: "2025-04-06T10:30:00Z"
+      },
+      {
+        id: "cnt_14",
+        organizationId: "org_inbox_01",
+        name: "Aditya Chawla",
+        companyId: "comp_13",
+        companyName: "Skyline Urban Infra",
+        email: "aditya.chawla@skylineurban.in",
+        phone: "+91 98112 33499",
+        jobTitle: "VP of Commercial Leasing",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        lastActivityAt: "2025-04-07T16:15:00Z",
+        status: "Prospect",
+        location: "New Delhi",
+        notes: "Closing 150,000 sq ft lease with international technology GCC.",
+        createdAt: "2025-03-05T15:20:00Z",
+        updatedAt: "2025-04-07T16:15:00Z"
+      },
+      {
+        id: "cnt_15",
+        organizationId: "org_inbox_01",
+        name: "Captain George Varghese",
+        companyId: "comp_14",
+        companyName: "BlueWave Maritime Fleet",
+        email: "george.varghese@bluewavefleet.com",
+        phone: "+91 94470 55120",
+        jobTitle: "General Manager of Operations",
+        ownerId: "usr_5",
+        ownerName: "Pooja Iyer",
+        lastActivityAt: "2025-03-29T14:50:00Z",
+        status: "Active",
+        location: "Kochi, Kerala",
+        notes: "Looking for automatic bunker fuel price quotation notifications.",
+        createdAt: "2025-03-08T10:00:00Z",
+        updatedAt: "2025-03-29T14:50:00Z"
+      },
+      {
+        id: "cnt_16",
+        organizationId: "org_inbox_01",
+        name: "Senthil Kumaran",
+        companyId: "comp_15",
+        companyName: "Vanguard Industrial Pumps",
+        email: "senthil.kumaran@vanguardpumps.com",
+        phone: "+91 94433 77800",
+        jobTitle: "Head of Global Exports",
+        ownerId: "usr_7",
+        ownerName: "Arjun Deshmukh",
+        lastActivityAt: "2025-04-02T13:00:00Z",
+        status: "Active",
+        location: "Coimbatore, Tamil Nadu",
+        notes: "Negotiating distributorship for GCC and East African markets.",
+        createdAt: "2025-03-10T12:30:00Z",
+        updatedAt: "2025-04-02T13:00:00Z"
+      },
+      {
+        id: "cnt_17",
+        organizationId: "org_inbox_01",
+        name: "Reena Talwar",
+        companyId: "comp_16",
+        companyName: "Prism Media Works",
+        email: "reena.talwar@prismmedia.co",
+        phone: "+91 98204 88310",
+        jobTitle: "Chief Creative Officer",
+        ownerId: "usr_10",
+        ownerName: "Meera Sen",
+        lastActivityAt: "2025-04-05T15:20:00Z",
+        status: "Prospect",
+        location: "Mumbai, Maharashtra",
+        notes: "Oversees design and media production pipelines for FMCG clients.",
+        createdAt: "2025-03-12T09:45:00Z",
+        updatedAt: "2025-04-05T15:20:00Z"
+      },
+      {
+        id: "cnt_18",
+        organizationId: "org_inbox_01",
+        name: "Antonio Fernandes",
+        companyId: "comp_17",
+        companyName: "Crestview Hospitality Group",
+        email: "antonio.fernandes@crestviewhotels.in",
+        phone: "+91 98230 44910",
+        jobTitle: "VP of Revenue Management",
+        ownerId: "usr_6",
+        ownerName: "Kavita Patel",
+        lastActivityAt: "2025-04-08T11:40:00Z",
+        status: "Prospect",
+        location: "Panaji, Goa",
+        notes: "Analyzing corporate banquet and MICE booking trends.",
+        createdAt: "2025-03-14T11:15:00Z",
+        updatedAt: "2025-04-08T11:40:00Z"
+      },
+      {
+        id: "cnt_19",
+        organizationId: "org_inbox_01",
+        name: "Dr. Ashok Sundararajan",
+        companyId: "comp_18",
+        companyName: "Kore Semiconductor Labs",
+        email: "ashok.sundar@koresemi.com",
+        phone: "+91 98860 11900",
+        jobTitle: "VP of Silicon Engineering",
+        ownerId: "usr_4",
+        ownerName: "Rohan Mehta",
+        lastActivityAt: "2025-04-01T17:15:00Z",
+        status: "Active",
+        location: "Bengaluru, Karnataka",
+        notes: "Managing tape-out milestones for ISO 26262 automotive grade ASICs.",
+        createdAt: "2025-03-16T14:00:00Z",
+        updatedAt: "2025-04-01T17:15:00Z"
+      },
+      {
+        id: "cnt_20",
+        organizationId: "org_inbox_01",
+        name: "Meenakshi Nanda",
+        companyId: "comp_19",
+        companyName: "Acuity Legal Advocates",
+        email: "meenakshi.nanda@acuitylegal.in",
+        phone: "+91 98114 66100",
+        jobTitle: "Senior Partner, Corporate Governance",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        lastActivityAt: "2025-04-04T10:00:00Z",
+        status: "Prospect",
+        location: "New Delhi",
+        notes: "Needs enterprise confidential audit trail for legal discovery.",
+        createdAt: "2025-03-18T16:20:00Z",
+        updatedAt: "2025-04-04T10:00:00Z"
+      },
+      // Additional 30 contacts across companies
+      {
+        id: "cnt_21",
+        organizationId: "org_inbox_01",
+        name: "Vivek Srivastava",
+        companyId: "comp_20",
+        companyName: "SwiftDeliver Express",
+        email: "vivek.srivastava@swiftdeliver.in",
+        phone: "+91 98188 33120",
+        jobTitle: "Director of Last-Mile Tech",
+        ownerId: "usr_5",
+        ownerName: "Pooja Iyer",
+        lastActivityAt: "2025-04-03T11:45:00Z",
+        status: "Active",
+        location: "Noida, Uttar Pradesh",
+        createdAt: "2025-03-20T10:30:00Z",
+        updatedAt: "2025-04-03T11:45:00Z"
+      },
+      {
+        id: "cnt_22",
+        organizationId: "org_inbox_01",
+        name: "Radhika Merchant-Sen",
+        companyId: "comp_21",
+        companyName: "Optima Insurance Brokers",
+        email: "radhika.sen@optimainsure.co.in",
+        phone: "+91 98201 66500",
+        jobTitle: "VP of Commercial Lines",
+        ownerId: "usr_6",
+        ownerName: "Kavita Patel",
+        lastActivityAt: "2025-04-06T14:20:00Z",
+        status: "Prospect",
+        location: "Mumbai, Maharashtra",
+        createdAt: "2025-03-22T13:10:00Z",
+        updatedAt: "2025-04-06T14:20:00Z"
+      },
+      {
+        id: "cnt_23",
+        organizationId: "org_inbox_01",
+        name: "Hardik Trivedi",
+        companyId: "comp_22",
+        companyName: "GreenLeaf Packaging Tech",
+        email: "hardik.trivedi@greenleafpack.com",
+        phone: "+91 98240 11990",
+        jobTitle: "Head of Industrial Sales",
+        ownerId: "usr_7",
+        ownerName: "Arjun Deshmukh",
+        lastActivityAt: "2025-04-07T09:30:00Z",
+        status: "Prospect",
+        location: "Vadodara, Gujarat",
+        createdAt: "2025-03-24T15:00:00Z",
+        updatedAt: "2025-04-07T09:30:00Z"
+      },
+      {
+        id: "cnt_24",
+        organizationId: "org_inbox_01",
+        name: "Swati Balakrishnan",
+        companyId: "comp_23",
+        companyName: "Edify Learning EdTech",
+        email: "swati.bala@edifylearn.ai",
+        phone: "+91 98804 77200",
+        jobTitle: "Chief Customer Officer",
+        ownerId: "usr_10",
+        ownerName: "Meera Sen",
+        lastActivityAt: "2025-04-05T13:10:00Z",
+        status: "Prospect",
+        location: "Bengaluru, Karnataka",
+        createdAt: "2025-03-26T11:45:00Z",
+        updatedAt: "2025-04-05T13:10:00Z"
+      },
+      {
+        id: "cnt_25",
+        organizationId: "org_inbox_01",
+        name: "Subhashish Mukherjee",
+        companyId: "comp_24",
+        companyName: "Titan Forge Steel Products",
+        email: "subhashish.m@titanforge.co.in",
+        phone: "+91 98300 44210",
+        jobTitle: "Executive Director, Commercial",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        lastActivityAt: "2025-04-09T11:00:00Z",
+        status: "Active",
+        location: "Kolkata, West Bengal",
+        createdAt: "2025-03-28T09:00:00Z",
+        updatedAt: "2025-04-09T11:00:00Z"
+      },
+      {
+        id: "cnt_26",
+        organizationId: "org_inbox_01",
+        name: "Dr. Praveen Reddy",
+        companyId: "comp_25",
+        companyName: "Apex Diagnostic Labs",
+        email: "praveen.reddy@apexdiagnostic.in",
+        phone: "+91 98492 88400",
+        jobTitle: "Lab Director & Genomicist",
+        ownerId: "usr_6",
+        ownerName: "Kavita Patel",
+        lastActivityAt: "2025-04-08T15:30:00Z",
+        status: "Active",
+        location: "Secunderabad, Telangana",
+        createdAt: "2025-03-30T14:15:00Z",
+        updatedAt: "2025-04-08T15:30:00Z"
+      },
+      {
+        id: "cnt_27",
+        organizationId: "org_inbox_01",
+        name: "Nitin Sawant",
+        companyId: "comp_26",
+        companyName: "Solace Pharma Formulations",
+        email: "nitin.sawant@solacepharma.com",
+        phone: "+91 98210 55300",
+        jobTitle: "VP Quality & Regulatory Affairs",
+        ownerId: "usr_4",
+        ownerName: "Rohan Mehta",
+        lastActivityAt: "2025-04-10T12:00:00Z",
+        status: "Prospect",
+        location: "Thane, Maharashtra",
+        createdAt: "2025-04-01T10:00:00Z",
+        updatedAt: "2025-04-10T12:00:00Z"
+      },
+      {
+        id: "cnt_28",
+        organizationId: "org_inbox_01",
+        name: "Air Commodore (Retd) K. N. Rao",
+        companyId: "comp_27",
+        companyName: "Hyperion Aerospace Components",
+        email: "kn.rao@hyperionaero.com",
+        phone: "+91 98862 33100",
+        jobTitle: "Head of Defense Programs",
+        ownerId: "usr_7",
+        ownerName: "Arjun Deshmukh",
+        lastActivityAt: "2025-04-11T16:20:00Z",
+        status: "Prospect",
+        location: "Bengaluru, Karnataka",
+        createdAt: "2025-04-02T12:30:00Z",
+        updatedAt: "2025-04-11T16:20:00Z"
+      },
+      {
+        id: "cnt_29",
+        organizationId: "org_inbox_01",
+        name: "Lakshmi Narayanan",
+        companyId: "comp_28",
+        companyName: "Sterling Retail Hypermarkets",
+        email: "lakshmi.n@sterlingretail.in",
+        phone: "+91 94441 22900",
+        jobTitle: "Chief Merchandising Officer",
+        ownerId: "usr_5",
+        ownerName: "Pooja Iyer",
+        lastActivityAt: "2025-04-10T09:50:00Z",
+        status: "Active",
+        location: "Chennai, Tamil Nadu",
+        createdAt: "2025-04-03T15:40:00Z",
+        updatedAt: "2025-04-10T09:50:00Z"
+      },
+      {
+        id: "cnt_30",
+        organizationId: "org_inbox_01",
+        name: "Gaurav Sahni",
+        companyId: "comp_29",
+        companyName: "Lumina Energy Storage",
+        email: "gaurav.sahni@luminaenergy.tech",
+        phone: "+91 98118 77210",
+        jobTitle: "VP of Battery Pack Engineering",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        lastActivityAt: "2025-04-11T14:00:00Z",
+        status: "Prospect",
+        location: "Gurugram, Haryana",
+        createdAt: "2025-04-05T09:20:00Z",
+        updatedAt: "2025-04-11T14:00:00Z"
+      },
+      {
+        id: "cnt_31",
+        organizationId: "org_inbox_01",
+        name: "Pratibha Gokhale",
+        companyId: "comp_30",
+        companyName: "Falcon Infotech Solutions",
+        email: "pratibha.g@falconinfotech.com",
+        phone: "+91 98224 88300",
+        jobTitle: "Director of Global Delivery",
+        ownerId: "usr_10",
+        ownerName: "Meera Sen",
+        lastActivityAt: "2025-04-12T10:15:00Z",
+        status: "Prospect",
+        location: "Pune, Maharashtra",
+        createdAt: "2025-04-06T11:00:00Z",
+        updatedAt: "2025-04-12T10:15:00Z"
+      },
+      {
+        id: "cnt_32",
+        organizationId: "org_inbox_01",
+        name: "Amitabh Sen",
+        companyId: "comp_1",
+        companyName: "ABC Technologies",
+        email: "amitabh.sen@abctechnologies.io",
+        phone: "+91 98209 11445",
+        jobTitle: "Director of Procurement",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        lastActivityAt: "2025-04-09T16:00:00Z",
+        status: "Active",
+        location: "Bengaluru, Karnataka",
+        createdAt: "2025-01-20T10:00:00Z",
+        updatedAt: "2025-04-09T16:00:00Z"
+      },
+      {
+        id: "cnt_33",
+        organizationId: "org_inbox_01",
+        name: "Neha Kapoor",
+        companyId: "comp_2",
+        companyName: "Vertex Logistics Global",
+        email: "neha.kapoor@vertexlogistics.com",
+        phone: "+91 98203 77610",
+        jobTitle: "Head of Customer Experience",
+        ownerId: "usr_4",
+        ownerName: "Rohan Mehta",
+        lastActivityAt: "2025-04-01T15:30:00Z",
+        status: "Active",
+        location: "Navi Mumbai, Maharashtra",
+        createdAt: "2025-01-25T11:00:00Z",
+        updatedAt: "2025-04-01T15:30:00Z"
+      },
+      {
+        id: "cnt_34",
+        organizationId: "org_inbox_01",
+        name: "Siddharth Varma",
+        companyId: "comp_3",
+        companyName: "Helios Clean Energy",
+        email: "siddharth.varma@heliosenergy.co",
+        phone: "+91 94443 11200",
+        jobTitle: "Lead Project Engineer",
+        ownerId: "usr_5",
+        ownerName: "Pooja Iyer",
+        lastActivityAt: "2025-03-24T12:00:00Z",
+        status: "Active",
+        location: "Chennai, Tamil Nadu",
+        createdAt: "2025-02-01T14:00:00Z",
+        updatedAt: "2025-03-24T12:00:00Z"
+      },
+      {
+        id: "cnt_35",
+        organizationId: "org_inbox_01",
+        name: "Tanvi Saxena",
+        companyId: "comp_4",
+        companyName: "Quantum Health Systems",
+        email: "tanvi.saxena@quantumhealth.in",
+        phone: "+91 98117 99012",
+        jobTitle: "IT Operations Manager",
+        ownerId: "usr_6",
+        ownerName: "Kavita Patel",
+        lastActivityAt: "2025-04-03T09:45:00Z",
+        status: "Prospect",
+        location: "Gurugram, Haryana",
+        createdAt: "2025-02-05T10:00:00Z",
+        updatedAt: "2025-04-03T09:45:00Z"
+      },
+      {
+        id: "cnt_36",
+        organizationId: "org_inbox_01",
+        name: "Abhishek Roy",
+        companyId: "comp_5",
+        companyName: "NexaPay Solutions",
+        email: "abhishek.roy@nexapay.network",
+        phone: "+91 98808 22190",
+        jobTitle: "VP Risk & Compliance",
+        ownerId: "usr_4",
+        ownerName: "Rohan Mehta",
+        lastActivityAt: "2025-03-27T14:10:00Z",
+        status: "Active",
+        location: "Bengaluru, Karnataka",
+        createdAt: "2025-02-10T11:00:00Z",
+        updatedAt: "2025-03-27T14:10:00Z"
+      },
+      {
+        id: "cnt_37",
+        organizationId: "org_inbox_01",
+        name: "Karan Mehra",
+        companyId: "comp_6",
+        companyName: "Stellar Precision Robotics",
+        email: "karan.mehra@stellarrobotics.com",
+        phone: "+91 98226 77410",
+        jobTitle: "Procurement Specialist",
+        ownerId: "usr_7",
+        ownerName: "Arjun Deshmukh",
+        lastActivityAt: "2025-04-06T11:30:00Z",
+        status: "Prospect",
+        location: "Pune, Maharashtra",
+        createdAt: "2025-02-15T15:00:00Z",
+        updatedAt: "2025-04-06T11:30:00Z"
+      },
+      {
+        id: "cnt_38",
+        organizationId: "org_inbox_01",
+        name: "Deepa Krishnan",
+        companyId: "comp_7",
+        companyName: "Aura Cloud Infrastructure",
+        email: "deepa.krishnan@auracloud.tech",
+        phone: "+91 98495 66100",
+        jobTitle: "Finance Director",
+        ownerId: "usr_5",
+        ownerName: "Pooja Iyer",
+        lastActivityAt: "2025-03-22T10:00:00Z",
+        status: "Active",
+        location: "Hyderabad, Telangana",
+        createdAt: "2025-02-20T16:00:00Z",
+        updatedAt: "2025-03-22T10:00:00Z"
+      },
+      {
+        id: "cnt_39",
+        organizationId: "org_inbox_01",
+        name: "Jayant Dalal",
+        companyId: "comp_8",
+        companyName: "Zenith Financial Advisory",
+        email: "jayant.dalal@zenithadvisory.in",
+        phone: "+91 98206 55432",
+        jobTitle: "Chief Compliance Officer",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        lastActivityAt: "2025-04-01T12:15:00Z",
+        status: "Prospect",
+        location: "Mumbai, Maharashtra",
+        createdAt: "2025-02-25T14:00:00Z",
+        updatedAt: "2025-04-01T12:15:00Z"
+      },
+      {
+        id: "cnt_40",
+        organizationId: "org_inbox_01",
+        name: "Dr. Anirudh Bose",
+        companyId: "comp_9",
+        companyName: "PulseBio Therapeutics",
+        email: "anirudh.bose@pulsebio.com",
+        phone: "+91 98485 33211",
+        jobTitle: "Head of Clinical Data Management",
+        ownerId: "usr_6",
+        ownerName: "Kavita Patel",
+        lastActivityAt: "2025-03-28T15:00:00Z",
+        status: "Active",
+        location: "Hyderabad, Telangana",
+        createdAt: "2025-03-01T13:00:00Z",
+        updatedAt: "2025-03-28T15:00:00Z"
+      },
+      {
+        id: "cnt_41",
+        organizationId: "org_inbox_01",
+        name: "Richa Chhabra",
+        companyId: "comp_10",
+        companyName: "OmniRetail Omnichannel Labs",
+        email: "richa.chhabra@omniretail.store",
+        phone: "+91 98105 77800",
+        jobTitle: "VP Marketing & Loyalty",
+        ownerId: "usr_4",
+        ownerName: "Rohan Mehta",
+        lastActivityAt: "2025-04-07T14:40:00Z",
+        status: "Prospect",
+        location: "Gurugram, Haryana",
+        createdAt: "2025-03-04T10:00:00Z",
+        updatedAt: "2025-04-07T14:40:00Z"
+      },
+      {
+        id: "cnt_42",
+        organizationId: "org_inbox_01",
+        name: "Samir Godbole",
+        companyId: "comp_11",
+        companyName: "Cobalt Cyber Defense",
+        email: "samir.godbole@cobaltcyber.security",
+        phone: "+91 98457 22000",
+        jobTitle: "Customer Success Manager",
+        ownerId: "usr_7",
+        ownerName: "Arjun Deshmukh",
+        lastActivityAt: "2025-04-02T16:30:00Z",
+        status: "Active",
+        location: "Bengaluru, Karnataka",
+        createdAt: "2025-03-06T11:00:00Z",
+        updatedAt: "2025-04-02T16:30:00Z"
+      },
+      {
+        id: "cnt_43",
+        organizationId: "org_inbox_01",
+        name: "Ketan Barot",
+        companyId: "comp_12",
+        companyName: "Terraform Agro Farms",
+        email: "ketan.barot@terraformagro.in",
+        phone: "+91 98255 44100",
+        jobTitle: "Supply Chain Operations Head",
+        ownerId: "usr_10",
+        ownerName: "Meera Sen",
+        lastActivityAt: "2025-04-04T09:15:00Z",
+        status: "Prospect",
+        location: "Ahmedabad, Gujarat",
+        createdAt: "2025-03-08T14:00:00Z",
+        updatedAt: "2025-04-04T09:15:00Z"
+      },
+      {
+        id: "cnt_44",
+        organizationId: "org_inbox_01",
+        name: "Ritu Dewan",
+        companyId: "comp_13",
+        companyName: "Skyline Urban Infra",
+        email: "ritu.dewan@skylineurban.in",
+        phone: "+91 98119 22001",
+        jobTitle: "Head of Facilities & Smart Buildings",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        lastActivityAt: "2025-04-05T17:00:00Z",
+        status: "Prospect",
+        location: "New Delhi",
+        createdAt: "2025-03-10T15:00:00Z",
+        updatedAt: "2025-04-05T17:00:00Z"
+      },
+      {
+        id: "cnt_45",
+        organizationId: "org_inbox_01",
+        name: "Naveen Jacob",
+        companyId: "comp_14",
+        companyName: "BlueWave Maritime Fleet",
+        email: "naveen.jacob@bluewavefleet.com",
+        phone: "+91 94475 88900",
+        jobTitle: "Port Logistics Coordinator",
+        ownerId: "usr_5",
+        ownerName: "Pooja Iyer",
+        lastActivityAt: "2025-03-26T11:00:00Z",
+        status: "Active",
+        location: "Kochi, Kerala",
+        createdAt: "2025-03-12T10:00:00Z",
+        updatedAt: "2025-03-26T11:00:00Z"
+      },
+      {
+        id: "cnt_46",
+        organizationId: "org_inbox_01",
+        name: "P. Balasubramanian",
+        companyId: "comp_15",
+        companyName: "Vanguard Industrial Pumps",
+        email: "p.bala@vanguardpumps.com",
+        phone: "+91 94437 66200",
+        jobTitle: "Quality Assurance Director",
+        ownerId: "usr_7",
+        ownerName: "Arjun Deshmukh",
+        lastActivityAt: "2025-03-31T14:20:00Z",
+        status: "Active",
+        location: "Coimbatore, Tamil Nadu",
+        createdAt: "2025-03-15T12:00:00Z",
+        updatedAt: "2025-03-31T14:20:00Z"
+      },
+      {
+        id: "cnt_47",
+        organizationId: "org_inbox_01",
+        name: "Aakash Bhatt",
+        companyId: "comp_16",
+        companyName: "Prism Media Works",
+        email: "aakash.bhatt@prismmedia.co",
+        phone: "+91 98208 33200",
+        jobTitle: "Account Director",
+        ownerId: "usr_10",
+        ownerName: "Meera Sen",
+        lastActivityAt: "2025-04-03T16:00:00Z",
+        status: "Prospect",
+        location: "Mumbai, Maharashtra",
+        createdAt: "2025-03-17T09:00:00Z",
+        updatedAt: "2025-04-03T16:00:00Z"
+      },
+      {
+        id: "cnt_48",
+        organizationId: "org_inbox_01",
+        name: "Maria D\u2019Souza",
+        companyId: "comp_17",
+        companyName: "Crestview Hospitality Group",
+        email: "maria.dsouza@crestviewhotels.in",
+        phone: "+91 98235 77110",
+        jobTitle: "Director of Guest Experience",
+        ownerId: "usr_6",
+        ownerName: "Kavita Patel",
+        lastActivityAt: "2025-04-06T10:45:00Z",
+        status: "Prospect",
+        location: "Panaji, Goa",
+        createdAt: "2025-03-19T11:00:00Z",
+        updatedAt: "2025-04-06T10:45:00Z"
+      },
+      {
+        id: "cnt_49",
+        organizationId: "org_inbox_01",
+        name: "V. R. Raghuram",
+        companyId: "comp_18",
+        companyName: "Kore Semiconductor Labs",
+        email: "raghuram.vr@koresemi.com",
+        phone: "+91 98865 44000",
+        jobTitle: "Senior Foundry Manager",
+        ownerId: "usr_4",
+        ownerName: "Rohan Mehta",
+        lastActivityAt: "2025-03-30T16:00:00Z",
+        status: "Active",
+        location: "Bengaluru, Karnataka",
+        createdAt: "2025-03-21T14:00:00Z",
+        updatedAt: "2025-03-30T16:00:00Z"
+      },
+      {
+        id: "cnt_50",
+        organizationId: "org_inbox_01",
+        name: "Suresh Lamba",
+        companyId: "comp_19",
+        companyName: "Acuity Legal Advocates",
+        email: "suresh.lamba@acuitylegal.in",
+        phone: "+91 98118 44320",
+        jobTitle: "Managing Associate",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        lastActivityAt: "2025-04-02T11:00:00Z",
+        status: "Prospect",
+        location: "New Delhi",
+        createdAt: "2025-03-23T16:00:00Z",
+        updatedAt: "2025-04-02T11:00:00Z"
+      }
+    ];
+  }
+});
+
+// src/mock/companies.ts
+var companies_exports = {};
+__export(companies_exports, {
+  MOCK_COMPANIES: () => MOCK_COMPANIES
+});
+var MOCK_COMPANIES;
+var init_companies = __esm({
+  "src/mock/companies.ts"() {
+    MOCK_COMPANIES = [
+      {
+        id: "comp_1",
+        organizationId: "org_inbox_01",
+        name: "ABC Technologies",
+        industry: "Enterprise Software & Cloud",
+        website: "https://abctechnologies.io",
+        phone: "+91 80 4123 8800",
+        email: "contact@abctechnologies.io",
+        location: "Bengaluru, Karnataka",
+        employees: "500-1000",
+        annualRevenue: "\u20B9120 Cr",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        status: "Prospect",
+        notes: "Key enterprise account evaluating CRM modernization for 450 field agents.",
+        createdAt: "2025-01-12T10:00:00Z",
+        updatedAt: "2025-04-10T14:30:00Z"
+      },
+      {
+        id: "comp_2",
+        organizationId: "org_inbox_01",
+        name: "Vertex Logistics Global",
+        industry: "Logistics & Supply Chain",
+        website: "https://vertexlogistics.com",
+        phone: "+91 22 6780 4400",
+        email: "info@vertexlogistics.com",
+        location: "Navi Mumbai, Maharashtra",
+        employees: "1000-5000",
+        annualRevenue: "\u20B9450 Cr",
+        ownerId: "usr_4",
+        ownerName: "Rohan Mehta",
+        status: "Customer",
+        notes: "Long-term enterprise customer, recently expanded warehouse tracking integration.",
+        createdAt: "2025-01-15T11:20:00Z",
+        updatedAt: "2025-04-02T09:15:00Z"
+      },
+      {
+        id: "comp_3",
+        organizationId: "org_inbox_01",
+        name: "Helios Clean Energy",
+        industry: "Renewable Energy & Solar",
+        website: "https://heliosenergy.co",
+        phone: "+91 44 2855 9012",
+        email: "partnerships@heliosenergy.co",
+        location: "Chennai, Tamil Nadu",
+        employees: "250-500",
+        annualRevenue: "\u20B985 Cr",
+        ownerId: "usr_5",
+        ownerName: "Pooja Iyer",
+        status: "Customer",
+        notes: "Fast growing green energy firm deploying commercial solar microgrids.",
+        createdAt: "2025-01-20T14:00:00Z",
+        updatedAt: "2025-03-28T16:45:00Z"
+      },
+      {
+        id: "comp_4",
+        organizationId: "org_inbox_01",
+        name: "Quantum Health Systems",
+        industry: "Healthcare & Diagnostics",
+        website: "https://quantumhealth.in",
+        phone: "+91 11 4988 3311",
+        email: "procurement@quantumhealth.in",
+        location: "Gurugram, Haryana",
+        employees: "500-1000",
+        annualRevenue: "\u20B9210 Cr",
+        ownerId: "usr_6",
+        ownerName: "Kavita Patel",
+        status: "Prospect",
+        notes: "Multi-specialty diagnostics network seeking unified patient inquiry tracking.",
+        createdAt: "2025-01-28T09:30:00Z",
+        updatedAt: "2025-04-05T11:00:00Z"
+      },
+      {
+        id: "comp_5",
+        organizationId: "org_inbox_01",
+        name: "NexaPay Solutions",
+        industry: "Fintech & Digital Payments",
+        website: "https://nexapay.network",
+        phone: "+91 80 6900 1200",
+        email: "sales@nexapay.network",
+        location: "Bengaluru, Karnataka",
+        employees: "100-250",
+        annualRevenue: "\u20B960 Cr",
+        ownerId: "usr_4",
+        ownerName: "Rohan Mehta",
+        status: "Customer",
+        notes: "Series B payment gateway scaling cross-border merchant onboarding.",
+        createdAt: "2025-02-02T12:15:00Z",
+        updatedAt: "2025-03-30T10:20:00Z"
+      },
+      {
+        id: "comp_6",
+        organizationId: "org_inbox_01",
+        name: "Stellar Precision Robotics",
+        industry: "Industrial Automation",
+        website: "https://stellarrobotics.com",
+        phone: "+91 20 2740 9100",
+        email: "biz@stellarrobotics.com",
+        location: "Pune, Maharashtra",
+        employees: "250-500",
+        annualRevenue: "\u20B9140 Cr",
+        ownerId: "usr_7",
+        ownerName: "Arjun Deshmukh",
+        status: "Prospect",
+        notes: "Supplies robotic arm cells for automotive manufacturing assembly lines.",
+        createdAt: "2025-02-05T15:40:00Z",
+        updatedAt: "2025-04-08T17:10:00Z"
+      },
+      {
+        id: "comp_7",
+        organizationId: "org_inbox_01",
+        name: "Aura Cloud Infrastructure",
+        industry: "Cloud Managed Services",
+        website: "https://auracloud.tech",
+        phone: "+91 40 4600 5500",
+        email: "accounts@auracloud.tech",
+        location: "Hyderabad, Telangana",
+        employees: "100-250",
+        annualRevenue: "\u20B945 Cr",
+        ownerId: "usr_5",
+        ownerName: "Pooja Iyer",
+        status: "Customer",
+        notes: "DevOps orchestration partner with 80+ active AWS/GCP clients.",
+        createdAt: "2025-02-11T16:00:00Z",
+        updatedAt: "2025-03-25T11:30:00Z"
+      },
+      {
+        id: "comp_8",
+        organizationId: "org_inbox_01",
+        name: "Zenith Financial Advisory",
+        industry: "Financial Services & Wealth",
+        website: "https://zenithadvisory.in",
+        phone: "+91 22 2280 7700",
+        email: "clientrelations@zenithadvisory.in",
+        location: "Mumbai, Maharashtra",
+        employees: "50-100",
+        annualRevenue: "\u20B935 Cr",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        status: "Prospect",
+        notes: "Wealth management boutique catering to ultra-high-net-worth family offices.",
+        createdAt: "2025-02-18T10:45:00Z",
+        updatedAt: "2025-04-03T15:00:00Z"
+      },
+      {
+        id: "comp_9",
+        organizationId: "org_inbox_01",
+        name: "PulseBio Therapeutics",
+        industry: "Biotechnology & Life Sciences",
+        website: "https://pulsebio.com",
+        phone: "+91 40 2300 8911",
+        email: "inquiries@pulsebio.com",
+        location: "Hyderabad, Telangana",
+        employees: "250-500",
+        annualRevenue: "\u20B995 Cr",
+        ownerId: "usr_6",
+        ownerName: "Kavita Patel",
+        status: "Customer",
+        notes: "Clinical stage oncology biosimilar developer with European distribution deals.",
+        createdAt: "2025-02-22T13:20:00Z",
+        updatedAt: "2025-04-01T14:10:00Z"
+      },
+      {
+        id: "comp_10",
+        organizationId: "org_inbox_01",
+        name: "OmniRetail Omnichannel Labs",
+        industry: "E-commerce & Retail Tech",
+        website: "https://omniretail.store",
+        phone: "+91 124 459 2000",
+        email: "contact@omniretail.store",
+        location: "Gurugram, Haryana",
+        employees: "1000-5000",
+        annualRevenue: "\u20B9620 Cr",
+        ownerId: "usr_4",
+        ownerName: "Rohan Mehta",
+        status: "Prospect",
+        notes: "Large fashion and lifestyle department store chain expanding omnichannel POS.",
+        createdAt: "2025-02-28T09:10:00Z",
+        updatedAt: "2025-04-09T18:00:00Z"
+      },
+      {
+        id: "comp_11",
+        organizationId: "org_inbox_01",
+        name: "Cobalt Cyber Defense",
+        industry: "Cybersecurity & Compliance",
+        website: "https://cobaltcyber.security",
+        phone: "+91 80 4911 3344",
+        email: "support@cobaltcyber.security",
+        location: "Bengaluru, Karnataka",
+        employees: "50-100",
+        annualRevenue: "\u20B928 Cr",
+        ownerId: "usr_7",
+        ownerName: "Arjun Deshmukh",
+        status: "Partner",
+        notes: "Managed SOC provider providing SOC-as-a-service to mid-market financial apps.",
+        createdAt: "2025-03-01T11:00:00Z",
+        updatedAt: "2025-04-04T12:00:00Z"
+      },
+      {
+        id: "comp_12",
+        organizationId: "org_inbox_01",
+        name: "Terraform Agro Farms",
+        industry: "Agritech & Food Processing",
+        website: "https://terraformagro.in",
+        phone: "+91 79 2658 9912",
+        email: "hello@terraformagro.in",
+        location: "Ahmedabad, Gujarat",
+        employees: "100-250",
+        annualRevenue: "\u20B955 Cr",
+        ownerId: "usr_10",
+        ownerName: "Meera Sen",
+        status: "Prospect",
+        notes: "Precision drip irrigation and organic farm export consortium.",
+        createdAt: "2025-03-03T14:40:00Z",
+        updatedAt: "2025-04-06T10:30:00Z"
+      },
+      {
+        id: "comp_13",
+        organizationId: "org_inbox_01",
+        name: "Skyline Urban Infra",
+        industry: "Construction & Real Estate",
+        website: "https://skylineurban.in",
+        phone: "+91 11 4150 9000",
+        email: "projects@skylineurban.in",
+        location: "New Delhi",
+        employees: "500-1000",
+        annualRevenue: "\u20B9340 Cr",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        status: "Prospect",
+        notes: "Commercial tech park developer with 3 million sq. ft. currently under development.",
+        createdAt: "2025-03-05T15:20:00Z",
+        updatedAt: "2025-04-07T16:15:00Z"
+      },
+      {
+        id: "comp_14",
+        organizationId: "org_inbox_01",
+        name: "BlueWave Maritime Fleet",
+        industry: "Shipping & Marine Transport",
+        website: "https://bluewavefleet.com",
+        phone: "+91 484 266 7800",
+        email: "chartering@bluewavefleet.com",
+        location: "Kochi, Kerala",
+        employees: "250-500",
+        annualRevenue: "\u20B9180 Cr",
+        ownerId: "usr_5",
+        ownerName: "Pooja Iyer",
+        status: "Customer",
+        notes: "Container line operating coastal routes across Arabian Sea and Bay of Bengal.",
+        createdAt: "2025-03-08T10:00:00Z",
+        updatedAt: "2025-03-29T14:50:00Z"
+      },
+      {
+        id: "comp_15",
+        organizationId: "org_inbox_01",
+        name: "Vanguard Industrial Pumps",
+        industry: "Heavy Machinery & Manufacturing",
+        website: "https://vanguardpumps.com",
+        phone: "+91 422 257 6000",
+        email: "export@vanguardpumps.com",
+        location: "Coimbatore, Tamil Nadu",
+        employees: "500-1000",
+        annualRevenue: "\u20B9165 Cr",
+        ownerId: "usr_7",
+        ownerName: "Arjun Deshmukh",
+        status: "Customer",
+        notes: "Supplying heavy centrifugal pumps to municipal water systems and oil refineries.",
+        createdAt: "2025-03-10T12:30:00Z",
+        updatedAt: "2025-04-02T13:00:00Z"
+      },
+      {
+        id: "comp_16",
+        organizationId: "org_inbox_01",
+        name: "Prism Media Works",
+        industry: "Digital Marketing & Creative",
+        website: "https://prismmedia.co",
+        phone: "+91 22 4005 6700",
+        email: "newbusiness@prismmedia.co",
+        location: "Mumbai, Maharashtra",
+        employees: "100-250",
+        annualRevenue: "\u20B942 Cr",
+        ownerId: "usr_10",
+        ownerName: "Meera Sen",
+        status: "Prospect",
+        notes: "Brand positioning agency managing multi-channel influencer campaigns.",
+        createdAt: "2025-03-12T09:45:00Z",
+        updatedAt: "2025-04-05T15:20:00Z"
+      },
+      {
+        id: "comp_17",
+        organizationId: "org_inbox_01",
+        name: "Crestview Hospitality Group",
+        industry: "Hospitality & Leisure",
+        website: "https://crestviewhotels.in",
+        phone: "+91 832 249 1100",
+        email: "reservations.corp@crestviewhotels.in",
+        location: "Panaji, Goa",
+        employees: "500-1000",
+        annualRevenue: "\u20B9190 Cr",
+        ownerId: "usr_6",
+        ownerName: "Kavita Patel",
+        status: "Prospect",
+        notes: "Operates 14 luxury resort properties across Western and Southern India.",
+        createdAt: "2025-03-14T11:15:00Z",
+        updatedAt: "2025-04-08T11:40:00Z"
+      },
+      {
+        id: "comp_18",
+        organizationId: "org_inbox_01",
+        name: "Kore Semiconductor Labs",
+        industry: "Hardware & Electronics",
+        website: "https://koresemi.com",
+        phone: "+91 80 4330 9000",
+        email: "design@koresemi.com",
+        location: "Bengaluru, Karnataka",
+        employees: "250-500",
+        annualRevenue: "\u20B9220 Cr",
+        ownerId: "usr_4",
+        ownerName: "Rohan Mehta",
+        status: "Customer",
+        notes: "Fabless IC design house for automotive battery management system chips.",
+        createdAt: "2025-03-16T14:00:00Z",
+        updatedAt: "2025-04-01T17:15:00Z"
+      },
+      {
+        id: "comp_19",
+        organizationId: "org_inbox_01",
+        name: "Acuity Legal Advocates",
+        industry: "Legal Services & Advisory",
+        website: "https://acuitylegal.in",
+        phone: "+91 11 4300 2200",
+        email: "partners@acuitylegal.in",
+        location: "New Delhi",
+        employees: "50-100",
+        annualRevenue: "\u20B930 Cr",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        status: "Prospect",
+        notes: "M&A and intellectual property law firm upgrading their client communications pipeline.",
+        createdAt: "2025-03-18T16:20:00Z",
+        updatedAt: "2025-04-04T10:00:00Z"
+      },
+      {
+        id: "comp_20",
+        organizationId: "org_inbox_01",
+        name: "SwiftDeliver Express",
+        industry: "Courier & Last-Mile Delivery",
+        website: "https://swiftdeliver.in",
+        phone: "+91 120 499 8000",
+        email: "enterprise@swiftdeliver.in",
+        location: "Noida, Uttar Pradesh",
+        employees: "1000-5000",
+        annualRevenue: "\u20B9310 Cr",
+        ownerId: "usr_5",
+        ownerName: "Pooja Iyer",
+        status: "Customer",
+        notes: "Last-mile courier providing same-day grocery and parcel deliveries in 28 metro cities.",
+        createdAt: "2025-03-20T10:30:00Z",
+        updatedAt: "2025-04-03T11:45:00Z"
+      },
+      {
+        id: "comp_21",
+        organizationId: "org_inbox_01",
+        name: "Optima Insurance Brokers",
+        industry: "Insurance & Risk Management",
+        website: "https://optimainsure.co.in",
+        phone: "+91 22 6120 5000",
+        email: "commercial@optimainsure.co.in",
+        location: "Mumbai, Maharashtra",
+        employees: "250-500",
+        annualRevenue: "\u20B975 Cr",
+        ownerId: "usr_6",
+        ownerName: "Kavita Patel",
+        status: "Prospect",
+        notes: "Corporate group health insurance broker managing 300,000 enrolled lives.",
+        createdAt: "2025-03-22T13:10:00Z",
+        updatedAt: "2025-04-06T14:20:00Z"
+      },
+      {
+        id: "comp_22",
+        organizationId: "org_inbox_01",
+        name: "GreenLeaf Packaging Tech",
+        industry: "Sustainable Packaging",
+        website: "https://greenleafpack.com",
+        phone: "+91 79 4001 8800",
+        email: "sales@greenleafpack.com",
+        location: "Vadodara, Gujarat",
+        employees: "100-250",
+        annualRevenue: "\u20B948 Cr",
+        ownerId: "usr_7",
+        ownerName: "Arjun Deshmukh",
+        status: "Prospect",
+        notes: "Biodegradable bagasse food container manufacturer supplying quick-service chains.",
+        createdAt: "2025-03-24T15:00:00Z",
+        updatedAt: "2025-04-07T09:30:00Z"
+      },
+      {
+        id: "comp_23",
+        organizationId: "org_inbox_01",
+        name: "Edify Learning EdTech",
+        industry: "Education Technology & Upskilling",
+        website: "https://edifylearn.ai",
+        phone: "+91 80 4771 2000",
+        email: "enterprise@edifylearn.ai",
+        location: "Bengaluru, Karnataka",
+        employees: "100-250",
+        annualRevenue: "\u20B952 Cr",
+        ownerId: "usr_10",
+        ownerName: "Meera Sen",
+        status: "Prospect",
+        notes: "AI-driven corporate skill intelligence platform training 45,000 developers.",
+        createdAt: "2025-03-26T11:45:00Z",
+        updatedAt: "2025-04-05T13:10:00Z"
+      },
+      {
+        id: "comp_24",
+        organizationId: "org_inbox_01",
+        name: "Titan Forge Steel Products",
+        industry: "Metals & Mining Equipment",
+        website: "https://titanforge.co.in",
+        phone: "+91 33 2282 3000",
+        email: "industrial@titanforge.co.in",
+        location: "Kolkata, West Bengal",
+        employees: "1000-5000",
+        annualRevenue: "\u20B9580 Cr",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        status: "Customer",
+        notes: "Heavy forgings supplier for railway locomotives and defense armaments.",
+        createdAt: "2025-03-28T09:00:00Z",
+        updatedAt: "2025-04-09T11:00:00Z"
+      },
+      {
+        id: "comp_25",
+        organizationId: "org_inbox_01",
+        name: "Apex Diagnostic Labs",
+        industry: "Pathology & Genomics",
+        website: "https://apexdiagnostic.in",
+        phone: "+91 40 2780 4400",
+        email: "info@apexdiagnostic.in",
+        location: "Secunderabad, Telangana",
+        employees: "250-500",
+        annualRevenue: "\u20B988 Cr",
+        ownerId: "usr_6",
+        ownerName: "Kavita Patel",
+        status: "Customer",
+        notes: "NABL accredited genetic testing lab serving 60 hospital tie-ups.",
+        createdAt: "2025-03-30T14:15:00Z",
+        updatedAt: "2025-04-08T15:30:00Z"
+      },
+      {
+        id: "comp_26",
+        organizationId: "org_inbox_01",
+        name: "Solace Pharma Formulations",
+        industry: "Pharmaceuticals",
+        website: "https://solacepharma.com",
+        phone: "+91 22 2847 1100",
+        email: "orders@solacepharma.com",
+        location: "Thane, Maharashtra",
+        employees: "500-1000",
+        annualRevenue: "\u20B9260 Cr",
+        ownerId: "usr_4",
+        ownerName: "Rohan Mehta",
+        status: "Prospect",
+        notes: "Generic injectables manufacturer with USFDA approved facility in Tarapur.",
+        createdAt: "2025-04-01T10:00:00Z",
+        updatedAt: "2025-04-10T12:00:00Z"
+      },
+      {
+        id: "comp_27",
+        organizationId: "org_inbox_01",
+        name: "Hyperion Aerospace Components",
+        industry: "Aviation & Defense Systems",
+        website: "https://hyperionaero.com",
+        phone: "+91 80 2839 7700",
+        email: "contracts@hyperionaero.com",
+        location: "Bengaluru, Karnataka",
+        employees: "250-500",
+        annualRevenue: "\u20B9175 Cr",
+        ownerId: "usr_7",
+        ownerName: "Arjun Deshmukh",
+        status: "Prospect",
+        notes: "Precision aerospace titanium fasteners and avionics mounting systems.",
+        createdAt: "2025-04-02T12:30:00Z",
+        updatedAt: "2025-04-11T16:20:00Z"
+      },
+      {
+        id: "comp_28",
+        organizationId: "org_inbox_01",
+        name: "Sterling Retail Hypermarkets",
+        industry: "FMCG & Supermarket Retail",
+        website: "https://sterlingretail.in",
+        phone: "+91 44 4290 8000",
+        email: "vendors@sterlingretail.in",
+        location: "Chennai, Tamil Nadu",
+        employees: "1000-5000",
+        annualRevenue: "\u20B9720 Cr",
+        ownerId: "usr_5",
+        ownerName: "Pooja Iyer",
+        status: "Customer",
+        notes: "Chain of 42 hypermarkets in South India adopting automated supply chain audits.",
+        createdAt: "2025-04-03T15:40:00Z",
+        updatedAt: "2025-04-10T09:50:00Z"
+      },
+      {
+        id: "comp_29",
+        organizationId: "org_inbox_01",
+        name: "Lumina Energy Storage",
+        industry: "Battery Tech & EV Storage",
+        website: "https://luminaenergy.tech",
+        phone: "+91 124 492 7000",
+        email: "mobility@luminaenergy.tech",
+        location: "Gurugram, Haryana",
+        employees: "100-250",
+        annualRevenue: "\u20B968 Cr",
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        status: "Prospect",
+        notes: "Lithium iron phosphate battery pack assembler for 2-wheeler and 3-wheeler commercial EVs.",
+        createdAt: "2025-04-05T09:20:00Z",
+        updatedAt: "2025-04-11T14:00:00Z"
+      },
+      {
+        id: "comp_30",
+        organizationId: "org_inbox_01",
+        name: "Falcon Infotech Solutions",
+        industry: "IT Services & System Integration",
+        website: "https://falconinfotech.com",
+        phone: "+91 20 6601 2200",
+        email: "sales@falconinfotech.com",
+        location: "Pune, Maharashtra",
+        employees: "500-1000",
+        annualRevenue: "\u20B9195 Cr",
+        ownerId: "usr_10",
+        ownerName: "Meera Sen",
+        status: "Prospect",
+        notes: "Global consulting and ERP roll-out provider for discrete manufacturing enterprises.",
+        createdAt: "2025-04-06T11:00:00Z",
+        updatedAt: "2025-04-12T10:15:00Z"
+      }
+    ];
+  }
+});
+
 // server/index.ts
 import express from "express";
 import cors from "cors";
-import fs6 from "fs";
-import os5 from "os";
-import path6 from "path";
-import { fileURLToPath as fileURLToPath5 } from "url";
+import fs7 from "fs";
+import os6 from "os";
+import path7 from "path";
+import { fileURLToPath as fileURLToPath6 } from "url";
 
 // server/config.ts
 import dotenv from "dotenv";
@@ -290,129 +2459,1430 @@ async function verifyPassword(password, storedHash) {
   return matched;
 }
 
-// src/mock/users.ts
-var MOCK_USERS = [
-  {
-    id: "usr_1",
-    organizationId: "org_inbox_01",
-    name: "Tejas Chauhan",
-    email: "admin@inboxinfotech.com",
-    role: "Super Admin",
-    avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
-    phone: "+91 98201 44521",
-    department: "Executive Management",
-    status: "Active",
-    createdAt: "2025-01-10T08:30:00Z"
-  },
-  {
-    id: "usr_2",
-    organizationId: "org_inbox_01",
-    name: "Ananya Sharma",
-    email: "ananya@inboxinfotech.com",
-    role: "Admin",
-    avatarUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
-    phone: "+91 98450 11234",
-    department: "Sales Operations",
-    status: "Active",
-    createdAt: "2025-01-15T09:15:00Z"
-  },
-  {
-    id: "usr_3",
-    organizationId: "org_inbox_01",
-    name: "Vikramaditya Rao",
-    email: "manager@inboxinfotech.com",
-    role: "Manager",
-    avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
-    phone: "+91 98110 33490",
-    department: "Enterprise Sales",
-    status: "Active",
-    createdAt: "2025-02-01T10:00:00Z"
-  },
-  {
-    id: "usr_4",
-    organizationId: "org_inbox_01",
-    name: "Rohan Mehta",
-    email: "sales@inboxinfotech.com",
-    role: "Sales",
-    avatarUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
-    phone: "+91 98223 99812",
-    department: "Direct Sales",
-    status: "Active",
-    createdAt: "2025-02-10T11:20:00Z"
-  },
-  {
-    id: "usr_5",
-    organizationId: "org_inbox_01",
-    name: "Pooja Iyer",
-    email: "pooja@inboxinfotech.com",
-    role: "Sales",
-    avatarUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
-    phone: "+91 97401 55621",
-    department: "Mid-Market Sales",
-    status: "Active",
-    createdAt: "2025-02-14T09:40:00Z"
-  },
-  {
-    id: "usr_6",
-    organizationId: "org_inbox_01",
-    name: "Kavita Patel",
-    email: "kavita@inboxinfotech.com",
-    role: "Sales",
-    avatarUrl: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80",
-    phone: "+91 98920 77123",
-    department: "Strategic Accounts",
-    status: "Active",
-    createdAt: "2025-03-01T10:00:00Z"
-  },
-  {
-    id: "usr_7",
-    organizationId: "org_inbox_01",
-    name: "Arjun Deshmukh",
-    email: "arjun@inboxinfotech.com",
-    role: "Sales",
-    avatarUrl: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80",
-    phone: "+91 97112 44312",
-    department: "Direct Sales",
-    status: "Active",
-    createdAt: "2025-03-05T12:00:00Z"
-  },
-  {
-    id: "usr_8",
-    organizationId: "org_inbox_01",
-    name: "Sneha Nambiar",
-    email: "sneha@inboxinfotech.com",
-    role: "Manager",
-    avatarUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
-    phone: "+91 99001 88231",
-    department: "Customer Success",
-    status: "Active",
-    createdAt: "2025-03-10T14:30:00Z"
-  },
-  {
-    id: "usr_9",
-    organizationId: "org_inbox_01",
-    name: "Deepak Verma",
-    email: "deepak@inboxinfotech.com",
-    role: "Viewer",
-    avatarUrl: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80",
-    phone: "+91 98331 66214",
-    department: "Finance & Audit",
-    status: "Active",
-    createdAt: "2025-03-20T16:00:00Z"
-  },
-  {
-    id: "usr_10",
-    organizationId: "org_inbox_01",
-    name: "Meera Sen",
-    email: "meera@inboxinfotech.com",
-    role: "Sales",
-    avatarUrl: "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?w=150&auto=format&fit=crop&q=80",
-    phone: "+91 98190 22134",
-    department: "Inside Sales",
-    status: "Active",
-    createdAt: "2025-04-01T09:00:00Z"
+// server/utils/enterpriseStore.ts
+import fs from "fs";
+import os from "os";
+import path from "path";
+import { fileURLToPath } from "url";
+
+// server/utils/activityLogger.ts
+function getOrgIds(userOrgId) {
+  const org = userOrgId || "org_inbox_01";
+  return [org];
+}
+function getOrgWhere(userOrgId) {
+  const orgIds = getOrgIds(userOrgId);
+  return orgIds.length > 1 ? { in: orgIds } : orgIds[0];
+}
+function normalizeEntityBinding(input) {
+  const normalized = { ...input };
+  if (normalized.relatedEntityType && (normalized.relatedEntityId || normalized.relatedEntityName)) {
+    const id = normalized.relatedEntityId;
+    const name = normalized.relatedEntityName;
+    if (normalized.relatedEntityType === "Lead") {
+      normalized.relatedLeadId = normalized.relatedLeadId || id;
+      normalized.relatedLeadName = normalized.relatedLeadName || name;
+    } else if (normalized.relatedEntityType === "Contact") {
+      normalized.relatedContactId = normalized.relatedContactId || id;
+      normalized.relatedContactName = normalized.relatedContactName || name;
+    } else if (normalized.relatedEntityType === "Deal") {
+      normalized.relatedDealId = normalized.relatedDealId || id;
+      normalized.relatedDealName = normalized.relatedDealName || name;
+    } else if (normalized.relatedEntityType === "Company") {
+      normalized.relatedCompanyId = normalized.relatedCompanyId || id;
+      normalized.relatedCompanyName = normalized.relatedCompanyName || name;
+    }
+  } else {
+    if (normalized.relatedDealId || normalized.relatedDealName) {
+      normalized.relatedEntityType = "Deal";
+      normalized.relatedEntityId = normalized.relatedDealId;
+      normalized.relatedEntityName = normalized.relatedDealName;
+    } else if (normalized.relatedLeadId || normalized.relatedLeadName) {
+      normalized.relatedEntityType = "Lead";
+      normalized.relatedEntityId = normalized.relatedLeadId;
+      normalized.relatedEntityName = normalized.relatedLeadName;
+    } else if (normalized.relatedContactId || normalized.relatedContactName) {
+      normalized.relatedEntityType = "Contact";
+      normalized.relatedEntityId = normalized.relatedContactId;
+      normalized.relatedEntityName = normalized.relatedContactName;
+    } else if (normalized.relatedCompanyId || normalized.relatedCompanyName) {
+      normalized.relatedEntityType = "Company";
+      normalized.relatedEntityId = normalized.relatedCompanyId;
+      normalized.relatedEntityName = normalized.relatedCompanyName;
+    }
   }
-];
+  return normalized;
+}
+async function logServerActivity(input) {
+  const normalized = normalizeEntityBinding(input);
+  const id = `act_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  return getDb().activity.create({
+    data: {
+      ...normalized,
+      id,
+      performedById: normalized.performedById || "usr_1",
+      performedByName: normalized.performedByName || "Administrator",
+      occurredAt: normalized.occurredAt || (/* @__PURE__ */ new Date()).toISOString()
+    }
+  });
+}
+function buildDateRangeQuery(dateRange, startDate, endDate) {
+  if (!dateRange || dateRange === "All") return null;
+  const now = /* @__PURE__ */ new Date();
+  let start = null;
+  let end = null;
+  if (dateRange === "Today") {
+    start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+  } else if (dateRange === "This Week") {
+    const day = now.getDay();
+    const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+    start = new Date(now.getFullYear(), now.getMonth(), diff, 0, 0, 0, 0);
+    end = new Date(now.getFullYear(), now.getMonth(), diff + 6, 23, 59, 59, 999);
+  } else if (dateRange === "This Month") {
+    start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+    end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+  } else if (dateRange === "Custom") {
+    if (typeof startDate === "string" && startDate) {
+      start = new Date(startDate);
+      start.setHours(0, 0, 0, 0);
+    }
+    if (typeof endDate === "string" && endDate) {
+      end = new Date(endDate);
+      end.setHours(23, 59, 59, 999);
+    }
+  }
+  if (!start && !end) return null;
+  const range = {};
+  if (start && !isNaN(start.getTime())) range.start = start;
+  if (end && !isNaN(end.getTime())) range.end = end;
+  return range.start || range.end ? range : null;
+}
+
+// server/utils/enterpriseStore.ts
+var __dirname = typeof import.meta?.url === "string" ? path.dirname(fileURLToPath(import.meta.url)) : path.resolve(process.cwd(), "server/utils");
+var IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
+var DATA_DIR = process.env.NODE_ENV === "test" || IS_SERVERLESS ? path.join(os.tmpdir(), "inbox-crm-data") : path.resolve(__dirname, "../data");
+var CURRENT_SEED_VERSION = 4;
+var FALLBACK_FILE = path.join(DATA_DIR, "enterprise-modules.json");
+var tablesReadyPromise = null;
+function createSeedBundle() {
+  const now = Date.now();
+  const iso = (offsetMs = 0) => new Date(now + offsetMs).toISOString();
+  return {
+    tickets: [
+      {
+        id: "tkt_seed_1",
+        organizationId: "org_inbox_01",
+        ticketNumber: "TKT-1042",
+        subject: "SSO SAML metadata refresh failing for ABC Technologies 450-user rollout",
+        description: "ABC Technologies IT admin (Rajesh Kulkarni) reports intermittent 403 error after rotating Okta certificate during Inbox CRM implementation. Needs urgent SLA review.",
+        category: "Authentication & SSO",
+        priority: "Urgent",
+        status: "Escalated",
+        slaHours: 2,
+        slaDueAt: iso(60 * 60 * 1e3),
+        slaStatus: "At Risk",
+        escalationLevel: 1,
+        escalatedAt: iso(-20 * 60 * 1e3),
+        escalationReason: "Approaching 2h Urgent SLA threshold; escalated to L2 Platform Engineering.",
+        assignedToId: "usr_11",
+        assignedToName: "Priya Menon",
+        relatedCompanyId: "comp_1",
+        relatedCompanyName: "ABC Technologies",
+        relatedContactId: "cnt_1",
+        relatedContactName: "Rajesh Kulkarni",
+        relatedDealId: "deal_1",
+        relatedDealName: "CRM Implementation",
+        sentiment: "Negative",
+        sentimentScore: 28,
+        aiCategory: "Authentication & SSO",
+        resolutionHistory: [
+          {
+            id: "rh_1",
+            action: "Ticket Created",
+            actorName: "Rajesh Kulkarni",
+            notes: "Priority set to Urgent (2h SLA)",
+            timestamp: iso(-90 * 60 * 1e3)
+          },
+          {
+            id: "rh_2",
+            action: "Escalated to Level 1",
+            actorName: "Priya Menon",
+            notes: "Approaching 2h Urgent SLA threshold; escalated to L2 Platform Engineering.",
+            timestamp: iso(-20 * 60 * 1e3)
+          }
+        ],
+        createdAt: iso(-90 * 60 * 1e3),
+        updatedAt: iso(-20 * 60 * 1e3)
+      },
+      {
+        id: "tkt_seed_2",
+        organizationId: "org_inbox_01",
+        ticketNumber: "TKT-1043",
+        subject: "GST invoice PDF breakdown clarification for NexaPay Q3 renewal",
+        description: "NexaPay Solutions finance & engineering team requested itemized GST and seat breakdown on their quarterly enterprise Inbox CRM invoice.",
+        category: "Billing & Licensing",
+        priority: "Medium",
+        status: "Resolved",
+        slaHours: 24,
+        slaDueAt: iso(12 * 3600 * 1e3),
+        slaStatus: "Met",
+        escalationLevel: 0,
+        assignedToId: "usr_3",
+        assignedToName: "Vikramaditya Rao",
+        relatedCompanyId: "comp_5",
+        relatedCompanyName: "NexaPay Solutions",
+        relatedContactId: "cnt_6",
+        relatedContactName: "Kunal Singhania",
+        sentiment: "Positive",
+        sentimentScore: 82,
+        aiCategory: "Billing & Licensing",
+        resolutionNotes: "Sent itemized GST credit breakdown from Inbox Infotech billing desk and updated billing contact.",
+        resolvedAt: iso(-3 * 3600 * 1e3),
+        resolutionHistory: [
+          {
+            id: "rh_3",
+            action: "Ticket Created",
+            actorName: "Kunal Singhania",
+            timestamp: iso(-8 * 3600 * 1e3)
+          },
+          {
+            id: "rh_4",
+            action: "Ticket Resolved",
+            actorName: "Vikramaditya Rao",
+            notes: "Sent itemized GST credit breakdown and updated billing contact.",
+            timestamp: iso(-3 * 3600 * 1e3)
+          }
+        ],
+        createdAt: iso(-8 * 3600 * 1e3),
+        updatedAt: iso(-3 * 3600 * 1e3)
+      },
+      {
+        id: "tkt_seed_3",
+        organizationId: "org_inbox_01",
+        ticketNumber: "TKT-1044",
+        subject: "Deal stage sync event lagging during Aura Cloud batch migration",
+        description: "Aura Cloud Infrastructure listener missed two deal stage update events during peak customer migration batch.",
+        category: "API & Integrations",
+        priority: "High",
+        status: "In Progress",
+        slaHours: 8,
+        slaDueAt: iso(-45 * 60 * 1e3),
+        slaStatus: "Breached",
+        escalationLevel: 0,
+        assignedToId: "usr_11",
+        assignedToName: "Priya Menon",
+        relatedCompanyId: "comp_7",
+        relatedCompanyName: "Aura Cloud Infrastructure",
+        relatedContactId: "cnt_8",
+        relatedContactName: "Farhan Zaidi",
+        sentiment: "Negative",
+        sentimentScore: 36,
+        aiCategory: "API & Integrations",
+        resolutionHistory: [
+          {
+            id: "rh_5",
+            action: "Ticket Created",
+            actorName: "Farhan Zaidi",
+            notes: "High priority integration ticket (8h SLA)",
+            timestamp: iso(-9 * 3600 * 1e3)
+          },
+          {
+            id: "rh_6",
+            action: "Status -> In Progress",
+            actorName: "Priya Menon",
+            notes: "Inspecting retry headers and timeout thresholds.",
+            timestamp: iso(-2 * 3600 * 1e3)
+          }
+        ],
+        createdAt: iso(-9 * 3600 * 1e3),
+        updatedAt: iso(-2 * 3600 * 1e3)
+      },
+      {
+        id: "tkt_seed_4",
+        organizationId: "org_inbox_01",
+        ticketNumber: "TKT-1045",
+        subject: "Requesting RBAC permission walkthrough for Vertex Logistics regional fleet managers",
+        description: "Vertex Logistics Global needs an onboarding session covering Manager vs Sales Executive permissions for warehouse & fleet ops.",
+        category: "General Inquiry",
+        priority: "Low",
+        status: "Open",
+        slaHours: 72,
+        slaDueAt: iso(64 * 3600 * 1e3),
+        slaStatus: "On Track",
+        escalationLevel: 0,
+        assignedToId: "unassigned",
+        assignedToName: "Unassigned",
+        relatedCompanyId: "comp_2",
+        relatedCompanyName: "Vertex Logistics Global",
+        relatedContactId: "cnt_3",
+        relatedContactName: "Tariq Al-Mansoor",
+        sentiment: "Neutral",
+        sentimentScore: 62,
+        aiCategory: "General Inquiry",
+        resolutionHistory: [
+          {
+            id: "rh_7",
+            action: "Ticket Created",
+            actorName: "Tariq Al-Mansoor",
+            notes: "Queued in general support inbox",
+            timestamp: iso(-8 * 3600 * 1e3)
+          }
+        ],
+        createdAt: iso(-8 * 3600 * 1e3),
+        updatedAt: iso(-8 * 3600 * 1e3)
+      },
+      {
+        id: "tkt_seed_5",
+        organizationId: "org_apex_02",
+        ticketNumber: "TKT-2011",
+        subject: "CSV inventory & plant distributor export truncation over 5,000 rows",
+        description: "Rockwell Industrial Automation plant ops team needs full UTF-8 CSV export without row truncation.",
+        category: "Technical Bug",
+        priority: "High",
+        status: "Open",
+        slaHours: 8,
+        slaDueAt: iso(5 * 3600 * 1e3),
+        slaStatus: "On Track",
+        escalationLevel: 0,
+        assignedToId: "usr_11",
+        assignedToName: "Priya Menon",
+        relatedCompanyId: "comp_apex_1",
+        relatedCompanyName: "Rockwell Industrial Automation",
+        relatedContactId: "cnt_apex_1",
+        relatedContactName: "Derek Thornton",
+        sentiment: "Neutral",
+        sentimentScore: 54,
+        aiCategory: "Technical Bug",
+        resolutionHistory: [
+          {
+            id: "rh_8",
+            action: "Ticket Created",
+            actorName: "Derek Thornton",
+            timestamp: iso(-3 * 3600 * 1e3)
+          }
+        ],
+        createdAt: iso(-3 * 3600 * 1e3),
+        updatedAt: iso(-3 * 3600 * 1e3)
+      },
+      {
+        id: "tkt_seed_6",
+        organizationId: "org_starlight_03",
+        ticketNumber: "TKT-3008",
+        subject: "Quarterly compliance audit log export format verification for Nordic FinTech LP team",
+        description: "Confirming ISO-8601 timestamps on security audit stream CSV for Nordic FinTech Capital AB institutional reporting.",
+        category: "General Inquiry",
+        priority: "Medium",
+        status: "Resolved",
+        slaHours: 24,
+        slaDueAt: iso(10 * 3600 * 1e3),
+        slaStatus: "Met",
+        escalationLevel: 0,
+        assignedToId: "usr_2",
+        assignedToName: "Ananya Sharma",
+        relatedCompanyId: "comp_star_1",
+        relatedCompanyName: "Nordic FinTech Capital AB",
+        relatedContactId: "cnt_star_2",
+        relatedContactName: "Klara Novak",
+        sentiment: "Positive",
+        sentimentScore: 88,
+        aiCategory: "General Inquiry",
+        resolutionNotes: "Provided ISO-8601 timestamp specification and sample audit stream export.",
+        resolvedAt: iso(-5 * 3600 * 1e3),
+        resolutionHistory: [
+          {
+            id: "rh_9",
+            action: "Ticket Resolved",
+            actorName: "Ananya Sharma",
+            notes: "Provided ISO-8601 timestamp specification and sample export.",
+            timestamp: iso(-5 * 3600 * 1e3)
+          }
+        ],
+        createdAt: iso(-14 * 3600 * 1e3),
+        updatedAt: iso(-5 * 3600 * 1e3)
+      },
+      {
+        id: "tkt_seed_7",
+        organizationId: "org_inbox_01",
+        ticketNumber: "TKT-1046",
+        subject: "Bulk CSV solar lead import mapping custom state & microgrid column",
+        description: "Helios Clean Energy business development team requested guidance mapping custom regional headers during CSV upload.",
+        category: "API & Integrations",
+        priority: "Medium",
+        status: "Open",
+        slaHours: 24,
+        slaDueAt: iso(18 * 3600 * 1e3),
+        slaStatus: "On Track",
+        escalationLevel: 0,
+        assignedToId: "usr_11",
+        assignedToName: "Priya Menon",
+        relatedCompanyId: "comp_3",
+        relatedCompanyName: "Helios Clean Energy",
+        relatedContactId: "cnt_4",
+        relatedContactName: "Harish Sundaram",
+        sentiment: "Neutral",
+        sentimentScore: 58,
+        aiCategory: "API & Integrations",
+        resolutionHistory: [
+          {
+            id: "rh_10",
+            action: "Ticket Created",
+            actorName: "Harish Sundaram",
+            notes: "Priority Medium (24h SLA)",
+            timestamp: iso(-6 * 3600 * 1e3)
+          }
+        ],
+        createdAt: iso(-6 * 3600 * 1e3),
+        updatedAt: iso(-6 * 3600 * 1e3)
+      },
+      {
+        id: "tkt_seed_8",
+        organizationId: "org_inbox_01",
+        ticketNumber: "TKT-1047",
+        subject: "Deal pipeline stage permissions & data privacy audit for Quantum Health Systems",
+        description: "Confirming whether Manager role can approve Clinical Data Stream Integration transition while keeping patient inquiry tokens masked.",
+        category: "Authentication & SSO",
+        priority: "Low",
+        status: "Resolved",
+        slaHours: 72,
+        slaDueAt: iso(48 * 3600 * 1e3),
+        slaStatus: "Met",
+        escalationLevel: 0,
+        assignedToId: "usr_2",
+        assignedToName: "Ananya Sharma",
+        relatedCompanyId: "comp_4",
+        relatedCompanyName: "Quantum Health Systems",
+        relatedContactId: "cnt_5",
+        relatedContactName: "Dr. Shalini Aggarwal",
+        relatedDealId: "deal_3",
+        relatedDealName: "Clinical Data Stream Integration",
+        sentiment: "Positive",
+        sentimentScore: 86,
+        aiCategory: "Authentication & SSO",
+        resolutionNotes: "Shared Inbox Infotech RBAC permission matrix and configured regional approval flow.",
+        resolvedAt: iso(-4 * 3600 * 1e3),
+        resolutionHistory: [
+          {
+            id: "rh_11",
+            action: "Ticket Created",
+            actorName: "Dr. Shalini Aggarwal",
+            timestamp: iso(-12 * 3600 * 1e3)
+          },
+          {
+            id: "rh_12",
+            action: "Ticket Resolved",
+            actorName: "Ananya Sharma",
+            notes: "Shared RBAC permission matrix and configured regional approval flow.",
+            timestamp: iso(-4 * 3600 * 1e3)
+          }
+        ],
+        createdAt: iso(-12 * 3600 * 1e3),
+        updatedAt: iso(-4 * 3600 * 1e3)
+      },
+      {
+        id: "tkt_seed_9",
+        organizationId: "org_inbox_01",
+        ticketNumber: "TKT-1048",
+        subject: "AI Lead Score recalculation latency spike across 1,000+ retail store prospects",
+        description: "OmniRetail Omnichannel Labs noticed slow recalculation when batch-updating store franchise prospect scores.",
+        category: "Technical Bug",
+        priority: "High",
+        status: "In Progress",
+        slaHours: 8,
+        slaDueAt: iso(90 * 60 * 1e3),
+        slaStatus: "At Risk",
+        escalationLevel: 1,
+        escalatedAt: iso(-30 * 60 * 1e3),
+        escalationReason: "Within 25% of 8h SLA window; assigned to performance engineering.",
+        assignedToId: "usr_11",
+        assignedToName: "Priya Menon",
+        relatedCompanyId: "comp_10",
+        relatedCompanyName: "OmniRetail Omnichannel Labs",
+        relatedContactId: "cnt_11",
+        relatedContactName: "Gaurav Bhasin",
+        relatedDealId: "deal_2",
+        relatedDealName: "Omnichannel POS Sync Platform",
+        sentiment: "Negative",
+        sentimentScore: 34,
+        aiCategory: "Technical Bug",
+        resolutionHistory: [
+          {
+            id: "rh_13",
+            action: "Ticket Created",
+            actorName: "Gaurav Bhasin",
+            timestamp: iso(-6.5 * 3600 * 1e3)
+          },
+          {
+            id: "rh_14",
+            action: "Escalated to Level 1",
+            actorName: "Priya Menon",
+            notes: "Within 25% of 8h SLA window; assigned to performance engineering.",
+            timestamp: iso(-30 * 60 * 1e3)
+          }
+        ],
+        createdAt: iso(-6.5 * 3600 * 1e3),
+        updatedAt: iso(-30 * 60 * 1e3)
+      },
+      {
+        id: "tkt_seed_10",
+        organizationId: "org_inbox_01",
+        ticketNumber: "TKT-1049",
+        subject: "SOC analyst RBAC audit stream retention & security alert tuning for Cobalt Cyber Defense",
+        description: "Cobalt Cyber Defense requested verification of immutable audit log retention window and role separation for partner compliance.",
+        category: "Authentication & SSO",
+        priority: "Medium",
+        status: "Open",
+        slaHours: 24,
+        slaDueAt: iso(20 * 3600 * 1e3),
+        slaStatus: "On Track",
+        escalationLevel: 0,
+        assignedToId: "usr_2",
+        assignedToName: "Ananya Sharma",
+        relatedCompanyId: "comp_11",
+        relatedCompanyName: "Cobalt Cyber Defense",
+        relatedContactId: "cnt_12",
+        relatedContactName: "Manoj Chettiar",
+        sentiment: "Neutral",
+        sentimentScore: 68,
+        aiCategory: "Authentication & SSO",
+        resolutionHistory: [
+          {
+            id: "rh_15",
+            action: "Ticket Created",
+            actorName: "Manoj Chettiar",
+            notes: "Partner security compliance inquiry (24h SLA)",
+            timestamp: iso(-4 * 3600 * 1e3)
+          }
+        ],
+        createdAt: iso(-4 * 3600 * 1e3),
+        updatedAt: iso(-4 * 3600 * 1e3)
+      },
+      {
+        id: "tkt_seed_11",
+        organizationId: "org_apex_02",
+        ticketNumber: "TKT-2012",
+        subject: "Cold-chain dispatch SLA escalation notifications delayed for Pacific Freight Systems",
+        description: "Pacific Freight Systems COO reported SLA escalation banner delay on urgent port-to-rail contract tickets.",
+        category: "Support SOP",
+        priority: "High",
+        status: "In Progress",
+        slaHours: 8,
+        slaDueAt: iso(4 * 3600 * 1e3),
+        slaStatus: "On Track",
+        escalationLevel: 0,
+        assignedToId: "usr_11",
+        assignedToName: "Priya Menon",
+        relatedCompanyId: "comp_apex_3",
+        relatedCompanyName: "Pacific Freight Systems",
+        relatedContactId: "cnt_apex_3",
+        relatedContactName: "Nathaniel Brooks",
+        sentiment: "Negative",
+        sentimentScore: 42,
+        aiCategory: "Technical Bug",
+        resolutionHistory: [
+          {
+            id: "rh_16",
+            action: "Ticket Created",
+            actorName: "Nathaniel Brooks",
+            timestamp: iso(-4 * 3600 * 1e3)
+          }
+        ],
+        createdAt: iso(-4 * 3600 * 1e3),
+        updatedAt: iso(-2 * 3600 * 1e3)
+      },
+      {
+        id: "tkt_seed_12",
+        organizationId: "org_starlight_03",
+        ticketNumber: "TKT-3009",
+        subject: "FINMA workspace encryption & EUR portfolio reporting verification for Alpine Wealth",
+        description: "Alpine Wealth Partners AG requested formal confirmation of tenant isolation and encrypted export headers in EUR.",
+        category: "Billing & Licensing",
+        priority: "Medium",
+        status: "Open",
+        slaHours: 24,
+        slaDueAt: iso(19 * 3600 * 1e3),
+        slaStatus: "On Track",
+        escalationLevel: 0,
+        assignedToId: "usr_2",
+        assignedToName: "Ananya Sharma",
+        relatedCompanyId: "comp_star_2",
+        relatedCompanyName: "Alpine Wealth Partners AG",
+        relatedContactId: "cnt_star_1",
+        relatedContactName: "Matteo Conti",
+        sentiment: "Neutral",
+        sentimentScore: 70,
+        aiCategory: "Billing & Licensing",
+        resolutionHistory: [
+          {
+            id: "rh_17",
+            action: "Ticket Created",
+            actorName: "Matteo Conti",
+            timestamp: iso(-5 * 3600 * 1e3)
+          }
+        ],
+        createdAt: iso(-5 * 3600 * 1e3),
+        updatedAt: iso(-5 * 3600 * 1e3)
+      }
+    ],
+    segments: [
+      {
+        id: "seg_seed_1",
+        organizationId: "org_inbox_01",
+        name: "High-Intent Enterprise Leads (Score 75+)",
+        description: "Warm inbound leads with AI lead score >= 75 ready for outbound executive sequence.",
+        criteria: { entity: "Lead", minLeadScore: 75 },
+        matchedCount: 4,
+        createdByName: "Kabir Malhotra",
+        createdAt: iso(-5 * 864e5),
+        updatedAt: iso(-5 * 864e5)
+      },
+      {
+        id: "seg_seed_2",
+        organizationId: "org_inbox_01",
+        name: "Active Enterprise Accounts",
+        description: "Converted customer accounts prioritized for expansion & QBR outreach.",
+        criteria: { entity: "Company", status: "Customer" },
+        matchedCount: 3,
+        createdByName: "Kabir Malhotra",
+        createdAt: iso(-3 * 864e5),
+        updatedAt: iso(-3 * 864e5)
+      },
+      {
+        id: "seg_seed_3",
+        organizationId: "org_inbox_01",
+        name: "Inbound Referral & LinkedIn Prospects",
+        description: "Qualified contacts sourced from executive referrals and LinkedIn outreach.",
+        criteria: { entity: "Lead", source: "Referral" },
+        matchedCount: 3,
+        createdByName: "Kabir Malhotra",
+        createdAt: iso(-2 * 864e5),
+        updatedAt: iso(-2 * 864e5)
+      },
+      {
+        id: "seg_seed_4",
+        organizationId: "org_apex_02",
+        name: "Manufacturing Decision Makers",
+        description: "Active contacts in industrial distribution accounts.",
+        criteria: { entity: "Company", industry: "Manufacturing" },
+        matchedCount: 2,
+        createdByName: "Tejas Chauhan",
+        createdAt: iso(-4 * 864e5),
+        updatedAt: iso(-4 * 864e5)
+      },
+      {
+        id: "seg_seed_5",
+        organizationId: "org_starlight_03",
+        name: "Wealth & Capital Advisory Accounts",
+        description: "High-value financial services accounts eligible for annual compliance suite.",
+        criteria: { entity: "Company", industry: "Financial" },
+        matchedCount: 3,
+        createdByName: "Tejas Chauhan",
+        createdAt: iso(-4 * 864e5),
+        updatedAt: iso(-4 * 864e5)
+      }
+    ],
+    campaigns: [
+      {
+        id: "cmp_seed_1",
+        organizationId: "org_inbox_01",
+        name: "Q4 Enterprise AI Copilot Launch",
+        channel: "Multi-Channel",
+        status: "Active",
+        segmentId: "seg_seed_1",
+        segmentName: "High-Intent Enterprise Leads (Score 75+)",
+        budget: 25e4,
+        audienceCount: 180,
+        sentCount: 165,
+        responseCount: 48,
+        conversionCount: 14,
+        startDate: new Date(now - 10 * 864e5).toISOString().split("T")[0],
+        ownerName: "Kabir Malhotra",
+        notes: "Targeted executive walkthrough campaign with automated lead scoring follow-ups.",
+        createdAt: iso(-10 * 864e5),
+        updatedAt: iso(-864e5)
+      },
+      {
+        id: "cmp_seed_2",
+        organizationId: "org_inbox_01",
+        name: "Customer Expansion & QBR Executive Webinar",
+        channel: "Webinar",
+        status: "Active",
+        segmentId: "seg_seed_2",
+        segmentName: "Active Enterprise Accounts",
+        budget: 12e4,
+        audienceCount: 95,
+        sentCount: 95,
+        responseCount: 39,
+        conversionCount: 11,
+        startDate: new Date(now - 6 * 864e5).toISOString().split("T")[0],
+        ownerName: "Kabir Malhotra",
+        notes: "Live product roadmap & AI workflow workshop for existing enterprise customers.",
+        createdAt: iso(-6 * 864e5),
+        updatedAt: iso(-864e5)
+      },
+      {
+        id: "cmp_seed_3",
+        organizationId: "org_inbox_01",
+        name: "FinTech Compliance & SLA Security Briefing",
+        channel: "Email",
+        status: "Completed",
+        segmentId: "seg_seed_3",
+        segmentName: "Inbound Referral & LinkedIn Prospects",
+        budget: 85e3,
+        audienceCount: 140,
+        sentCount: 140,
+        responseCount: 52,
+        conversionCount: 18,
+        startDate: new Date(now - 24 * 864e5).toISOString().split("T")[0],
+        endDate: new Date(now - 4 * 864e5).toISOString().split("T")[0],
+        ownerName: "Ananya Sharma",
+        notes: "Achieved 12.8% SQL conversion across FinTech prospects.",
+        createdAt: iso(-24 * 864e5),
+        updatedAt: iso(-4 * 864e5)
+      },
+      {
+        id: "cmp_seed_4",
+        organizationId: "org_apex_02",
+        name: "Industrial ERP CRM Integration Drive",
+        channel: "Event",
+        status: "Active",
+        segmentId: "seg_seed_4",
+        segmentName: "Manufacturing Decision Makers",
+        budget: 175e3,
+        audienceCount: 75,
+        sentCount: 68,
+        responseCount: 22,
+        conversionCount: 6,
+        startDate: new Date(now - 8 * 864e5).toISOString().split("T")[0],
+        ownerName: "Tejas Chauhan",
+        createdAt: iso(-8 * 864e5),
+        updatedAt: iso(-2 * 864e5)
+      },
+      {
+        id: "cmp_seed_5",
+        organizationId: "org_starlight_03",
+        name: "Capital Advisory Q4 Compliance Brief",
+        channel: "Email",
+        status: "Active",
+        segmentId: "seg_seed_5",
+        segmentName: "Wealth & Capital Advisory Accounts",
+        budget: 14e4,
+        audienceCount: 110,
+        sentCount: 102,
+        responseCount: 34,
+        conversionCount: 9,
+        startDate: new Date(now - 5 * 864e5).toISOString().split("T")[0],
+        ownerName: "Tejas Chauhan",
+        createdAt: iso(-5 * 864e5),
+        updatedAt: iso(-864e5)
+      }
+    ],
+    workflows: [
+      {
+        id: "wf_seed_1",
+        organizationId: "org_inbox_01",
+        name: "High-Score Lead Auto-Notification",
+        description: "Notify sales leadership whenever a newly created lead scores >= 80.",
+        trigger: "lead.high_score",
+        conditionField: "leadScore",
+        conditionOperator: "gte",
+        conditionValue: "80",
+        actionType: "send_notification",
+        actionConfig: {
+          title: "Hot Lead Alert",
+          message: "High-intent lead captured above score 80."
+        },
+        enabled: true,
+        runCount: 6,
+        lastRunAt: iso(-2 * 3600 * 1e3),
+        createdAt: iso(-7 * 864e5),
+        updatedAt: iso(-2 * 3600 * 1e3)
+      },
+      {
+        id: "wf_seed_2",
+        organizationId: "org_inbox_01",
+        name: "Urgent Ticket SLA Alert",
+        description: "Dispatch urgent alert when an Urgent priority support ticket is opened.",
+        trigger: "ticket.created",
+        conditionField: "priority",
+        conditionOperator: "equals",
+        conditionValue: "Urgent",
+        actionType: "send_notification",
+        actionConfig: {
+          title: "Urgent Support SLA Started",
+          message: "2-hour SLA clock started for urgent customer ticket."
+        },
+        enabled: true,
+        runCount: 2,
+        lastRunAt: iso(-90 * 60 * 1e3),
+        createdAt: iso(-4 * 864e5),
+        updatedAt: iso(-90 * 60 * 1e3)
+      },
+      {
+        id: "wf_seed_3",
+        organizationId: "org_inbox_01",
+        name: "Deal Stage Progression Webhook Sync",
+        description: "Fire outbound webhook whenever an enterprise deal changes stage.",
+        trigger: "deal.stage_changed",
+        actionType: "fire_webhook",
+        actionConfig: {
+          title: "Deal Stage Webhook Sync",
+          message: "Dispatched deal progression payload to subscribed webhooks."
+        },
+        enabled: true,
+        runCount: 4,
+        lastRunAt: iso(-5 * 3600 * 1e3),
+        createdAt: iso(-9 * 864e5),
+        updatedAt: iso(-5 * 3600 * 1e3)
+      },
+      {
+        id: "wf_seed_4",
+        organizationId: "org_inbox_01",
+        name: "New Lead Follow-Up Task Generator",
+        description: "Automatically schedule a 24h discovery call task on new inbound leads.",
+        trigger: "lead.created",
+        actionType: "create_task",
+        actionConfig: {
+          title: "24h Inbound Lead Discovery Call",
+          message: "Auto-created follow-up discovery task for new lead."
+        },
+        enabled: false,
+        runCount: 1,
+        lastRunAt: iso(-2 * 864e5),
+        createdAt: iso(-11 * 864e5),
+        updatedAt: iso(-2 * 864e5)
+      }
+    ],
+    apiKeys: [
+      {
+        id: "key_seed_1",
+        organizationId: "org_inbox_01",
+        name: "ERP Warehouse Sync (Read-Only)",
+        prefix: "ibx_live_a84f92...",
+        keyHash: "seed_hash_placeholder_01",
+        scopes: ["leads:read", "deals:read", "contacts:read"],
+        createdByName: "Tejas Chauhan",
+        lastUsedAt: iso(-45 * 60 * 1e3),
+        createdAt: iso(-18 * 864e5)
+      },
+      {
+        id: "key_seed_2",
+        organizationId: "org_inbox_01",
+        name: "Support Portal Ticket Bridge",
+        prefix: "ibx_live_c319d0...",
+        keyHash: "seed_hash_placeholder_02",
+        scopes: ["tickets:read", "tickets:write"],
+        createdByName: "Ananya Sharma",
+        lastUsedAt: iso(-3 * 3600 * 1e3),
+        createdAt: iso(-10 * 864e5)
+      },
+      {
+        id: "key_seed_3",
+        organizationId: "org_apex_02",
+        name: "Apex MES Order Pipeline Connector",
+        prefix: "ibx_live_7b21e4...",
+        keyHash: "seed_hash_placeholder_03",
+        scopes: ["deals:read", "companies:read"],
+        createdByName: "Tejas Chauhan",
+        lastUsedAt: iso(-6 * 3600 * 1e3),
+        createdAt: iso(-7 * 864e5)
+      },
+      {
+        id: "key_seed_4",
+        organizationId: "org_starlight_03",
+        name: "Starlight BI Export Token",
+        prefix: "ibx_live_5f90c2...",
+        keyHash: "seed_hash_placeholder_04",
+        scopes: ["reports:read", "contacts:read"],
+        createdByName: "Tejas Chauhan",
+        lastUsedAt: iso(-12 * 3600 * 1e3),
+        createdAt: iso(-5 * 864e5)
+      }
+    ],
+    webhooks: [
+      {
+        id: "wh_seed_1",
+        organizationId: "org_inbox_01",
+        name: "ERP Deal Won Sync",
+        url: "https://hooks.inboxinfotech.internal/crm/deal-won",
+        events: ["deal.stage_changed", "ticket.sla_breached"],
+        secretPreview: "whsec_****9a4f",
+        enabled: true,
+        lastDeliveryStatus: "200 OK",
+        lastDeliveryAt: iso(-4 * 3600 * 1e3),
+        createdAt: iso(-14 * 864e5)
+      },
+      {
+        id: "wh_seed_2",
+        organizationId: "org_inbox_01",
+        name: "Support SLA Escalation Pager",
+        url: "https://alerts.inboxinfotech.internal/pagerduty/sla",
+        events: ["ticket.created", "ticket.sla_breached"],
+        secretPreview: "whsec_****3c1d",
+        enabled: true,
+        lastDeliveryStatus: "200 OK",
+        lastDeliveryAt: iso(-90 * 60 * 1e3),
+        createdAt: iso(-8 * 864e5)
+      },
+      {
+        id: "wh_seed_3",
+        organizationId: "org_apex_02",
+        name: "Apex Plant Dispatch Webhook",
+        url: "https://hooks.apexindustrial.internal/crm/dispatch",
+        events: ["deal.stage_changed"],
+        secretPreview: "whsec_****8d2a",
+        enabled: true,
+        lastDeliveryStatus: "200 OK",
+        lastDeliveryAt: iso(-4 * 3600 * 1e3),
+        createdAt: iso(-6 * 864e5)
+      }
+    ],
+    knowledge: [
+      {
+        id: "kb_seed_1",
+        organizationId: "org_inbox_01",
+        title: "Enterprise SLA Response Targets & Escalation Policy",
+        category: "Support SOP",
+        content: "Urgent tickets have a 2-hour SLA target, High tickets have 8 hours, Medium tickets have 24 hours, and Low tickets have 72 hours. Any ticket reaching 75% of SLA without resolution must be escalated to Level 1 Support Engineering.",
+        tags: ["sla", "escalation", "support"],
+        status: "Published",
+        authorName: "Tejas Chauhan",
+        views: 42,
+        createdAt: iso(-12 * 864e5),
+        updatedAt: iso(-2 * 864e5)
+      },
+      {
+        id: "kb_seed_2",
+        organizationId: "org_inbox_01",
+        title: "Lead Scoring Methodology & Qualification Playbook",
+        category: "Sales Playbook",
+        content: "Inbox CRM calculates lead score (0-100) across four weighted pillars: Decision-Maker Seniority (30%), Company Size (25%), Inbound Channel (25%), and Engagement Frequency (20%). Leads scoring 75+ are classified as High Intent.",
+        tags: ["leads", "scoring", "sales"],
+        status: "Published",
+        authorName: "Ananya Sharma",
+        views: 68,
+        createdAt: iso(-15 * 864e5),
+        updatedAt: iso(-5 * 864e5)
+      },
+      {
+        id: "kb_seed_3",
+        organizationId: "org_inbox_01",
+        title: "REST API Keys & Webhook Signature Verification",
+        category: "Product Docs",
+        content: "Generate scoped API keys under Workflows & API -> API Keys & Webhooks and pass them via the X-API-Key header. Outbound webhooks include an HMAC secret preview (whsec_*) for verifying deal.stage_changed and ticket.sla_breached payloads.",
+        tags: ["api", "webhooks", "security"],
+        status: "Published",
+        authorName: "Priya Menon",
+        views: 31,
+        createdAt: iso(-9 * 864e5),
+        updatedAt: iso(-1 * 864e5)
+      },
+      {
+        id: "kb_seed_4",
+        organizationId: "org_inbox_01",
+        title: "SAML 2.0 SSO Troubleshooting Runbook",
+        category: "Support SOP",
+        content: "When enterprise tenants report HTTP 403 after IdP certificate rotation, verify the X.509 certificate fingerprint in Tenant Settings, confirm clock skew is under 60 seconds, and re-test SP-initiated login.",
+        tags: ["sso", "saml", "403", "troubleshooting"],
+        status: "Published",
+        authorName: "Priya Menon",
+        views: 27,
+        createdAt: iso(-6 * 864e5),
+        updatedAt: iso(-1 * 864e5)
+      },
+      {
+        id: "kb_seed_5",
+        organizationId: "org_inbox_01",
+        title: "Role-Based Access Control (RBAC) Matrix Overview",
+        category: "Security & Compliance",
+        content: "Inbox CRM enforces 7 RBAC roles: Super Admin (global multi-tenant control), Admin (organization governance), Manager (team monitoring & approvals), Sales (leads & pipeline), Support Executive (tickets, SLAs, escalations, KB), Marketing Executive (segments, campaigns, bulk import), and Viewer (read-only audit).",
+        tags: ["rbac", "roles", "permissions", "compliance"],
+        status: "Published",
+        authorName: "Tejas Chauhan",
+        views: 53,
+        createdAt: iso(-10 * 864e5),
+        updatedAt: iso(-3 * 864e5)
+      },
+      {
+        id: "kb_seed_6",
+        organizationId: "org_apex_02",
+        title: "Apex Industrial CSV Bulk Import Template Guide",
+        category: "Product Docs",
+        content: "Export plant buyer lists as UTF-8 CSV with columns name, email, phone, companyName, and status, then upload via Leads -> Import CSV.",
+        tags: ["import", "csv", "onboarding"],
+        status: "Published",
+        authorName: "Tejas Chauhan",
+        views: 19,
+        createdAt: iso(-4 * 864e5),
+        updatedAt: iso(-2 * 864e5)
+      },
+      {
+        id: "kb_seed_7",
+        organizationId: "org_starlight_03",
+        title: "Starlight Compliance Audit Export Procedure",
+        category: "Security & Compliance",
+        content: "All security mutations are logged with ISO-8601 timestamps in System Control -> Security & Audit Stream and can be exported from Settings -> Database Snapshot Export.",
+        tags: ["audit", "compliance", "export"],
+        status: "Published",
+        authorName: "Tejas Chauhan",
+        views: 24,
+        createdAt: iso(-3 * 864e5),
+        updatedAt: iso(-1 * 864e5)
+      },
+      {
+        id: "kb_seed_8",
+        organizationId: "org_inbox_01",
+        title: "Inbox Infotech Pvt. Ltd. \u2014 Enterprise CRM Onboarding & Architecture Guide",
+        category: "Product Docs",
+        content: "Inbox Infotech Pvt. Ltd. powers Inbox CRM across Leads, Contacts, Companies, Deals, Discovery, Tasks, Support Tickets, and Knowledge Base with strict multi-tenant organization isolation. Standard enterprise deployments (such as ABC Technologies and Vertex Logistics Global) complete SSO setup, RBAC role mapping, CSV import, and SLA policy activation within 5 business days.",
+        tags: ["inbox-infotech", "onboarding", "architecture", "crm"],
+        status: "Published",
+        authorName: "Vikramaditya Rao",
+        views: 84,
+        createdAt: iso(-14 * 864e5),
+        updatedAt: iso(-1 * 864e5)
+      },
+      {
+        id: "kb_seed_9",
+        organizationId: "org_inbox_01",
+        title: "Enterprise Account Health & Industry Vertical Playbooks",
+        category: "Sales Playbook",
+        content: "Inbox Infotech account managers segment B2B accounts across key verticals: Enterprise Software (ABC Technologies), Logistics & Supply Chain (Vertex Logistics Global), Fintech & Payments (NexaPay Solutions), Cloud Infrastructure (Aura Cloud Infrastructure), Healthcare (Quantum Health Systems), and Clean Energy (Helios Clean Energy). Track open SLA tickets inside each Company profile drawer before QBR renewals.",
+        tags: ["accounts", "companies", "qbr", "verticals", "playbooks"],
+        status: "Published",
+        authorName: "Ananya Sharma",
+        views: 61,
+        createdAt: iso(-11 * 864e5),
+        updatedAt: iso(-1 * 864e5)
+      },
+      {
+        id: "kb_seed_10",
+        organizationId: "org_inbox_01",
+        title: "GST Invoicing, Enterprise Seat Expansion & Renewal Billing SOP",
+        category: "Support SOP",
+        content: "For Indian enterprise clients of Inbox Infotech Pvt. Ltd. (INR billing), GST invoices include HSN/SAC codes, pro-rata seat expansion line items, and annual support tier breakdowns. Billing & Licensing tickets receive a 24-hour Medium SLA response with finance verification.",
+        tags: ["gst", "billing", "inr", "renewal", "licensing"],
+        status: "Published",
+        authorName: "Vikramaditya Rao",
+        views: 49,
+        createdAt: iso(-8 * 864e5),
+        updatedAt: iso(-1 * 864e5)
+      },
+      {
+        id: "kb_seed_11",
+        organizationId: "org_apex_02",
+        title: "Apex Industrial Distributor & Cold-Chain SLA Escalation Guide",
+        category: "Support SOP",
+        content: "Apex Industrial Dynamics accounts including Rockwell Industrial Automation and Pacific Freight Systems follow Priority High (8h SLA) escalation rules for plant telemetry, cold-chain dispatch delays, and bulk warehouse CSV exports.",
+        tags: ["apex", "sla", "manufacturing", "distributors"],
+        status: "Published",
+        authorName: "Marcus Vance",
+        views: 28,
+        createdAt: iso(-5 * 864e5),
+        updatedAt: iso(-1 * 864e5)
+      },
+      {
+        id: "kb_seed_12",
+        organizationId: "org_starlight_03",
+        title: "Starlight Ventures LP Onboarding & Advisory Security Playbook",
+        category: "Sales Playbook",
+        content: "Starlight Ventures Ltd manages institutional accounts such as Nordic FinTech Capital AB and Alpine Wealth Partners AG in EUR with encrypted workspace reporting, FINMA/audit trail verification, and partner-tier SLAs.",
+        tags: ["starlight", "lp", "finma", "institutional", "security"],
+        status: "Published",
+        authorName: "Lukas Lindqvist",
+        views: 33,
+        createdAt: iso(-4 * 864e5),
+        updatedAt: iso(-1 * 864e5)
+      }
+    ],
+    seedVersion: CURRENT_SEED_VERSION
+  };
+}
+function mergeMissingById(existing, seeds) {
+  const seen = new Set(existing.map((x) => x.id));
+  const merged = [...existing];
+  for (const s of seeds) {
+    if (!seen.has(s.id)) merged.push(s);
+  }
+  return merged;
+}
+var memoryStore = loadFallbackBundle();
+function loadFallbackBundle() {
+  const seed = createSeedBundle();
+  try {
+    if (fs.existsSync(FALLBACK_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(FALLBACK_FILE, "utf-8"));
+      if (parsed && typeof parsed === "object") {
+        const needsSeedMerge = parsed.seedVersion !== CURRENT_SEED_VERSION;
+        const bundle = {
+          seedVersion: CURRENT_SEED_VERSION,
+          tickets: Array.isArray(parsed.tickets) ? needsSeedMerge ? mergeMissingById(parsed.tickets, seed.tickets) : parsed.tickets : seed.tickets,
+          segments: Array.isArray(parsed.segments) ? needsSeedMerge ? mergeMissingById(parsed.segments, seed.segments) : parsed.segments : seed.segments,
+          campaigns: Array.isArray(parsed.campaigns) ? needsSeedMerge ? mergeMissingById(parsed.campaigns, seed.campaigns) : parsed.campaigns : seed.campaigns,
+          workflows: Array.isArray(parsed.workflows) ? needsSeedMerge ? mergeMissingById(parsed.workflows, seed.workflows) : parsed.workflows : seed.workflows,
+          apiKeys: Array.isArray(parsed.apiKeys) ? needsSeedMerge ? mergeMissingById(parsed.apiKeys, seed.apiKeys) : parsed.apiKeys : seed.apiKeys,
+          webhooks: Array.isArray(parsed.webhooks) ? needsSeedMerge ? mergeMissingById(parsed.webhooks, seed.webhooks) : parsed.webhooks : seed.webhooks,
+          knowledge: Array.isArray(parsed.knowledge) ? needsSeedMerge ? mergeMissingById(parsed.knowledge, seed.knowledge) : parsed.knowledge : seed.knowledge
+        };
+        if (needsSeedMerge) {
+          memoryStore = bundle;
+          saveFallbackBundle();
+        }
+        return bundle;
+      }
+    }
+  } catch {
+  }
+  return seed;
+}
+function saveFallbackBundle() {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    void fs.promises.writeFile(FALLBACK_FILE, JSON.stringify(memoryStore, null, 2), "utf-8").catch(() => {
+    });
+  } catch {
+  }
+}
+async function ensureEnterpriseTablesReady() {
+  if (!isDbConnected()) return false;
+  if (!tablesReadyPromise) {
+    tablesReadyPromise = (async () => {
+      try {
+        const prisma = getDb();
+        const ddlStatements = [
+          `CREATE TABLE IF NOT EXISTS "support_tickets" (
+            "id" TEXT NOT NULL PRIMARY KEY,
+            "organization_id" TEXT NOT NULL,
+            "ticket_number" VARCHAR(32) NOT NULL,
+            "subject" VARCHAR(200) NOT NULL,
+            "description" VARCHAR(4000) NOT NULL,
+            "category" VARCHAR(80) NOT NULL DEFAULT 'General',
+            "priority" VARCHAR(24) NOT NULL DEFAULT 'Medium',
+            "status" VARCHAR(32) NOT NULL DEFAULT 'Open',
+            "sla_hours" INTEGER NOT NULL DEFAULT 24,
+            "sla_due_at" TEXT NOT NULL,
+            "sla_status" VARCHAR(24) NOT NULL DEFAULT 'On Track',
+            "escalation_level" INTEGER NOT NULL DEFAULT 0,
+            "escalated_at" TEXT,
+            "escalation_reason" VARCHAR(500),
+            "assigned_to_id" TEXT NOT NULL,
+            "assigned_to_name" TEXT NOT NULL,
+            "related_contact_id" TEXT,
+            "related_contact_name" TEXT,
+            "related_company_id" TEXT,
+            "related_company_name" TEXT,
+            "related_deal_id" TEXT,
+            "related_deal_name" TEXT,
+            "sentiment" VARCHAR(24),
+            "sentiment_score" INTEGER,
+            "ai_category" VARCHAR(80),
+            "resolution_notes" VARCHAR(2000),
+            "resolved_at" TEXT,
+            "resolution_history" JSONB NOT NULL DEFAULT '[]'::jsonb,
+            "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP
+          )`,
+          `CREATE TABLE IF NOT EXISTS "marketing_segments" (
+            "id" TEXT NOT NULL PRIMARY KEY,
+            "organization_id" TEXT NOT NULL,
+            "name" VARCHAR(140) NOT NULL,
+            "description" VARCHAR(500) NOT NULL DEFAULT '',
+            "criteria" JSONB NOT NULL DEFAULT '{}'::jsonb,
+            "matched_count" INTEGER NOT NULL DEFAULT 0,
+            "created_by_name" VARCHAR(120) NOT NULL,
+            "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP
+          )`,
+          `CREATE TABLE IF NOT EXISTS "marketing_campaigns" (
+            "id" TEXT NOT NULL PRIMARY KEY,
+            "organization_id" TEXT NOT NULL,
+            "name" VARCHAR(160) NOT NULL,
+            "channel" VARCHAR(40) NOT NULL DEFAULT 'Email',
+            "status" VARCHAR(32) NOT NULL DEFAULT 'Draft',
+            "segment_id" TEXT,
+            "segment_name" TEXT,
+            "budget" DOUBLE PRECISION NOT NULL DEFAULT 0,
+            "audience_count" INTEGER NOT NULL DEFAULT 0,
+            "sent_count" INTEGER NOT NULL DEFAULT 0,
+            "response_count" INTEGER NOT NULL DEFAULT 0,
+            "conversion_count" INTEGER NOT NULL DEFAULT 0,
+            "start_date" TEXT NOT NULL,
+            "end_date" TEXT,
+            "owner_name" TEXT NOT NULL,
+            "notes" VARCHAR(2000),
+            "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP
+          )`,
+          `CREATE TABLE IF NOT EXISTS "workflow_rules" (
+            "id" TEXT NOT NULL PRIMARY KEY,
+            "organization_id" TEXT NOT NULL,
+            "name" VARCHAR(140) NOT NULL,
+            "description" VARCHAR(500) NOT NULL DEFAULT '',
+            "trigger" VARCHAR(64) NOT NULL,
+            "condition_field" VARCHAR(64),
+            "condition_operator" VARCHAR(24),
+            "condition_value" VARCHAR(140),
+            "action_type" VARCHAR(64) NOT NULL,
+            "action_config" JSONB NOT NULL DEFAULT '{}'::jsonb,
+            "enabled" BOOLEAN NOT NULL DEFAULT true,
+            "run_count" INTEGER NOT NULL DEFAULT 0,
+            "last_run_at" TEXT,
+            "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP
+          )`,
+          `CREATE TABLE IF NOT EXISTS "api_keys" (
+            "id" TEXT NOT NULL PRIMARY KEY,
+            "organization_id" TEXT NOT NULL,
+            "name" VARCHAR(120) NOT NULL,
+            "prefix" VARCHAR(32) NOT NULL,
+            "key_hash" VARCHAR(128) NOT NULL,
+            "scopes" JSONB NOT NULL DEFAULT '[]'::jsonb,
+            "created_by_name" VARCHAR(120) NOT NULL,
+            "last_used_at" TEXT,
+            "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP
+          )`,
+          `CREATE TABLE IF NOT EXISTS "webhook_endpoints" (
+            "id" TEXT NOT NULL PRIMARY KEY,
+            "organization_id" TEXT NOT NULL,
+            "name" VARCHAR(120) NOT NULL,
+            "url" VARCHAR(500) NOT NULL,
+            "events" JSONB NOT NULL DEFAULT '[]'::jsonb,
+            "secret_preview" VARCHAR(32) NOT NULL,
+            "enabled" BOOLEAN NOT NULL DEFAULT true,
+            "last_delivery_status" VARCHAR(64),
+            "last_delivery_at" TEXT,
+            "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP
+          )`,
+          `CREATE TABLE IF NOT EXISTS "knowledge_articles" (
+            "id" TEXT NOT NULL PRIMARY KEY,
+            "organization_id" TEXT NOT NULL,
+            "title" VARCHAR(200) NOT NULL,
+            "category" VARCHAR(80) NOT NULL DEFAULT 'General',
+            "content" VARCHAR(10000) NOT NULL,
+            "tags" JSONB NOT NULL DEFAULT '[]'::jsonb,
+            "status" VARCHAR(24) NOT NULL DEFAULT 'Published',
+            "author_name" VARCHAR(120) NOT NULL,
+            "views" INTEGER NOT NULL DEFAULT 0,
+            "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP
+          )`,
+          `CREATE TABLE IF NOT EXISTS "enterprise_seed_state" (
+            "key" TEXT NOT NULL PRIMARY KEY,
+            "version" INTEGER NOT NULL DEFAULT 1,
+            "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP
+          )`
+        ];
+        for (const ddl of ddlStatements) {
+          await prisma.$executeRawUnsafe(ddl);
+        }
+        await seedEnterpriseTablesIfNeeded(prisma);
+        return true;
+      } catch {
+        tablesReadyPromise = null;
+        return false;
+      }
+    })();
+  }
+  return tablesReadyPromise;
+}
+async function seedEnterpriseTablesIfNeeded(prisma) {
+  const stateRows = await prisma.$queryRawUnsafe(
+    `SELECT "version" FROM "enterprise_seed_state" WHERE "key" = 'enterprise_seed' LIMIT 1`
+  );
+  const currentVersion = Number(stateRows[0]?.version || 0);
+  if (currentVersion >= CURRENT_SEED_VERSION) return;
+  const seed = createSeedBundle();
+  for (const t of seed.tickets) {
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO "support_tickets" (
+        "id","organization_id","ticket_number","subject","description","category","priority","status",
+        "sla_hours","sla_due_at","sla_status","escalation_level","escalated_at","escalation_reason",
+        "assigned_to_id","assigned_to_name","related_contact_id","related_contact_name",
+        "related_company_id","related_company_name","related_deal_id","related_deal_name",
+        "sentiment","sentiment_score","ai_category","resolution_notes","resolved_at","resolution_history",
+        "created_at","updated_at"
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28::jsonb,$29,$30)
+      ON CONFLICT ("id") DO UPDATE SET
+        "subject" = EXCLUDED."subject",
+        "description" = EXCLUDED."description",
+        "category" = EXCLUDED."category",
+        "related_contact_id" = EXCLUDED."related_contact_id",
+        "related_contact_name" = EXCLUDED."related_contact_name",
+        "related_company_id" = EXCLUDED."related_company_id",
+        "related_company_name" = EXCLUDED."related_company_name",
+        "related_deal_id" = EXCLUDED."related_deal_id",
+        "related_deal_name" = EXCLUDED."related_deal_name",
+        "resolution_notes" = COALESCE(EXCLUDED."resolution_notes", "support_tickets"."resolution_notes"),
+        "updated_at" = EXCLUDED."updated_at"`,
+      t.id,
+      t.organizationId,
+      t.ticketNumber,
+      t.subject,
+      t.description,
+      t.category,
+      t.priority,
+      t.status,
+      t.slaHours,
+      t.slaDueAt,
+      t.slaStatus,
+      t.escalationLevel,
+      t.escalatedAt ?? null,
+      t.escalationReason ?? null,
+      t.assignedToId,
+      t.assignedToName,
+      t.relatedContactId ?? null,
+      t.relatedContactName ?? null,
+      t.relatedCompanyId ?? null,
+      t.relatedCompanyName ?? null,
+      t.relatedDealId ?? null,
+      t.relatedDealName ?? null,
+      t.sentiment ?? null,
+      t.sentimentScore ?? null,
+      t.aiCategory ?? null,
+      t.resolutionNotes ?? null,
+      t.resolvedAt ?? null,
+      JSON.stringify(t.resolutionHistory),
+      new Date(t.createdAt),
+      new Date(t.updatedAt)
+    );
+  }
+  for (const s of seed.segments) {
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO "marketing_segments" ("id","organization_id","name","description","criteria","matched_count","created_by_name","created_at","updated_at")
+       VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9) ON CONFLICT ("id") DO NOTHING`,
+      s.id,
+      s.organizationId,
+      s.name,
+      s.description,
+      JSON.stringify(s.criteria),
+      s.matchedCount,
+      s.createdByName,
+      new Date(s.createdAt),
+      new Date(s.updatedAt)
+    );
+  }
+  for (const c of seed.campaigns) {
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO "marketing_campaigns" ("id","organization_id","name","channel","status","segment_id","segment_name","budget","audience_count","sent_count","response_count","conversion_count","start_date","end_date","owner_name","notes","created_at","updated_at")
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) ON CONFLICT ("id") DO NOTHING`,
+      c.id,
+      c.organizationId,
+      c.name,
+      c.channel,
+      c.status,
+      c.segmentId ?? null,
+      c.segmentName ?? null,
+      c.budget,
+      c.audienceCount,
+      c.sentCount,
+      c.responseCount,
+      c.conversionCount,
+      c.startDate,
+      c.endDate ?? null,
+      c.ownerName,
+      c.notes ?? null,
+      new Date(c.createdAt),
+      new Date(c.updatedAt)
+    );
+  }
+  for (const w of seed.workflows) {
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO "workflow_rules" ("id","organization_id","name","description","trigger","condition_field","condition_operator","condition_value","action_type","action_config","enabled","run_count","last_run_at","created_at","updated_at")
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12,$13,$14,$15) ON CONFLICT ("id") DO NOTHING`,
+      w.id,
+      w.organizationId,
+      w.name,
+      w.description,
+      w.trigger,
+      w.conditionField ?? null,
+      w.conditionOperator ?? null,
+      w.conditionValue ?? null,
+      w.actionType,
+      JSON.stringify(w.actionConfig),
+      w.enabled,
+      w.runCount,
+      w.lastRunAt ?? null,
+      new Date(w.createdAt),
+      new Date(w.updatedAt)
+    );
+  }
+  for (const k of seed.apiKeys) {
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO "api_keys" ("id","organization_id","name","prefix","key_hash","scopes","created_by_name","last_used_at","created_at")
+       VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9) ON CONFLICT ("id") DO NOTHING`,
+      k.id,
+      k.organizationId,
+      k.name,
+      k.prefix,
+      k.keyHash,
+      JSON.stringify(k.scopes),
+      k.createdByName,
+      k.lastUsedAt ?? null,
+      new Date(k.createdAt)
+    );
+  }
+  for (const wh of seed.webhooks) {
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO "webhook_endpoints" ("id","organization_id","name","url","events","secret_preview","enabled","last_delivery_status","last_delivery_at","created_at")
+       VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9,$10) ON CONFLICT ("id") DO NOTHING`,
+      wh.id,
+      wh.organizationId,
+      wh.name,
+      wh.url,
+      JSON.stringify(wh.events),
+      wh.secretPreview,
+      wh.enabled,
+      wh.lastDeliveryStatus ?? null,
+      wh.lastDeliveryAt ?? null,
+      new Date(wh.createdAt)
+    );
+  }
+  for (const kb of seed.knowledge) {
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO "knowledge_articles" ("id","organization_id","title","category","content","tags","status","author_name","views","created_at","updated_at")
+       VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11)
+       ON CONFLICT ("id") DO UPDATE SET
+         "title" = EXCLUDED."title",
+         "category" = EXCLUDED."category",
+         "content" = EXCLUDED."content",
+         "tags" = EXCLUDED."tags",
+         "updated_at" = EXCLUDED."updated_at"`,
+      kb.id,
+      kb.organizationId,
+      kb.title,
+      kb.category,
+      kb.content,
+      JSON.stringify(kb.tags),
+      kb.status,
+      kb.authorName,
+      kb.views,
+      new Date(kb.createdAt),
+      new Date(kb.updatedAt)
+    );
+  }
+  await prisma.$executeRawUnsafe(
+    `INSERT INTO "enterprise_seed_state" ("key","version","updated_at")
+     VALUES ('enterprise_seed',$1,CURRENT_TIMESTAMP)
+     ON CONFLICT ("key") DO UPDATE SET "version"=$1, "updated_at"=CURRENT_TIMESTAMP`,
+    CURRENT_SEED_VERSION
+  );
+}
+function filterByOrg(items, orgId) {
+  const orgIds = getOrgIds(orgId);
+  return items.filter((item) => orgIds.includes(item.organizationId));
+}
+function getFallbackStore() {
+  return memoryStore;
+}
+function commitFallbackStore() {
+  saveFallbackBundle();
+}
+
+// server/db/seed.ts
+init_users();
 
 // src/constants/crmDefaults.ts
 var DEFAULT_ORGANIZATIONS = [
@@ -447,496 +3917,187 @@ var DEFAULT_ORGANIZATIONS = [
     createdAt: "2025-03-01T00:00:00Z"
   }
 ];
+var ROLE_PERMISSIONS = {
+  "Super Admin": [
+    "leads.read",
+    "leads.create",
+    "leads.update",
+    "leads.delete",
+    "deals.read",
+    "deals.create",
+    "deals.update",
+    "deals.delete",
+    "contacts.read",
+    "contacts.create",
+    "contacts.update",
+    "contacts.delete",
+    "companies.read",
+    "companies.create",
+    "companies.update",
+    "companies.delete",
+    "tasks.read",
+    "tasks.create",
+    "tasks.update",
+    "tasks.delete",
+    "tickets.read",
+    "tickets.create",
+    "tickets.update",
+    "tickets.delete",
+    "tickets.escalate",
+    "campaigns.read",
+    "campaigns.create",
+    "campaigns.update",
+    "campaigns.delete",
+    "segments.manage",
+    "workflows.manage",
+    "kb.read",
+    "kb.manage",
+    "integrations.manage",
+    "import.execute",
+    "reports.read",
+    "reports.export",
+    "users.manage",
+    "settings.manage"
+  ],
+  Admin: [
+    "leads.read",
+    "leads.create",
+    "leads.update",
+    "leads.delete",
+    "deals.read",
+    "deals.create",
+    "deals.update",
+    "deals.delete",
+    "contacts.read",
+    "contacts.create",
+    "contacts.update",
+    "contacts.delete",
+    "companies.read",
+    "companies.create",
+    "companies.update",
+    "companies.delete",
+    "tasks.read",
+    "tasks.create",
+    "tasks.update",
+    "tasks.delete",
+    "tickets.read",
+    "tickets.create",
+    "tickets.update",
+    "tickets.delete",
+    "tickets.escalate",
+    "campaigns.read",
+    "campaigns.create",
+    "campaigns.update",
+    "campaigns.delete",
+    "segments.manage",
+    "workflows.manage",
+    "kb.read",
+    "kb.manage",
+    "integrations.manage",
+    "import.execute",
+    "reports.read",
+    "reports.export",
+    "users.manage",
+    "settings.manage"
+  ],
+  Manager: [
+    "leads.read",
+    "leads.create",
+    "deals.read",
+    "deals.create",
+    "contacts.read",
+    "contacts.create",
+    "companies.read",
+    "companies.create",
+    "tasks.read",
+    "tasks.create",
+    "tasks.update",
+    "tasks.delete",
+    "tickets.read",
+    "tickets.create",
+    "tickets.update",
+    "tickets.escalate",
+    "campaigns.read",
+    "campaigns.create",
+    "campaigns.update",
+    "segments.manage",
+    "workflows.manage",
+    "kb.read",
+    "kb.manage",
+    "import.execute",
+    "reports.read",
+    "reports.export"
+  ],
+  Sales: [
+    "leads.read",
+    "leads.create",
+    "deals.read",
+    "deals.create",
+    "contacts.read",
+    "contacts.create",
+    "companies.read",
+    "companies.create",
+    "tasks.read",
+    "tasks.create",
+    "tasks.update",
+    "tickets.read",
+    "tickets.create",
+    "campaigns.read",
+    "kb.read",
+    "reports.read"
+  ],
+  "Support Executive": [
+    "contacts.read",
+    "companies.read",
+    "deals.read",
+    "leads.read",
+    "tasks.read",
+    "tasks.create",
+    "tasks.update",
+    "tickets.read",
+    "tickets.create",
+    "tickets.update",
+    "tickets.escalate",
+    "kb.read",
+    "kb.manage",
+    "reports.read"
+  ],
+  "Marketing Executive": [
+    "leads.read",
+    "leads.create",
+    "contacts.read",
+    "contacts.create",
+    "companies.read",
+    "tasks.read",
+    "tasks.create",
+    "tasks.update",
+    "campaigns.read",
+    "campaigns.create",
+    "campaigns.update",
+    "segments.manage",
+    "kb.read",
+    "import.execute",
+    "reports.read",
+    "reports.export"
+  ],
+  Viewer: [
+    "leads.read",
+    "deals.read",
+    "contacts.read",
+    "companies.read",
+    "tasks.read",
+    "tickets.read",
+    "campaigns.read",
+    "kb.read",
+    "reports.read"
+  ]
+};
 
 // src/mock/settings.ts
 var MOCK_ORGANIZATIONS = DEFAULT_ORGANIZATIONS;
 
-// src/mock/leads.ts
-var SHOWCASE_LEADS = [
-  {
-    id: "lead_1",
-    organizationId: "org_inbox_01",
-    name: "Sunita Menon",
-    companyName: "ABC Technologies",
-    email: "sunita.menon@abctechnologies.io",
-    phone: "+91 98451 99012",
-    source: "Website",
-    status: "Qualified",
-    leadScore: 87,
-    aiInsight: {
-      score: 87,
-      factors: [
-        "Visited enterprise pricing & security whitepaper 6 times in past 48 hours",
-        "Matches ideal customer profile: Enterprise SaaS with 500+ employees",
-        "Chief Decision Maker role verified on LinkedIn (VP Sales Operations)",
-        "Budget capacity confirmed for multi-tenant deployment tier"
-      ],
-      recommendedAction: "Schedule executive architectural demo and share customized pilot agreement.",
-      lastEvaluatedAt: "2025-04-12T08:15:00Z",
-      intentLevel: "High"
-    },
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    estimatedValue: 8e5,
-    title: "VP of Sales Operations",
-    location: "Bengaluru, Karnataka",
-    notes: "Requested a comprehensive demo of pipeline forecasting and role-based permissions.",
-    createdAt: "2025-04-02T10:14:00Z",
-    updatedAt: "2025-04-12T08:15:00Z"
-  },
-  {
-    id: "lead_2",
-    organizationId: "org_inbox_01",
-    name: "Gaurav Bhasin",
-    companyName: "OmniRetail Omnichannel Labs",
-    email: "gaurav.bhasin@omniretail.store",
-    phone: "+91 98100 44810",
-    source: "LinkedIn",
-    status: "Contacted",
-    leadScore: 92,
-    aiInsight: {
-      score: 92,
-      factors: [
-        "Engaged with CEO keynote speech on omnichannel retail integration",
-        "High urgent pain point: Existing legacy CRM suffering sync timeouts across 120 stores",
-        "Direct inquiry submitted through inbound partner portal"
-      ],
-      recommendedAction: "Send technical architecture benchmark and offer 30-day proof of concept.",
-      lastEvaluatedAt: "2025-04-11T14:20:00Z",
-      intentLevel: "High"
-    },
-    ownerId: "usr_4",
-    ownerName: "Rohan Mehta",
-    estimatedValue: 125e4,
-    title: "Head of Omnichannel Commerce",
-    location: "Gurugram, Haryana",
-    notes: "Urgent replacement needed before festive sales season.",
-    createdAt: "2025-04-03T11:30:00Z",
-    updatedAt: "2025-04-11T14:20:00Z"
-  },
-  {
-    id: "lead_3",
-    organizationId: "org_inbox_01",
-    name: "Dr. Shalini Aggarwal",
-    companyName: "Quantum Health Systems",
-    email: "shalini.aggarwal@quantumhealth.in",
-    phone: "+91 98111 67200",
-    source: "Referral",
-    status: "Qualified",
-    leadScore: 84,
-    aiInsight: {
-      score: 84,
-      factors: [
-        "Warm referral from advisory board member",
-        "High regulatory requirement: strict data residency & audit logs needed",
-        "Budget sanctioned for Q2 digital patient intake upgrade"
-      ],
-      recommendedAction: "Deliver compliance checklist and arrange security review call with CISO.",
-      lastEvaluatedAt: "2025-04-10T09:00:00Z",
-      intentLevel: "High"
-    },
-    ownerId: "usr_6",
-    ownerName: "Kavita Patel",
-    estimatedValue: 95e4,
-    title: "Chief Medical Officer",
-    location: "Gurugram, Haryana",
-    notes: "Referred by Dr. Venkat Raman from PulseBio.",
-    createdAt: "2025-04-01T15:20:00Z",
-    updatedAt: "2025-04-10T09:00:00Z"
-  },
-  {
-    id: "lead_4",
-    organizationId: "org_inbox_01",
-    name: "Devendra Joshi",
-    companyName: "Stellar Precision Robotics",
-    email: "devendra.joshi@stellarrobotics.com",
-    phone: "+91 98220 55190",
-    source: "Advertisement",
-    status: "New",
-    leadScore: 76,
-    aiInsight: {
-      score: 76,
-      factors: [
-        'Clicked Google search ad for "Industrial machinery sales pipeline tool"',
-        "Downloaded technical datasheet and filled out request form"
-      ],
-      recommendedAction: "Dispatch introductory email within 2 hours highlighting field engineer mobile app.",
-      lastEvaluatedAt: "2025-04-12T11:45:00Z",
-      intentLevel: "Medium"
-    },
-    ownerId: "usr_7",
-    ownerName: "Arjun Deshmukh",
-    estimatedValue: 62e4,
-    title: "VP of Manufacturing Automation",
-    location: "Pune, Maharashtra",
-    notes: "Interested in offline mobile sync for factory floor reps.",
-    createdAt: "2025-04-08T09:10:00Z",
-    updatedAt: "2025-04-12T11:45:00Z"
-  },
-  {
-    id: "lead_5",
-    organizationId: "org_inbox_01",
-    name: "Aditya Chawla",
-    companyName: "Skyline Urban Infra",
-    email: "aditya.chawla@skylineurban.in",
-    phone: "+91 98112 33499",
-    source: "Cold Call",
-    status: "Contacted",
-    leadScore: 68,
-    aiInsight: {
-      score: 68,
-      factors: [
-        "Outbound rep had 18-minute qualification call with VP of Commercial Leasing",
-        "Needs multi-property leasing workflow and lead provenance tracking"
-      ],
-      recommendedAction: "Follow up with customer case study in real estate asset management.",
-      lastEvaluatedAt: "2025-04-09T16:00:00Z",
-      intentLevel: "Medium"
-    },
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    estimatedValue: 75e4,
-    title: "VP of Commercial Leasing",
-    location: "New Delhi",
-    notes: "Evaluation timeline is mid-May 2025.",
-    createdAt: "2025-04-04T14:00:00Z",
-    updatedAt: "2025-04-09T16:00:00Z"
-  },
-  {
-    id: "lead_6",
-    organizationId: "org_inbox_01",
-    name: "Antonio Fernandes",
-    companyName: "Crestview Hospitality Group",
-    email: "antonio.fernandes@crestviewhotels.in",
-    phone: "+91 98230 44910",
-    source: "Website",
-    status: "Qualified",
-    leadScore: 81,
-    aiInsight: {
-      score: 81,
-      factors: [
-        "Requested quote for 60 sales agents across 14 resort properties",
-        "High customer lifetime value potential with fast expansion"
-      ],
-      recommendedAction: "Book custom demo featuring banquet event order management.",
-      lastEvaluatedAt: "2025-04-11T10:15:00Z",
-      intentLevel: "High"
-    },
-    ownerId: "usr_6",
-    ownerName: "Kavita Patel",
-    estimatedValue: 88e4,
-    title: "VP of Revenue Management",
-    location: "Panaji, Goa",
-    notes: "Current contract with legacy provider expires in June.",
-    createdAt: "2025-04-05T16:40:00Z",
-    updatedAt: "2025-04-11T10:15:00Z"
-  },
-  {
-    id: "lead_7",
-    organizationId: "org_inbox_01",
-    name: "Radhika Merchant-Sen",
-    companyName: "Optima Insurance Brokers",
-    email: "radhika.sen@optimainsure.co.in",
-    phone: "+91 98201 66500",
-    source: "Email",
-    status: "Contacted",
-    leadScore: 73,
-    aiInsight: {
-      score: 73,
-      factors: [
-        "Opened cold outreach email twice and clicked product video link",
-        "Replied inquiring about renewal reminder automation"
-      ],
-      recommendedAction: "Send pre-recorded walkthrough of automated policy renewal notifications.",
-      lastEvaluatedAt: "2025-04-10T12:00:00Z",
-      intentLevel: "Medium"
-    },
-    ownerId: "usr_6",
-    ownerName: "Kavita Patel",
-    estimatedValue: 54e4,
-    title: "VP of Commercial Lines",
-    location: "Mumbai, Maharashtra",
-    notes: "Wants to reduce churn on group mediclaim policies.",
-    createdAt: "2025-04-06T10:30:00Z",
-    updatedAt: "2025-04-10T12:00:00Z"
-  },
-  {
-    id: "lead_8",
-    organizationId: "org_inbox_01",
-    name: "Hardik Trivedi",
-    companyName: "GreenLeaf Packaging Tech",
-    email: "hardik.trivedi@greenleafpack.com",
-    phone: "+91 98240 11990",
-    source: "LinkedIn",
-    status: "New",
-    leadScore: 59,
-    aiInsight: {
-      score: 59,
-      factors: [
-        "Connected with Account Exec on LinkedIn",
-        "Mid-market manufacturer experiencing rapid distributor expansion"
-      ],
-      recommendedAction: "Engage with LinkedIn message offering distributor portal demo.",
-      lastEvaluatedAt: "2025-04-12T09:30:00Z",
-      intentLevel: "Medium"
-    },
-    ownerId: "usr_7",
-    ownerName: "Arjun Deshmukh",
-    estimatedValue: 42e4,
-    title: "Head of Industrial Sales",
-    location: "Vadodara, Gujarat",
-    createdAt: "2025-04-07T11:00:00Z",
-    updatedAt: "2025-04-12T09:30:00Z"
-  },
-  {
-    id: "lead_9",
-    organizationId: "org_inbox_01",
-    name: "Swati Balakrishnan",
-    companyName: "Edify Learning EdTech",
-    email: "swati.bala@edifylearn.ai",
-    phone: "+91 98804 77200",
-    source: "Website",
-    status: "Converted",
-    leadScore: 95,
-    convertedContactId: "cnt_24",
-    convertedCompanyId: "comp_23",
-    aiInsight: {
-      score: 95,
-      factors: [
-        "Completed full technical validation trial",
-        "Signed mutual NDA and requested commercial proposal"
-      ],
-      recommendedAction: "Converted to active deal in Proposal stage.",
-      lastEvaluatedAt: "2025-04-05T13:10:00Z",
-      intentLevel: "High"
-    },
-    ownerId: "usr_10",
-    ownerName: "Meera Sen",
-    estimatedValue: 11e5,
-    title: "Chief Customer Officer",
-    location: "Bengaluru, Karnataka",
-    notes: "Successfully converted during Q1 sales summit.",
-    createdAt: "2025-03-26T11:45:00Z",
-    updatedAt: "2025-04-05T13:10:00Z"
-  },
-  {
-    id: "lead_10",
-    organizationId: "org_inbox_01",
-    name: "Rajat Oberoi",
-    companyName: "Summit Hospitality & Venues",
-    email: "rajat.oberoi@summitvenues.in",
-    phone: "+91 98110 88200",
-    source: "Advertisement",
-    status: "Unqualified",
-    leadScore: 32,
-    aiInsight: {
-      score: 32,
-      factors: [
-        "Single boutique cafe owner looking for low-cost invoicing rather than CRM",
-        "Budget below platform minimum threshold (< \u20B920k/yr)"
-      ],
-      recommendedAction: "Nurture with self-service newsletter; route to micro-business partners.",
-      lastEvaluatedAt: "2025-04-08T15:00:00Z",
-      intentLevel: "Low"
-    },
-    ownerId: "usr_10",
-    ownerName: "Meera Sen",
-    estimatedValue: 6e4,
-    title: "Sole Proprietor",
-    location: "Dehradun, Uttarakhand",
-    notes: "Budget does not match enterprise tier.",
-    createdAt: "2025-04-07T14:15:00Z",
-    updatedAt: "2025-04-08T15:00:00Z"
-  }
-];
-var FIRST_NAMES = [
-  "Aarav",
-  "Ananya",
-  "Rohan",
-  "Priya",
-  "Vivek",
-  "Sneha",
-  "Aditya",
-  "Neha",
-  "Kunal",
-  "Pooja",
-  "Rahul",
-  "Divya",
-  "Siddharth",
-  "Tanvi",
-  "Manish",
-  "Kavita",
-  "Vikram",
-  "Meera",
-  "Gaurav",
-  "Shalini",
-  "Karan",
-  "Deepa",
-  "Naveen",
-  "Ritu",
-  "Harish",
-  "Preeti",
-  "Suresh",
-  "Anita",
-  "Sunil",
-  "Swati",
-  "Alok",
-  "Rashmi"
-];
-var LAST_NAMES = [
-  "Verma",
-  "Sharma",
-  "Patel",
-  "Iyer",
-  "Deshmukh",
-  "Mehta",
-  "Kulkarni",
-  "Reddy",
-  "Menon",
-  "Chopra",
-  "Nambiar",
-  "Bose",
-  "Gupta",
-  "Joshi",
-  "Aggarwal",
-  "Bhasin",
-  "Saxena",
-  "Sundaram",
-  "Nair",
-  "Chawla",
-  "Trivedi",
-  "Bhatt",
-  "Mishra",
-  "Kapoor"
-];
-var COMPANY_PREFIXES = [
-  "Apex",
-  "Quantum",
-  "Nova",
-  "Vertex",
-  "Stellar",
-  "Aura",
-  "Helios",
-  "Zenith",
-  "Pulse",
-  "Cobalt",
-  "Terra",
-  "Titan",
-  "Hyperion",
-  "Kore",
-  "Solace",
-  "Falcon",
-  "Omni",
-  "BlueWave",
-  "Vanguard",
-  "Skyline",
-  "Crest",
-  "Sterling",
-  "Lumina",
-  "Optima"
-];
-var COMPANY_SUFFIXES = [
-  "Technologies",
-  "Solutions",
-  "Global",
-  "Enterprises",
-  "Systems",
-  "Networks",
-  "Dynamics",
-  "Industries",
-  "Labs",
-  "Logistics",
-  "Consulting",
-  "Digital",
-  "Energy"
-];
-var SOURCES = ["Website", "Referral", "LinkedIn", "Advertisement", "Cold Call", "Email", "Other"];
-var STATUSES = ["New", "Contacted", "Qualified", "Unqualified", "Converted"];
-var OWNERS = [
-  { id: "usr_3", name: "Vikramaditya Rao" },
-  { id: "usr_4", name: "Rohan Mehta" },
-  { id: "usr_5", name: "Pooja Iyer" },
-  { id: "usr_6", name: "Kavita Patel" },
-  { id: "usr_7", name: "Arjun Deshmukh" },
-  { id: "usr_10", name: "Meera Sen" }
-];
-var LOCATIONS = [
-  "Bengaluru, Karnataka",
-  "Mumbai, Maharashtra",
-  "New Delhi, Delhi",
-  "Hyderabad, Telangana",
-  "Pune, Maharashtra",
-  "Chennai, Tamil Nadu",
-  "Gurugram, Haryana",
-  "Noida, Uttar Pradesh",
-  "Ahmedabad, Gujarat",
-  "Kolkata, West Bengal"
-];
-var TITLES = [
-  "Chief Technology Officer",
-  "VP of Sales Operations",
-  "Head of Business Development",
-  "Director of IT Infrastructure",
-  "Managing Director",
-  "Procurement Manager",
-  "VP of Digital Transformation",
-  "Chief Marketing Officer",
-  "Chief Executive Officer"
-];
-function generateRemainingLeads() {
-  const generated = [];
-  for (let i = 11; i <= 105; i++) {
-    const fn = FIRST_NAMES[i % FIRST_NAMES.length];
-    const ln = LAST_NAMES[i * 3 % LAST_NAMES.length];
-    const fullName = `${fn} ${ln}`;
-    const compName = `${COMPANY_PREFIXES[i * 7 % COMPANY_PREFIXES.length]} ${COMPANY_SUFFIXES[i * 5 % COMPANY_SUFFIXES.length]}`;
-    const source = SOURCES[i % SOURCES.length];
-    const status = STATUSES[i * 2 % STATUSES.length];
-    const owner = OWNERS[i % OWNERS.length];
-    const location = LOCATIONS[i % LOCATIONS.length];
-    const title = TITLES[i % TITLES.length];
-    const score = Math.floor(30 + i * 17 % 68);
-    const estVal = Math.floor(25e4 + i * 43100 % 22e5);
-    const daysAgo = i * 2 % 85;
-    const dateObj = /* @__PURE__ */ new Date("2025-04-12T10:00:00Z");
-    dateObj.setDate(dateObj.getDate() - daysAgo);
-    const createdIso = dateObj.toISOString();
-    const intentLevel = score >= 75 ? "High" : score >= 50 ? "Medium" : "Low";
-    const aiInsight = {
-      score,
-      factors: [
-        `Interaction history shows strong resonance with ${title} buyer persona`,
-        `Organization operates in high-growth sector (${location})`,
-        `Estimated annual pipeline potential exceeds \u20B9${Math.round(estVal / 1e5)} Lakhs`
-      ],
-      recommendedAction: score >= 75 ? "Engage senior sales architect to lead high-level solution pitch." : score >= 50 ? "Enroll in targeted nurture drip campaign with ROI case study." : "Re-qualify intent during monthly marketing check-in.",
-      lastEvaluatedAt: createdIso,
-      intentLevel
-    };
-    generated.push({
-      id: `lead_${i}`,
-      organizationId: "org_inbox_01",
-      name: fullName,
-      companyName: compName,
-      email: `${fn.toLowerCase()}.${ln.toLowerCase()}@${compName.toLowerCase().replace(/[^a-z]/g, "")}.com`,
-      phone: `+91 ${98e3 + i * 137 % 1999} ${1e4 + i * 321 % 89999}`,
-      source,
-      status,
-      leadScore: score,
-      aiInsight,
-      ownerId: owner.id,
-      ownerName: owner.name,
-      estimatedValue: estVal,
-      title,
-      location,
-      notes: `Prospect expressed interest in centralized reporting and multi-tier pipeline visibility.`,
-      createdAt: createdIso,
-      updatedAt: createdIso
-    });
-  }
-  return generated;
-}
-var MOCK_LEADS = [...SHOWCASE_LEADS, ...generateRemainingLeads()];
+// server/db/seed.ts
+init_leads();
 
 // src/mock/deals.ts
 var MOCK_DEALS = [
@@ -1481,1429 +4642,72 @@ var MOCK_DEALS = [
     notes: "Signed 1-year contract with annual pre-payment discount.",
     createdAt: "2025-02-18T14:00:00Z",
     updatedAt: "2025-03-25T11:30:00Z"
-  }
+  },
+  ...(() => {
+    const dayStr = (offsetDays) => new Date(Date.now() + offsetDays * 864e5).toISOString().split("T")[0];
+    const isoStr = (offsetDays) => new Date(Date.now() + offsetDays * 864e5).toISOString();
+    return [
+      {
+        id: "deal_cur_1",
+        organizationId: "org_inbox_01",
+        name: "Tata Elxsi AI Support Hub Expansion",
+        companyId: "comp_1",
+        companyName: "Vanguard Tech Solutions",
+        contactId: "cnt_1",
+        contactName: "Ananya Sharma",
+        value: 145e4,
+        stage: "Negotiation",
+        probability: 85,
+        ownerId: "usr_3",
+        ownerName: "Vikramaditya Rao",
+        expectedCloseDate: dayStr(2),
+        notes: "Final legal sign-off and SLA addendum under review for close this week.",
+        createdAt: isoStr(-12),
+        updatedAt: isoStr(0)
+      },
+      {
+        id: "deal_cur_2",
+        organizationId: "org_inbox_01",
+        name: "FinTech Compliance Automation Suite",
+        companyId: "comp_3",
+        companyName: "Nexus FinServ Holdings",
+        contactId: "cnt_3",
+        contactName: "Rajeshwari Nair",
+        value: 92e4,
+        stage: "Proposal",
+        probability: 65,
+        ownerId: "usr_4",
+        ownerName: "Rohan Mehta",
+        expectedCloseDate: dayStr(-1),
+        notes: "Priority executive follow-up scheduled after commercial pricing workshop.",
+        createdAt: isoStr(-18),
+        updatedAt: isoStr(-1)
+      },
+      {
+        id: "deal_cur_3",
+        organizationId: "org_inbox_01",
+        name: "Omnichannel Retail Cloud Rollout",
+        companyId: "comp_7",
+        companyName: "Aura Cloud Infrastructure",
+        contactId: "cnt_8",
+        contactName: "Farhan Zaidi",
+        value: 118e4,
+        stage: "Won",
+        probability: 100,
+        ownerId: "usr_5",
+        ownerName: "Pooja Iyer",
+        expectedCloseDate: dayStr(0),
+        notes: "Annual enterprise subscription signed with onboarding kickoff complete.",
+        createdAt: isoStr(-22),
+        updatedAt: isoStr(0)
+      }
+    ];
+  })()
 ];
 
-// src/mock/contacts.ts
-var MOCK_CONTACTS = [
-  {
-    id: "cnt_1",
-    organizationId: "org_inbox_01",
-    name: "Rajesh Kulkarni",
-    companyId: "comp_1",
-    companyName: "ABC Technologies",
-    email: "rajesh.kulkarni@abctechnologies.io",
-    phone: "+91 98200 12345",
-    jobTitle: "Chief Information Officer",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    lastActivityAt: "2025-04-10T14:30:00Z",
-    status: "Active",
-    location: "Bengaluru, Karnataka",
-    linkedin: "https://linkedin.com/in/rajesh-kulkarni-cio",
-    notes: "Key decision maker for software modernization. Prefers high-level ROI demos.",
-    createdAt: "2025-01-12T10:00:00Z",
-    updatedAt: "2025-04-10T14:30:00Z"
-  },
-  {
-    id: "cnt_2",
-    organizationId: "org_inbox_01",
-    name: "Sunita Menon",
-    companyId: "comp_1",
-    companyName: "ABC Technologies",
-    email: "sunita.menon@abctechnologies.io",
-    phone: "+91 98451 99012",
-    jobTitle: "VP of Sales Operations",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    lastActivityAt: "2025-04-08T11:20:00Z",
-    status: "Active",
-    location: "Bengaluru, Karnataka",
-    linkedin: "https://linkedin.com/in/sunita-menon-ops",
-    notes: "Managing the CRM evaluation committee. Requested custom pipeline stages.",
-    createdAt: "2025-01-15T09:30:00Z",
-    updatedAt: "2025-04-08T11:20:00Z"
-  },
-  {
-    id: "cnt_3",
-    organizationId: "org_inbox_01",
-    name: "Tariq Al-Mansoor",
-    companyId: "comp_2",
-    companyName: "Vertex Logistics Global",
-    email: "tariq.mansoor@vertexlogistics.com",
-    phone: "+91 98205 33210",
-    jobTitle: "Head of Global Fleet Logistics",
-    ownerId: "usr_4",
-    ownerName: "Rohan Mehta",
-    lastActivityAt: "2025-04-02T09:15:00Z",
-    status: "Active",
-    location: "Navi Mumbai, Maharashtra",
-    notes: "Primary point of contact for freight tracking dashboards.",
-    createdAt: "2025-01-15T11:20:00Z",
-    updatedAt: "2025-04-02T09:15:00Z"
-  },
-  {
-    id: "cnt_4",
-    organizationId: "org_inbox_01",
-    name: "Harish Sundaram",
-    companyId: "comp_3",
-    companyName: "Helios Clean Energy",
-    email: "harish.sundaram@heliosenergy.co",
-    phone: "+91 94440 88210",
-    jobTitle: "Director of Business Development",
-    ownerId: "usr_5",
-    ownerName: "Pooja Iyer",
-    lastActivityAt: "2025-03-28T16:45:00Z",
-    status: "Active",
-    location: "Chennai, Tamil Nadu",
-    notes: "Spearheaded the state rooftop solar initiative contract.",
-    createdAt: "2025-01-20T14:00:00Z",
-    updatedAt: "2025-03-28T16:45:00Z"
-  },
-  {
-    id: "cnt_5",
-    organizationId: "org_inbox_01",
-    name: "Dr. Shalini Aggarwal",
-    companyId: "comp_4",
-    companyName: "Quantum Health Systems",
-    email: "shalini.aggarwal@quantumhealth.in",
-    phone: "+91 98111 67200",
-    jobTitle: "Chief Medical Officer",
-    ownerId: "usr_6",
-    ownerName: "Kavita Patel",
-    lastActivityAt: "2025-04-05T11:00:00Z",
-    status: "Prospect",
-    location: "Gurugram, Haryana",
-    notes: "Focused on HIPAA/data privacy compliance and turnaround time tracking.",
-    createdAt: "2025-01-28T09:30:00Z",
-    updatedAt: "2025-04-05T11:00:00Z"
-  },
-  {
-    id: "cnt_6",
-    organizationId: "org_inbox_01",
-    name: "Kunal Singhania",
-    companyId: "comp_5",
-    companyName: "NexaPay Solutions",
-    email: "kunal.singhania@nexapay.network",
-    phone: "+91 98801 44321",
-    jobTitle: "Chief Technology Officer",
-    ownerId: "usr_4",
-    ownerName: "Rohan Mehta",
-    lastActivityAt: "2025-03-30T10:20:00Z",
-    status: "Active",
-    location: "Bengaluru, Karnataka",
-    notes: "Looking for webhook trigger latency under 100ms.",
-    createdAt: "2025-02-02T12:15:00Z",
-    updatedAt: "2025-03-30T10:20:00Z"
-  },
-  {
-    id: "cnt_7",
-    organizationId: "org_inbox_01",
-    name: "Devendra Joshi",
-    companyId: "comp_6",
-    companyName: "Stellar Precision Robotics",
-    email: "devendra.joshi@stellarrobotics.com",
-    phone: "+91 98220 55190",
-    jobTitle: "VP of Manufacturing Automation",
-    ownerId: "usr_7",
-    ownerName: "Arjun Deshmukh",
-    lastActivityAt: "2025-04-08T17:10:00Z",
-    status: "Prospect",
-    location: "Pune, Maharashtra",
-    notes: "Wants integration with Siemens PLCs and automated shift handovers.",
-    createdAt: "2025-02-05T15:40:00Z",
-    updatedAt: "2025-04-08T17:10:00Z"
-  },
-  {
-    id: "cnt_8",
-    organizationId: "org_inbox_01",
-    name: "Farhan Zaidi",
-    companyId: "comp_7",
-    companyName: "Aura Cloud Infrastructure",
-    email: "farhan.zaidi@auracloud.tech",
-    phone: "+91 98490 33412",
-    jobTitle: "Principal Cloud Architect",
-    ownerId: "usr_5",
-    ownerName: "Pooja Iyer",
-    lastActivityAt: "2025-03-25T11:30:00Z",
-    status: "Active",
-    location: "Hyderabad, Telangana",
-    notes: "Handles infrastructure migration for FinTech clients.",
-    createdAt: "2025-02-11T16:00:00Z",
-    updatedAt: "2025-03-25T11:30:00Z"
-  },
-  {
-    id: "cnt_9",
-    organizationId: "org_inbox_01",
-    name: "Nisha Piramal",
-    companyId: "comp_8",
-    companyName: "Zenith Financial Advisory",
-    email: "nisha.piramal@zenithadvisory.in",
-    phone: "+91 98208 90123",
-    jobTitle: "Managing Director, Private Wealth",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    lastActivityAt: "2025-04-03T15:00:00Z",
-    status: "Prospect",
-    location: "Mumbai, Maharashtra",
-    notes: "Needs multi-currency portfolio reporting and audited task logging.",
-    createdAt: "2025-02-18T10:45:00Z",
-    updatedAt: "2025-04-03T15:00:00Z"
-  },
-  {
-    id: "cnt_10",
-    organizationId: "org_inbox_01",
-    name: "Dr. Venkat Raman",
-    companyId: "comp_9",
-    companyName: "PulseBio Therapeutics",
-    email: "venkat.raman@pulsebio.com",
-    phone: "+91 98480 77190",
-    jobTitle: "Chief Scientific Officer",
-    ownerId: "usr_6",
-    ownerName: "Kavita Patel",
-    lastActivityAt: "2025-04-01T14:10:00Z",
-    status: "Active",
-    location: "Hyderabad, Telangana",
-    notes: "Coordinates global trial collaboration agreements.",
-    createdAt: "2025-02-22T13:20:00Z",
-    updatedAt: "2025-04-01T14:10:00Z"
-  },
-  {
-    id: "cnt_11",
-    organizationId: "org_inbox_01",
-    name: "Gaurav Bhasin",
-    companyId: "comp_10",
-    companyName: "OmniRetail Omnichannel Labs",
-    email: "gaurav.bhasin@omniretail.store",
-    phone: "+91 98100 44810",
-    jobTitle: "Head of Omnichannel Commerce",
-    ownerId: "usr_4",
-    ownerName: "Rohan Mehta",
-    lastActivityAt: "2025-04-09T18:00:00Z",
-    status: "Prospect",
-    location: "Gurugram, Haryana",
-    notes: "Rolling out live inventory lookup across 120 brick-and-mortar stores.",
-    createdAt: "2025-02-28T09:10:00Z",
-    updatedAt: "2025-04-09T18:00:00Z"
-  },
-  {
-    id: "cnt_12",
-    organizationId: "org_inbox_01",
-    name: "Manoj Chettiar",
-    companyId: "comp_11",
-    companyName: "Cobalt Cyber Defense",
-    email: "manoj.chettiar@cobaltcyber.security",
-    phone: "+91 98453 11890",
-    jobTitle: "Lead Security Operations Engineer",
-    ownerId: "usr_7",
-    ownerName: "Arjun Deshmukh",
-    lastActivityAt: "2025-04-04T12:00:00Z",
-    status: "Active",
-    location: "Bengaluru, Karnataka",
-    notes: "Handles SOC analyst dispatch and incident escalation.",
-    createdAt: "2025-03-01T11:00:00Z",
-    updatedAt: "2025-04-04T12:00:00Z"
-  },
-  {
-    id: "cnt_13",
-    organizationId: "org_inbox_01",
-    name: "Bhavin Patel",
-    companyId: "comp_12",
-    companyName: "Terraform Agro Farms",
-    email: "bhavin.patel@terraformagro.in",
-    phone: "+91 98250 66320",
-    jobTitle: "Managing Partner",
-    ownerId: "usr_10",
-    ownerName: "Meera Sen",
-    lastActivityAt: "2025-04-06T10:30:00Z",
-    status: "Prospect",
-    location: "Ahmedabad, Gujarat",
-    notes: "Export contracts with UAE and Singapore organic supermarket chains.",
-    createdAt: "2025-03-03T14:40:00Z",
-    updatedAt: "2025-04-06T10:30:00Z"
-  },
-  {
-    id: "cnt_14",
-    organizationId: "org_inbox_01",
-    name: "Aditya Chawla",
-    companyId: "comp_13",
-    companyName: "Skyline Urban Infra",
-    email: "aditya.chawla@skylineurban.in",
-    phone: "+91 98112 33499",
-    jobTitle: "VP of Commercial Leasing",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    lastActivityAt: "2025-04-07T16:15:00Z",
-    status: "Prospect",
-    location: "New Delhi",
-    notes: "Closing 150,000 sq ft lease with international technology GCC.",
-    createdAt: "2025-03-05T15:20:00Z",
-    updatedAt: "2025-04-07T16:15:00Z"
-  },
-  {
-    id: "cnt_15",
-    organizationId: "org_inbox_01",
-    name: "Captain George Varghese",
-    companyId: "comp_14",
-    companyName: "BlueWave Maritime Fleet",
-    email: "george.varghese@bluewavefleet.com",
-    phone: "+91 94470 55120",
-    jobTitle: "General Manager of Operations",
-    ownerId: "usr_5",
-    ownerName: "Pooja Iyer",
-    lastActivityAt: "2025-03-29T14:50:00Z",
-    status: "Active",
-    location: "Kochi, Kerala",
-    notes: "Looking for automatic bunker fuel price quotation notifications.",
-    createdAt: "2025-03-08T10:00:00Z",
-    updatedAt: "2025-03-29T14:50:00Z"
-  },
-  {
-    id: "cnt_16",
-    organizationId: "org_inbox_01",
-    name: "Senthil Kumaran",
-    companyId: "comp_15",
-    companyName: "Vanguard Industrial Pumps",
-    email: "senthil.kumaran@vanguardpumps.com",
-    phone: "+91 94433 77800",
-    jobTitle: "Head of Global Exports",
-    ownerId: "usr_7",
-    ownerName: "Arjun Deshmukh",
-    lastActivityAt: "2025-04-02T13:00:00Z",
-    status: "Active",
-    location: "Coimbatore, Tamil Nadu",
-    notes: "Negotiating distributorship for GCC and East African markets.",
-    createdAt: "2025-03-10T12:30:00Z",
-    updatedAt: "2025-04-02T13:00:00Z"
-  },
-  {
-    id: "cnt_17",
-    organizationId: "org_inbox_01",
-    name: "Reena Talwar",
-    companyId: "comp_16",
-    companyName: "Prism Media Works",
-    email: "reena.talwar@prismmedia.co",
-    phone: "+91 98204 88310",
-    jobTitle: "Chief Creative Officer",
-    ownerId: "usr_10",
-    ownerName: "Meera Sen",
-    lastActivityAt: "2025-04-05T15:20:00Z",
-    status: "Prospect",
-    location: "Mumbai, Maharashtra",
-    notes: "Oversees design and media production pipelines for FMCG clients.",
-    createdAt: "2025-03-12T09:45:00Z",
-    updatedAt: "2025-04-05T15:20:00Z"
-  },
-  {
-    id: "cnt_18",
-    organizationId: "org_inbox_01",
-    name: "Antonio Fernandes",
-    companyId: "comp_17",
-    companyName: "Crestview Hospitality Group",
-    email: "antonio.fernandes@crestviewhotels.in",
-    phone: "+91 98230 44910",
-    jobTitle: "VP of Revenue Management",
-    ownerId: "usr_6",
-    ownerName: "Kavita Patel",
-    lastActivityAt: "2025-04-08T11:40:00Z",
-    status: "Prospect",
-    location: "Panaji, Goa",
-    notes: "Analyzing corporate banquet and MICE booking trends.",
-    createdAt: "2025-03-14T11:15:00Z",
-    updatedAt: "2025-04-08T11:40:00Z"
-  },
-  {
-    id: "cnt_19",
-    organizationId: "org_inbox_01",
-    name: "Dr. Ashok Sundararajan",
-    companyId: "comp_18",
-    companyName: "Kore Semiconductor Labs",
-    email: "ashok.sundar@koresemi.com",
-    phone: "+91 98860 11900",
-    jobTitle: "VP of Silicon Engineering",
-    ownerId: "usr_4",
-    ownerName: "Rohan Mehta",
-    lastActivityAt: "2025-04-01T17:15:00Z",
-    status: "Active",
-    location: "Bengaluru, Karnataka",
-    notes: "Managing tape-out milestones for ISO 26262 automotive grade ASICs.",
-    createdAt: "2025-03-16T14:00:00Z",
-    updatedAt: "2025-04-01T17:15:00Z"
-  },
-  {
-    id: "cnt_20",
-    organizationId: "org_inbox_01",
-    name: "Meenakshi Nanda",
-    companyId: "comp_19",
-    companyName: "Acuity Legal Advocates",
-    email: "meenakshi.nanda@acuitylegal.in",
-    phone: "+91 98114 66100",
-    jobTitle: "Senior Partner, Corporate Governance",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    lastActivityAt: "2025-04-04T10:00:00Z",
-    status: "Prospect",
-    location: "New Delhi",
-    notes: "Needs enterprise confidential audit trail for legal discovery.",
-    createdAt: "2025-03-18T16:20:00Z",
-    updatedAt: "2025-04-04T10:00:00Z"
-  },
-  // Additional 30 contacts across companies
-  {
-    id: "cnt_21",
-    organizationId: "org_inbox_01",
-    name: "Vivek Srivastava",
-    companyId: "comp_20",
-    companyName: "SwiftDeliver Express",
-    email: "vivek.srivastava@swiftdeliver.in",
-    phone: "+91 98188 33120",
-    jobTitle: "Director of Last-Mile Tech",
-    ownerId: "usr_5",
-    ownerName: "Pooja Iyer",
-    lastActivityAt: "2025-04-03T11:45:00Z",
-    status: "Active",
-    location: "Noida, Uttar Pradesh",
-    createdAt: "2025-03-20T10:30:00Z",
-    updatedAt: "2025-04-03T11:45:00Z"
-  },
-  {
-    id: "cnt_22",
-    organizationId: "org_inbox_01",
-    name: "Radhika Merchant-Sen",
-    companyId: "comp_21",
-    companyName: "Optima Insurance Brokers",
-    email: "radhika.sen@optimainsure.co.in",
-    phone: "+91 98201 66500",
-    jobTitle: "VP of Commercial Lines",
-    ownerId: "usr_6",
-    ownerName: "Kavita Patel",
-    lastActivityAt: "2025-04-06T14:20:00Z",
-    status: "Prospect",
-    location: "Mumbai, Maharashtra",
-    createdAt: "2025-03-22T13:10:00Z",
-    updatedAt: "2025-04-06T14:20:00Z"
-  },
-  {
-    id: "cnt_23",
-    organizationId: "org_inbox_01",
-    name: "Hardik Trivedi",
-    companyId: "comp_22",
-    companyName: "GreenLeaf Packaging Tech",
-    email: "hardik.trivedi@greenleafpack.com",
-    phone: "+91 98240 11990",
-    jobTitle: "Head of Industrial Sales",
-    ownerId: "usr_7",
-    ownerName: "Arjun Deshmukh",
-    lastActivityAt: "2025-04-07T09:30:00Z",
-    status: "Prospect",
-    location: "Vadodara, Gujarat",
-    createdAt: "2025-03-24T15:00:00Z",
-    updatedAt: "2025-04-07T09:30:00Z"
-  },
-  {
-    id: "cnt_24",
-    organizationId: "org_inbox_01",
-    name: "Swati Balakrishnan",
-    companyId: "comp_23",
-    companyName: "Edify Learning EdTech",
-    email: "swati.bala@edifylearn.ai",
-    phone: "+91 98804 77200",
-    jobTitle: "Chief Customer Officer",
-    ownerId: "usr_10",
-    ownerName: "Meera Sen",
-    lastActivityAt: "2025-04-05T13:10:00Z",
-    status: "Prospect",
-    location: "Bengaluru, Karnataka",
-    createdAt: "2025-03-26T11:45:00Z",
-    updatedAt: "2025-04-05T13:10:00Z"
-  },
-  {
-    id: "cnt_25",
-    organizationId: "org_inbox_01",
-    name: "Subhashish Mukherjee",
-    companyId: "comp_24",
-    companyName: "Titan Forge Steel Products",
-    email: "subhashish.m@titanforge.co.in",
-    phone: "+91 98300 44210",
-    jobTitle: "Executive Director, Commercial",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    lastActivityAt: "2025-04-09T11:00:00Z",
-    status: "Active",
-    location: "Kolkata, West Bengal",
-    createdAt: "2025-03-28T09:00:00Z",
-    updatedAt: "2025-04-09T11:00:00Z"
-  },
-  {
-    id: "cnt_26",
-    organizationId: "org_inbox_01",
-    name: "Dr. Praveen Reddy",
-    companyId: "comp_25",
-    companyName: "Apex Diagnostic Labs",
-    email: "praveen.reddy@apexdiagnostic.in",
-    phone: "+91 98492 88400",
-    jobTitle: "Lab Director & Genomicist",
-    ownerId: "usr_6",
-    ownerName: "Kavita Patel",
-    lastActivityAt: "2025-04-08T15:30:00Z",
-    status: "Active",
-    location: "Secunderabad, Telangana",
-    createdAt: "2025-03-30T14:15:00Z",
-    updatedAt: "2025-04-08T15:30:00Z"
-  },
-  {
-    id: "cnt_27",
-    organizationId: "org_inbox_01",
-    name: "Nitin Sawant",
-    companyId: "comp_26",
-    companyName: "Solace Pharma Formulations",
-    email: "nitin.sawant@solacepharma.com",
-    phone: "+91 98210 55300",
-    jobTitle: "VP Quality & Regulatory Affairs",
-    ownerId: "usr_4",
-    ownerName: "Rohan Mehta",
-    lastActivityAt: "2025-04-10T12:00:00Z",
-    status: "Prospect",
-    location: "Thane, Maharashtra",
-    createdAt: "2025-04-01T10:00:00Z",
-    updatedAt: "2025-04-10T12:00:00Z"
-  },
-  {
-    id: "cnt_28",
-    organizationId: "org_inbox_01",
-    name: "Air Commodore (Retd) K. N. Rao",
-    companyId: "comp_27",
-    companyName: "Hyperion Aerospace Components",
-    email: "kn.rao@hyperionaero.com",
-    phone: "+91 98862 33100",
-    jobTitle: "Head of Defense Programs",
-    ownerId: "usr_7",
-    ownerName: "Arjun Deshmukh",
-    lastActivityAt: "2025-04-11T16:20:00Z",
-    status: "Prospect",
-    location: "Bengaluru, Karnataka",
-    createdAt: "2025-04-02T12:30:00Z",
-    updatedAt: "2025-04-11T16:20:00Z"
-  },
-  {
-    id: "cnt_29",
-    organizationId: "org_inbox_01",
-    name: "Lakshmi Narayanan",
-    companyId: "comp_28",
-    companyName: "Sterling Retail Hypermarkets",
-    email: "lakshmi.n@sterlingretail.in",
-    phone: "+91 94441 22900",
-    jobTitle: "Chief Merchandising Officer",
-    ownerId: "usr_5",
-    ownerName: "Pooja Iyer",
-    lastActivityAt: "2025-04-10T09:50:00Z",
-    status: "Active",
-    location: "Chennai, Tamil Nadu",
-    createdAt: "2025-04-03T15:40:00Z",
-    updatedAt: "2025-04-10T09:50:00Z"
-  },
-  {
-    id: "cnt_30",
-    organizationId: "org_inbox_01",
-    name: "Gaurav Sahni",
-    companyId: "comp_29",
-    companyName: "Lumina Energy Storage",
-    email: "gaurav.sahni@luminaenergy.tech",
-    phone: "+91 98118 77210",
-    jobTitle: "VP of Battery Pack Engineering",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    lastActivityAt: "2025-04-11T14:00:00Z",
-    status: "Prospect",
-    location: "Gurugram, Haryana",
-    createdAt: "2025-04-05T09:20:00Z",
-    updatedAt: "2025-04-11T14:00:00Z"
-  },
-  {
-    id: "cnt_31",
-    organizationId: "org_inbox_01",
-    name: "Pratibha Gokhale",
-    companyId: "comp_30",
-    companyName: "Falcon Infotech Solutions",
-    email: "pratibha.g@falconinfotech.com",
-    phone: "+91 98224 88300",
-    jobTitle: "Director of Global Delivery",
-    ownerId: "usr_10",
-    ownerName: "Meera Sen",
-    lastActivityAt: "2025-04-12T10:15:00Z",
-    status: "Prospect",
-    location: "Pune, Maharashtra",
-    createdAt: "2025-04-06T11:00:00Z",
-    updatedAt: "2025-04-12T10:15:00Z"
-  },
-  {
-    id: "cnt_32",
-    organizationId: "org_inbox_01",
-    name: "Amitabh Sen",
-    companyId: "comp_1",
-    companyName: "ABC Technologies",
-    email: "amitabh.sen@abctechnologies.io",
-    phone: "+91 98209 11445",
-    jobTitle: "Director of Procurement",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    lastActivityAt: "2025-04-09T16:00:00Z",
-    status: "Active",
-    location: "Bengaluru, Karnataka",
-    createdAt: "2025-01-20T10:00:00Z",
-    updatedAt: "2025-04-09T16:00:00Z"
-  },
-  {
-    id: "cnt_33",
-    organizationId: "org_inbox_01",
-    name: "Neha Kapoor",
-    companyId: "comp_2",
-    companyName: "Vertex Logistics Global",
-    email: "neha.kapoor@vertexlogistics.com",
-    phone: "+91 98203 77610",
-    jobTitle: "Head of Customer Experience",
-    ownerId: "usr_4",
-    ownerName: "Rohan Mehta",
-    lastActivityAt: "2025-04-01T15:30:00Z",
-    status: "Active",
-    location: "Navi Mumbai, Maharashtra",
-    createdAt: "2025-01-25T11:00:00Z",
-    updatedAt: "2025-04-01T15:30:00Z"
-  },
-  {
-    id: "cnt_34",
-    organizationId: "org_inbox_01",
-    name: "Siddharth Varma",
-    companyId: "comp_3",
-    companyName: "Helios Clean Energy",
-    email: "siddharth.varma@heliosenergy.co",
-    phone: "+91 94443 11200",
-    jobTitle: "Lead Project Engineer",
-    ownerId: "usr_5",
-    ownerName: "Pooja Iyer",
-    lastActivityAt: "2025-03-24T12:00:00Z",
-    status: "Active",
-    location: "Chennai, Tamil Nadu",
-    createdAt: "2025-02-01T14:00:00Z",
-    updatedAt: "2025-03-24T12:00:00Z"
-  },
-  {
-    id: "cnt_35",
-    organizationId: "org_inbox_01",
-    name: "Tanvi Saxena",
-    companyId: "comp_4",
-    companyName: "Quantum Health Systems",
-    email: "tanvi.saxena@quantumhealth.in",
-    phone: "+91 98117 99012",
-    jobTitle: "IT Operations Manager",
-    ownerId: "usr_6",
-    ownerName: "Kavita Patel",
-    lastActivityAt: "2025-04-03T09:45:00Z",
-    status: "Prospect",
-    location: "Gurugram, Haryana",
-    createdAt: "2025-02-05T10:00:00Z",
-    updatedAt: "2025-04-03T09:45:00Z"
-  },
-  {
-    id: "cnt_36",
-    organizationId: "org_inbox_01",
-    name: "Abhishek Roy",
-    companyId: "comp_5",
-    companyName: "NexaPay Solutions",
-    email: "abhishek.roy@nexapay.network",
-    phone: "+91 98808 22190",
-    jobTitle: "VP Risk & Compliance",
-    ownerId: "usr_4",
-    ownerName: "Rohan Mehta",
-    lastActivityAt: "2025-03-27T14:10:00Z",
-    status: "Active",
-    location: "Bengaluru, Karnataka",
-    createdAt: "2025-02-10T11:00:00Z",
-    updatedAt: "2025-03-27T14:10:00Z"
-  },
-  {
-    id: "cnt_37",
-    organizationId: "org_inbox_01",
-    name: "Karan Mehra",
-    companyId: "comp_6",
-    companyName: "Stellar Precision Robotics",
-    email: "karan.mehra@stellarrobotics.com",
-    phone: "+91 98226 77410",
-    jobTitle: "Procurement Specialist",
-    ownerId: "usr_7",
-    ownerName: "Arjun Deshmukh",
-    lastActivityAt: "2025-04-06T11:30:00Z",
-    status: "Prospect",
-    location: "Pune, Maharashtra",
-    createdAt: "2025-02-15T15:00:00Z",
-    updatedAt: "2025-04-06T11:30:00Z"
-  },
-  {
-    id: "cnt_38",
-    organizationId: "org_inbox_01",
-    name: "Deepa Krishnan",
-    companyId: "comp_7",
-    companyName: "Aura Cloud Infrastructure",
-    email: "deepa.krishnan@auracloud.tech",
-    phone: "+91 98495 66100",
-    jobTitle: "Finance Director",
-    ownerId: "usr_5",
-    ownerName: "Pooja Iyer",
-    lastActivityAt: "2025-03-22T10:00:00Z",
-    status: "Active",
-    location: "Hyderabad, Telangana",
-    createdAt: "2025-02-20T16:00:00Z",
-    updatedAt: "2025-03-22T10:00:00Z"
-  },
-  {
-    id: "cnt_39",
-    organizationId: "org_inbox_01",
-    name: "Jayant Dalal",
-    companyId: "comp_8",
-    companyName: "Zenith Financial Advisory",
-    email: "jayant.dalal@zenithadvisory.in",
-    phone: "+91 98206 55432",
-    jobTitle: "Chief Compliance Officer",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    lastActivityAt: "2025-04-01T12:15:00Z",
-    status: "Prospect",
-    location: "Mumbai, Maharashtra",
-    createdAt: "2025-02-25T14:00:00Z",
-    updatedAt: "2025-04-01T12:15:00Z"
-  },
-  {
-    id: "cnt_40",
-    organizationId: "org_inbox_01",
-    name: "Dr. Anirudh Bose",
-    companyId: "comp_9",
-    companyName: "PulseBio Therapeutics",
-    email: "anirudh.bose@pulsebio.com",
-    phone: "+91 98485 33211",
-    jobTitle: "Head of Clinical Data Management",
-    ownerId: "usr_6",
-    ownerName: "Kavita Patel",
-    lastActivityAt: "2025-03-28T15:00:00Z",
-    status: "Active",
-    location: "Hyderabad, Telangana",
-    createdAt: "2025-03-01T13:00:00Z",
-    updatedAt: "2025-03-28T15:00:00Z"
-  },
-  {
-    id: "cnt_41",
-    organizationId: "org_inbox_01",
-    name: "Richa Chhabra",
-    companyId: "comp_10",
-    companyName: "OmniRetail Omnichannel Labs",
-    email: "richa.chhabra@omniretail.store",
-    phone: "+91 98105 77800",
-    jobTitle: "VP Marketing & Loyalty",
-    ownerId: "usr_4",
-    ownerName: "Rohan Mehta",
-    lastActivityAt: "2025-04-07T14:40:00Z",
-    status: "Prospect",
-    location: "Gurugram, Haryana",
-    createdAt: "2025-03-04T10:00:00Z",
-    updatedAt: "2025-04-07T14:40:00Z"
-  },
-  {
-    id: "cnt_42",
-    organizationId: "org_inbox_01",
-    name: "Samir Godbole",
-    companyId: "comp_11",
-    companyName: "Cobalt Cyber Defense",
-    email: "samir.godbole@cobaltcyber.security",
-    phone: "+91 98457 22000",
-    jobTitle: "Customer Success Manager",
-    ownerId: "usr_7",
-    ownerName: "Arjun Deshmukh",
-    lastActivityAt: "2025-04-02T16:30:00Z",
-    status: "Active",
-    location: "Bengaluru, Karnataka",
-    createdAt: "2025-03-06T11:00:00Z",
-    updatedAt: "2025-04-02T16:30:00Z"
-  },
-  {
-    id: "cnt_43",
-    organizationId: "org_inbox_01",
-    name: "Ketan Barot",
-    companyId: "comp_12",
-    companyName: "Terraform Agro Farms",
-    email: "ketan.barot@terraformagro.in",
-    phone: "+91 98255 44100",
-    jobTitle: "Supply Chain Operations Head",
-    ownerId: "usr_10",
-    ownerName: "Meera Sen",
-    lastActivityAt: "2025-04-04T09:15:00Z",
-    status: "Prospect",
-    location: "Ahmedabad, Gujarat",
-    createdAt: "2025-03-08T14:00:00Z",
-    updatedAt: "2025-04-04T09:15:00Z"
-  },
-  {
-    id: "cnt_44",
-    organizationId: "org_inbox_01",
-    name: "Ritu Dewan",
-    companyId: "comp_13",
-    companyName: "Skyline Urban Infra",
-    email: "ritu.dewan@skylineurban.in",
-    phone: "+91 98119 22001",
-    jobTitle: "Head of Facilities & Smart Buildings",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    lastActivityAt: "2025-04-05T17:00:00Z",
-    status: "Prospect",
-    location: "New Delhi",
-    createdAt: "2025-03-10T15:00:00Z",
-    updatedAt: "2025-04-05T17:00:00Z"
-  },
-  {
-    id: "cnt_45",
-    organizationId: "org_inbox_01",
-    name: "Naveen Jacob",
-    companyId: "comp_14",
-    companyName: "BlueWave Maritime Fleet",
-    email: "naveen.jacob@bluewavefleet.com",
-    phone: "+91 94475 88900",
-    jobTitle: "Port Logistics Coordinator",
-    ownerId: "usr_5",
-    ownerName: "Pooja Iyer",
-    lastActivityAt: "2025-03-26T11:00:00Z",
-    status: "Active",
-    location: "Kochi, Kerala",
-    createdAt: "2025-03-12T10:00:00Z",
-    updatedAt: "2025-03-26T11:00:00Z"
-  },
-  {
-    id: "cnt_46",
-    organizationId: "org_inbox_01",
-    name: "P. Balasubramanian",
-    companyId: "comp_15",
-    companyName: "Vanguard Industrial Pumps",
-    email: "p.bala@vanguardpumps.com",
-    phone: "+91 94437 66200",
-    jobTitle: "Quality Assurance Director",
-    ownerId: "usr_7",
-    ownerName: "Arjun Deshmukh",
-    lastActivityAt: "2025-03-31T14:20:00Z",
-    status: "Active",
-    location: "Coimbatore, Tamil Nadu",
-    createdAt: "2025-03-15T12:00:00Z",
-    updatedAt: "2025-03-31T14:20:00Z"
-  },
-  {
-    id: "cnt_47",
-    organizationId: "org_inbox_01",
-    name: "Aakash Bhatt",
-    companyId: "comp_16",
-    companyName: "Prism Media Works",
-    email: "aakash.bhatt@prismmedia.co",
-    phone: "+91 98208 33200",
-    jobTitle: "Account Director",
-    ownerId: "usr_10",
-    ownerName: "Meera Sen",
-    lastActivityAt: "2025-04-03T16:00:00Z",
-    status: "Prospect",
-    location: "Mumbai, Maharashtra",
-    createdAt: "2025-03-17T09:00:00Z",
-    updatedAt: "2025-04-03T16:00:00Z"
-  },
-  {
-    id: "cnt_48",
-    organizationId: "org_inbox_01",
-    name: "Maria D\u2019Souza",
-    companyId: "comp_17",
-    companyName: "Crestview Hospitality Group",
-    email: "maria.dsouza@crestviewhotels.in",
-    phone: "+91 98235 77110",
-    jobTitle: "Director of Guest Experience",
-    ownerId: "usr_6",
-    ownerName: "Kavita Patel",
-    lastActivityAt: "2025-04-06T10:45:00Z",
-    status: "Prospect",
-    location: "Panaji, Goa",
-    createdAt: "2025-03-19T11:00:00Z",
-    updatedAt: "2025-04-06T10:45:00Z"
-  },
-  {
-    id: "cnt_49",
-    organizationId: "org_inbox_01",
-    name: "V. R. Raghuram",
-    companyId: "comp_18",
-    companyName: "Kore Semiconductor Labs",
-    email: "raghuram.vr@koresemi.com",
-    phone: "+91 98865 44000",
-    jobTitle: "Senior Foundry Manager",
-    ownerId: "usr_4",
-    ownerName: "Rohan Mehta",
-    lastActivityAt: "2025-03-30T16:00:00Z",
-    status: "Active",
-    location: "Bengaluru, Karnataka",
-    createdAt: "2025-03-21T14:00:00Z",
-    updatedAt: "2025-03-30T16:00:00Z"
-  },
-  {
-    id: "cnt_50",
-    organizationId: "org_inbox_01",
-    name: "Suresh Lamba",
-    companyId: "comp_19",
-    companyName: "Acuity Legal Advocates",
-    email: "suresh.lamba@acuitylegal.in",
-    phone: "+91 98118 44320",
-    jobTitle: "Managing Associate",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    lastActivityAt: "2025-04-02T11:00:00Z",
-    status: "Prospect",
-    location: "New Delhi",
-    createdAt: "2025-03-23T16:00:00Z",
-    updatedAt: "2025-04-02T11:00:00Z"
-  }
-];
-
-// src/mock/companies.ts
-var MOCK_COMPANIES = [
-  {
-    id: "comp_1",
-    organizationId: "org_inbox_01",
-    name: "ABC Technologies",
-    industry: "Enterprise Software & Cloud",
-    website: "https://abctechnologies.io",
-    phone: "+91 80 4123 8800",
-    email: "contact@abctechnologies.io",
-    location: "Bengaluru, Karnataka",
-    employees: "500-1000",
-    annualRevenue: "\u20B9120 Cr",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    status: "Prospect",
-    notes: "Key enterprise account evaluating CRM modernization for 450 field agents.",
-    createdAt: "2025-01-12T10:00:00Z",
-    updatedAt: "2025-04-10T14:30:00Z"
-  },
-  {
-    id: "comp_2",
-    organizationId: "org_inbox_01",
-    name: "Vertex Logistics Global",
-    industry: "Logistics & Supply Chain",
-    website: "https://vertexlogistics.com",
-    phone: "+91 22 6780 4400",
-    email: "info@vertexlogistics.com",
-    location: "Navi Mumbai, Maharashtra",
-    employees: "1000-5000",
-    annualRevenue: "\u20B9450 Cr",
-    ownerId: "usr_4",
-    ownerName: "Rohan Mehta",
-    status: "Customer",
-    notes: "Long-term enterprise customer, recently expanded warehouse tracking integration.",
-    createdAt: "2025-01-15T11:20:00Z",
-    updatedAt: "2025-04-02T09:15:00Z"
-  },
-  {
-    id: "comp_3",
-    organizationId: "org_inbox_01",
-    name: "Helios Clean Energy",
-    industry: "Renewable Energy & Solar",
-    website: "https://heliosenergy.co",
-    phone: "+91 44 2855 9012",
-    email: "partnerships@heliosenergy.co",
-    location: "Chennai, Tamil Nadu",
-    employees: "250-500",
-    annualRevenue: "\u20B985 Cr",
-    ownerId: "usr_5",
-    ownerName: "Pooja Iyer",
-    status: "Customer",
-    notes: "Fast growing green energy firm deploying commercial solar microgrids.",
-    createdAt: "2025-01-20T14:00:00Z",
-    updatedAt: "2025-03-28T16:45:00Z"
-  },
-  {
-    id: "comp_4",
-    organizationId: "org_inbox_01",
-    name: "Quantum Health Systems",
-    industry: "Healthcare & Diagnostics",
-    website: "https://quantumhealth.in",
-    phone: "+91 11 4988 3311",
-    email: "procurement@quantumhealth.in",
-    location: "Gurugram, Haryana",
-    employees: "500-1000",
-    annualRevenue: "\u20B9210 Cr",
-    ownerId: "usr_6",
-    ownerName: "Kavita Patel",
-    status: "Prospect",
-    notes: "Multi-specialty diagnostics network seeking unified patient inquiry tracking.",
-    createdAt: "2025-01-28T09:30:00Z",
-    updatedAt: "2025-04-05T11:00:00Z"
-  },
-  {
-    id: "comp_5",
-    organizationId: "org_inbox_01",
-    name: "NexaPay Solutions",
-    industry: "Fintech & Digital Payments",
-    website: "https://nexapay.network",
-    phone: "+91 80 6900 1200",
-    email: "sales@nexapay.network",
-    location: "Bengaluru, Karnataka",
-    employees: "100-250",
-    annualRevenue: "\u20B960 Cr",
-    ownerId: "usr_4",
-    ownerName: "Rohan Mehta",
-    status: "Customer",
-    notes: "Series B payment gateway scaling cross-border merchant onboarding.",
-    createdAt: "2025-02-02T12:15:00Z",
-    updatedAt: "2025-03-30T10:20:00Z"
-  },
-  {
-    id: "comp_6",
-    organizationId: "org_inbox_01",
-    name: "Stellar Precision Robotics",
-    industry: "Industrial Automation",
-    website: "https://stellarrobotics.com",
-    phone: "+91 20 2740 9100",
-    email: "biz@stellarrobotics.com",
-    location: "Pune, Maharashtra",
-    employees: "250-500",
-    annualRevenue: "\u20B9140 Cr",
-    ownerId: "usr_7",
-    ownerName: "Arjun Deshmukh",
-    status: "Prospect",
-    notes: "Supplies robotic arm cells for automotive manufacturing assembly lines.",
-    createdAt: "2025-02-05T15:40:00Z",
-    updatedAt: "2025-04-08T17:10:00Z"
-  },
-  {
-    id: "comp_7",
-    organizationId: "org_inbox_01",
-    name: "Aura Cloud Infrastructure",
-    industry: "Cloud Managed Services",
-    website: "https://auracloud.tech",
-    phone: "+91 40 4600 5500",
-    email: "accounts@auracloud.tech",
-    location: "Hyderabad, Telangana",
-    employees: "100-250",
-    annualRevenue: "\u20B945 Cr",
-    ownerId: "usr_5",
-    ownerName: "Pooja Iyer",
-    status: "Customer",
-    notes: "DevOps orchestration partner with 80+ active AWS/GCP clients.",
-    createdAt: "2025-02-11T16:00:00Z",
-    updatedAt: "2025-03-25T11:30:00Z"
-  },
-  {
-    id: "comp_8",
-    organizationId: "org_inbox_01",
-    name: "Zenith Financial Advisory",
-    industry: "Financial Services & Wealth",
-    website: "https://zenithadvisory.in",
-    phone: "+91 22 2280 7700",
-    email: "clientrelations@zenithadvisory.in",
-    location: "Mumbai, Maharashtra",
-    employees: "50-100",
-    annualRevenue: "\u20B935 Cr",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    status: "Prospect",
-    notes: "Wealth management boutique catering to ultra-high-net-worth family offices.",
-    createdAt: "2025-02-18T10:45:00Z",
-    updatedAt: "2025-04-03T15:00:00Z"
-  },
-  {
-    id: "comp_9",
-    organizationId: "org_inbox_01",
-    name: "PulseBio Therapeutics",
-    industry: "Biotechnology & Life Sciences",
-    website: "https://pulsebio.com",
-    phone: "+91 40 2300 8911",
-    email: "inquiries@pulsebio.com",
-    location: "Hyderabad, Telangana",
-    employees: "250-500",
-    annualRevenue: "\u20B995 Cr",
-    ownerId: "usr_6",
-    ownerName: "Kavita Patel",
-    status: "Customer",
-    notes: "Clinical stage oncology biosimilar developer with European distribution deals.",
-    createdAt: "2025-02-22T13:20:00Z",
-    updatedAt: "2025-04-01T14:10:00Z"
-  },
-  {
-    id: "comp_10",
-    organizationId: "org_inbox_01",
-    name: "OmniRetail Omnichannel Labs",
-    industry: "E-commerce & Retail Tech",
-    website: "https://omniretail.store",
-    phone: "+91 124 459 2000",
-    email: "contact@omniretail.store",
-    location: "Gurugram, Haryana",
-    employees: "1000-5000",
-    annualRevenue: "\u20B9620 Cr",
-    ownerId: "usr_4",
-    ownerName: "Rohan Mehta",
-    status: "Prospect",
-    notes: "Large fashion and lifestyle department store chain expanding omnichannel POS.",
-    createdAt: "2025-02-28T09:10:00Z",
-    updatedAt: "2025-04-09T18:00:00Z"
-  },
-  {
-    id: "comp_11",
-    organizationId: "org_inbox_01",
-    name: "Cobalt Cyber Defense",
-    industry: "Cybersecurity & Compliance",
-    website: "https://cobaltcyber.security",
-    phone: "+91 80 4911 3344",
-    email: "support@cobaltcyber.security",
-    location: "Bengaluru, Karnataka",
-    employees: "50-100",
-    annualRevenue: "\u20B928 Cr",
-    ownerId: "usr_7",
-    ownerName: "Arjun Deshmukh",
-    status: "Partner",
-    notes: "Managed SOC provider providing SOC-as-a-service to mid-market financial apps.",
-    createdAt: "2025-03-01T11:00:00Z",
-    updatedAt: "2025-04-04T12:00:00Z"
-  },
-  {
-    id: "comp_12",
-    organizationId: "org_inbox_01",
-    name: "Terraform Agro Farms",
-    industry: "Agritech & Food Processing",
-    website: "https://terraformagro.in",
-    phone: "+91 79 2658 9912",
-    email: "hello@terraformagro.in",
-    location: "Ahmedabad, Gujarat",
-    employees: "100-250",
-    annualRevenue: "\u20B955 Cr",
-    ownerId: "usr_10",
-    ownerName: "Meera Sen",
-    status: "Prospect",
-    notes: "Precision drip irrigation and organic farm export consortium.",
-    createdAt: "2025-03-03T14:40:00Z",
-    updatedAt: "2025-04-06T10:30:00Z"
-  },
-  {
-    id: "comp_13",
-    organizationId: "org_inbox_01",
-    name: "Skyline Urban Infra",
-    industry: "Construction & Real Estate",
-    website: "https://skylineurban.in",
-    phone: "+91 11 4150 9000",
-    email: "projects@skylineurban.in",
-    location: "New Delhi",
-    employees: "500-1000",
-    annualRevenue: "\u20B9340 Cr",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    status: "Prospect",
-    notes: "Commercial tech park developer with 3 million sq. ft. currently under development.",
-    createdAt: "2025-03-05T15:20:00Z",
-    updatedAt: "2025-04-07T16:15:00Z"
-  },
-  {
-    id: "comp_14",
-    organizationId: "org_inbox_01",
-    name: "BlueWave Maritime Fleet",
-    industry: "Shipping & Marine Transport",
-    website: "https://bluewavefleet.com",
-    phone: "+91 484 266 7800",
-    email: "chartering@bluewavefleet.com",
-    location: "Kochi, Kerala",
-    employees: "250-500",
-    annualRevenue: "\u20B9180 Cr",
-    ownerId: "usr_5",
-    ownerName: "Pooja Iyer",
-    status: "Customer",
-    notes: "Container line operating coastal routes across Arabian Sea and Bay of Bengal.",
-    createdAt: "2025-03-08T10:00:00Z",
-    updatedAt: "2025-03-29T14:50:00Z"
-  },
-  {
-    id: "comp_15",
-    organizationId: "org_inbox_01",
-    name: "Vanguard Industrial Pumps",
-    industry: "Heavy Machinery & Manufacturing",
-    website: "https://vanguardpumps.com",
-    phone: "+91 422 257 6000",
-    email: "export@vanguardpumps.com",
-    location: "Coimbatore, Tamil Nadu",
-    employees: "500-1000",
-    annualRevenue: "\u20B9165 Cr",
-    ownerId: "usr_7",
-    ownerName: "Arjun Deshmukh",
-    status: "Customer",
-    notes: "Supplying heavy centrifugal pumps to municipal water systems and oil refineries.",
-    createdAt: "2025-03-10T12:30:00Z",
-    updatedAt: "2025-04-02T13:00:00Z"
-  },
-  {
-    id: "comp_16",
-    organizationId: "org_inbox_01",
-    name: "Prism Media Works",
-    industry: "Digital Marketing & Creative",
-    website: "https://prismmedia.co",
-    phone: "+91 22 4005 6700",
-    email: "newbusiness@prismmedia.co",
-    location: "Mumbai, Maharashtra",
-    employees: "100-250",
-    annualRevenue: "\u20B942 Cr",
-    ownerId: "usr_10",
-    ownerName: "Meera Sen",
-    status: "Prospect",
-    notes: "Brand positioning agency managing multi-channel influencer campaigns.",
-    createdAt: "2025-03-12T09:45:00Z",
-    updatedAt: "2025-04-05T15:20:00Z"
-  },
-  {
-    id: "comp_17",
-    organizationId: "org_inbox_01",
-    name: "Crestview Hospitality Group",
-    industry: "Hospitality & Leisure",
-    website: "https://crestviewhotels.in",
-    phone: "+91 832 249 1100",
-    email: "reservations.corp@crestviewhotels.in",
-    location: "Panaji, Goa",
-    employees: "500-1000",
-    annualRevenue: "\u20B9190 Cr",
-    ownerId: "usr_6",
-    ownerName: "Kavita Patel",
-    status: "Prospect",
-    notes: "Operates 14 luxury resort properties across Western and Southern India.",
-    createdAt: "2025-03-14T11:15:00Z",
-    updatedAt: "2025-04-08T11:40:00Z"
-  },
-  {
-    id: "comp_18",
-    organizationId: "org_inbox_01",
-    name: "Kore Semiconductor Labs",
-    industry: "Hardware & Electronics",
-    website: "https://koresemi.com",
-    phone: "+91 80 4330 9000",
-    email: "design@koresemi.com",
-    location: "Bengaluru, Karnataka",
-    employees: "250-500",
-    annualRevenue: "\u20B9220 Cr",
-    ownerId: "usr_4",
-    ownerName: "Rohan Mehta",
-    status: "Customer",
-    notes: "Fabless IC design house for automotive battery management system chips.",
-    createdAt: "2025-03-16T14:00:00Z",
-    updatedAt: "2025-04-01T17:15:00Z"
-  },
-  {
-    id: "comp_19",
-    organizationId: "org_inbox_01",
-    name: "Acuity Legal Advocates",
-    industry: "Legal Services & Advisory",
-    website: "https://acuitylegal.in",
-    phone: "+91 11 4300 2200",
-    email: "partners@acuitylegal.in",
-    location: "New Delhi",
-    employees: "50-100",
-    annualRevenue: "\u20B930 Cr",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    status: "Prospect",
-    notes: "M&A and intellectual property law firm upgrading their client communications pipeline.",
-    createdAt: "2025-03-18T16:20:00Z",
-    updatedAt: "2025-04-04T10:00:00Z"
-  },
-  {
-    id: "comp_20",
-    organizationId: "org_inbox_01",
-    name: "SwiftDeliver Express",
-    industry: "Courier & Last-Mile Delivery",
-    website: "https://swiftdeliver.in",
-    phone: "+91 120 499 8000",
-    email: "enterprise@swiftdeliver.in",
-    location: "Noida, Uttar Pradesh",
-    employees: "1000-5000",
-    annualRevenue: "\u20B9310 Cr",
-    ownerId: "usr_5",
-    ownerName: "Pooja Iyer",
-    status: "Customer",
-    notes: "Last-mile courier providing same-day grocery and parcel deliveries in 28 metro cities.",
-    createdAt: "2025-03-20T10:30:00Z",
-    updatedAt: "2025-04-03T11:45:00Z"
-  },
-  {
-    id: "comp_21",
-    organizationId: "org_inbox_01",
-    name: "Optima Insurance Brokers",
-    industry: "Insurance & Risk Management",
-    website: "https://optimainsure.co.in",
-    phone: "+91 22 6120 5000",
-    email: "commercial@optimainsure.co.in",
-    location: "Mumbai, Maharashtra",
-    employees: "250-500",
-    annualRevenue: "\u20B975 Cr",
-    ownerId: "usr_6",
-    ownerName: "Kavita Patel",
-    status: "Prospect",
-    notes: "Corporate group health insurance broker managing 300,000 enrolled lives.",
-    createdAt: "2025-03-22T13:10:00Z",
-    updatedAt: "2025-04-06T14:20:00Z"
-  },
-  {
-    id: "comp_22",
-    organizationId: "org_inbox_01",
-    name: "GreenLeaf Packaging Tech",
-    industry: "Sustainable Packaging",
-    website: "https://greenleafpack.com",
-    phone: "+91 79 4001 8800",
-    email: "sales@greenleafpack.com",
-    location: "Vadodara, Gujarat",
-    employees: "100-250",
-    annualRevenue: "\u20B948 Cr",
-    ownerId: "usr_7",
-    ownerName: "Arjun Deshmukh",
-    status: "Prospect",
-    notes: "Biodegradable bagasse food container manufacturer supplying quick-service chains.",
-    createdAt: "2025-03-24T15:00:00Z",
-    updatedAt: "2025-04-07T09:30:00Z"
-  },
-  {
-    id: "comp_23",
-    organizationId: "org_inbox_01",
-    name: "Edify Learning EdTech",
-    industry: "Education Technology & Upskilling",
-    website: "https://edifylearn.ai",
-    phone: "+91 80 4771 2000",
-    email: "enterprise@edifylearn.ai",
-    location: "Bengaluru, Karnataka",
-    employees: "100-250",
-    annualRevenue: "\u20B952 Cr",
-    ownerId: "usr_10",
-    ownerName: "Meera Sen",
-    status: "Prospect",
-    notes: "AI-driven corporate skill intelligence platform training 45,000 developers.",
-    createdAt: "2025-03-26T11:45:00Z",
-    updatedAt: "2025-04-05T13:10:00Z"
-  },
-  {
-    id: "comp_24",
-    organizationId: "org_inbox_01",
-    name: "Titan Forge Steel Products",
-    industry: "Metals & Mining Equipment",
-    website: "https://titanforge.co.in",
-    phone: "+91 33 2282 3000",
-    email: "industrial@titanforge.co.in",
-    location: "Kolkata, West Bengal",
-    employees: "1000-5000",
-    annualRevenue: "\u20B9580 Cr",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    status: "Customer",
-    notes: "Heavy forgings supplier for railway locomotives and defense armaments.",
-    createdAt: "2025-03-28T09:00:00Z",
-    updatedAt: "2025-04-09T11:00:00Z"
-  },
-  {
-    id: "comp_25",
-    organizationId: "org_inbox_01",
-    name: "Apex Diagnostic Labs",
-    industry: "Pathology & Genomics",
-    website: "https://apexdiagnostic.in",
-    phone: "+91 40 2780 4400",
-    email: "info@apexdiagnostic.in",
-    location: "Secunderabad, Telangana",
-    employees: "250-500",
-    annualRevenue: "\u20B988 Cr",
-    ownerId: "usr_6",
-    ownerName: "Kavita Patel",
-    status: "Customer",
-    notes: "NABL accredited genetic testing lab serving 60 hospital tie-ups.",
-    createdAt: "2025-03-30T14:15:00Z",
-    updatedAt: "2025-04-08T15:30:00Z"
-  },
-  {
-    id: "comp_26",
-    organizationId: "org_inbox_01",
-    name: "Solace Pharma Formulations",
-    industry: "Pharmaceuticals",
-    website: "https://solacepharma.com",
-    phone: "+91 22 2847 1100",
-    email: "orders@solacepharma.com",
-    location: "Thane, Maharashtra",
-    employees: "500-1000",
-    annualRevenue: "\u20B9260 Cr",
-    ownerId: "usr_4",
-    ownerName: "Rohan Mehta",
-    status: "Prospect",
-    notes: "Generic injectables manufacturer with USFDA approved facility in Tarapur.",
-    createdAt: "2025-04-01T10:00:00Z",
-    updatedAt: "2025-04-10T12:00:00Z"
-  },
-  {
-    id: "comp_27",
-    organizationId: "org_inbox_01",
-    name: "Hyperion Aerospace Components",
-    industry: "Aviation & Defense Systems",
-    website: "https://hyperionaero.com",
-    phone: "+91 80 2839 7700",
-    email: "contracts@hyperionaero.com",
-    location: "Bengaluru, Karnataka",
-    employees: "250-500",
-    annualRevenue: "\u20B9175 Cr",
-    ownerId: "usr_7",
-    ownerName: "Arjun Deshmukh",
-    status: "Prospect",
-    notes: "Precision aerospace titanium fasteners and avionics mounting systems.",
-    createdAt: "2025-04-02T12:30:00Z",
-    updatedAt: "2025-04-11T16:20:00Z"
-  },
-  {
-    id: "comp_28",
-    organizationId: "org_inbox_01",
-    name: "Sterling Retail Hypermarkets",
-    industry: "FMCG & Supermarket Retail",
-    website: "https://sterlingretail.in",
-    phone: "+91 44 4290 8000",
-    email: "vendors@sterlingretail.in",
-    location: "Chennai, Tamil Nadu",
-    employees: "1000-5000",
-    annualRevenue: "\u20B9720 Cr",
-    ownerId: "usr_5",
-    ownerName: "Pooja Iyer",
-    status: "Customer",
-    notes: "Chain of 42 hypermarkets in South India adopting automated supply chain audits.",
-    createdAt: "2025-04-03T15:40:00Z",
-    updatedAt: "2025-04-10T09:50:00Z"
-  },
-  {
-    id: "comp_29",
-    organizationId: "org_inbox_01",
-    name: "Lumina Energy Storage",
-    industry: "Battery Tech & EV Storage",
-    website: "https://luminaenergy.tech",
-    phone: "+91 124 492 7000",
-    email: "mobility@luminaenergy.tech",
-    location: "Gurugram, Haryana",
-    employees: "100-250",
-    annualRevenue: "\u20B968 Cr",
-    ownerId: "usr_3",
-    ownerName: "Vikramaditya Rao",
-    status: "Prospect",
-    notes: "Lithium iron phosphate battery pack assembler for 2-wheeler and 3-wheeler commercial EVs.",
-    createdAt: "2025-04-05T09:20:00Z",
-    updatedAt: "2025-04-11T14:00:00Z"
-  },
-  {
-    id: "comp_30",
-    organizationId: "org_inbox_01",
-    name: "Falcon Infotech Solutions",
-    industry: "IT Services & System Integration",
-    website: "https://falconinfotech.com",
-    phone: "+91 20 6601 2200",
-    email: "sales@falconinfotech.com",
-    location: "Pune, Maharashtra",
-    employees: "500-1000",
-    annualRevenue: "\u20B9195 Cr",
-    ownerId: "usr_10",
-    ownerName: "Meera Sen",
-    status: "Prospect",
-    notes: "Global consulting and ERP roll-out provider for discrete manufacturing enterprises.",
-    createdAt: "2025-04-06T11:00:00Z",
-    updatedAt: "2025-04-12T10:15:00Z"
-  }
-];
+// server/db/seed.ts
+init_contacts();
+init_companies();
 
 // src/mock/tasks.ts
 var INITIAL_TASKS = [
@@ -3137,7 +4941,65 @@ function generateRemainingTasks() {
   }
   return tasks;
 }
-var MOCK_TASKS = [...INITIAL_TASKS, ...generateRemainingTasks()];
+function generateCurrentPeriodTasks() {
+  const dayStr = (offsetDays) => new Date(Date.now() + offsetDays * 864e5).toISOString().split("T")[0];
+  const nowIso2 = (/* @__PURE__ */ new Date()).toISOString();
+  return [
+    {
+      id: "tsk_cur_1",
+      organizationId: "org_inbox_01",
+      title: "Confirm legal redlines on Vanguard SLA addendum",
+      description: "Coordinate with procurement to finalize annual enterprise MSA before close.",
+      dueDate: dayStr(0),
+      priority: "Urgent",
+      status: "Pending",
+      assignedToId: "usr_3",
+      assignedToName: "Vikramaditya Rao",
+      relatedEntityId: "deal_cur_1",
+      relatedEntityType: "Deal",
+      relatedEntityName: "Tata Elxsi AI Support Hub Expansion",
+      createdAt: nowIso2,
+      updatedAt: nowIso2
+    },
+    {
+      id: "tsk_cur_2",
+      organizationId: "org_inbox_01",
+      title: "Send FinTech ROI deck & pricing breakdown",
+      description: "Share updated multi-seat tier comparison with Nexus FinServ leadership.",
+      dueDate: dayStr(1),
+      priority: "High",
+      status: "In Progress",
+      assignedToId: "usr_4",
+      assignedToName: "Rohan Mehta",
+      relatedEntityId: "deal_cur_2",
+      relatedEntityType: "Deal",
+      relatedEntityName: "FinTech Compliance Automation Suite",
+      createdAt: nowIso2,
+      updatedAt: nowIso2
+    },
+    {
+      id: "tsk_cur_3",
+      organizationId: "org_inbox_01",
+      title: "Kickoff QBR & ticket escalation review call",
+      description: "Review SLA response metrics and automated ticket triage rules with key sponsors.",
+      dueDate: dayStr(3),
+      priority: "Medium",
+      status: "Pending",
+      assignedToId: "usr_6",
+      assignedToName: "Kavita Patel",
+      relatedEntityId: "comp_7",
+      relatedEntityType: "Company",
+      relatedEntityName: "Aura Cloud Infrastructure",
+      createdAt: nowIso2,
+      updatedAt: nowIso2
+    }
+  ];
+}
+var MOCK_TASKS = [
+  ...generateCurrentPeriodTasks(),
+  ...INITIAL_TASKS,
+  ...generateRemainingTasks()
+];
 
 // src/mock/activities.ts
 var INITIAL_ACTIVITIES = [
@@ -3332,7 +5194,60 @@ function generateRemainingActivities() {
   }
   return activities;
 }
-var MOCK_ACTIVITIES = [...INITIAL_ACTIVITIES, ...generateRemainingActivities()];
+function generateCurrentPeriodActivities() {
+  const isoAgo = (hoursAgo) => new Date(Date.now() - hoursAgo * 36e5).toISOString();
+  return [
+    {
+      id: "act_cur_1",
+      organizationId: "org_inbox_01",
+      type: "Call",
+      title: "Executive Closing Call \u2014 Vanguard SLA & Security Review",
+      description: "Walked through SOC2 report and signed off final support SLA milestones.",
+      performedById: "usr_3",
+      performedByName: "Vikramaditya Rao",
+      occurredAt: isoAgo(3),
+      relatedEntityId: "deal_cur_1",
+      relatedEntityType: "Deal",
+      relatedEntityName: "Tata Elxsi AI Support Hub Expansion",
+      durationMinutes: 35,
+      outcome: "Verbal approval received; awaiting counter-signature."
+    },
+    {
+      id: "act_cur_2",
+      organizationId: "org_inbox_01",
+      type: "Demo",
+      title: "Live AI Ticket Triage & Knowledge Base Walkthrough",
+      description: "Demonstrated sentiment analysis, auto-classification, and SLA escalation workflows.",
+      performedById: "usr_5",
+      performedByName: "Pooja Iyer",
+      occurredAt: isoAgo(18),
+      relatedEntityId: "comp_3",
+      relatedEntityType: "Company",
+      relatedEntityName: "Nexus FinServ Holdings",
+      durationMinutes: 45,
+      outcome: "Technical stakeholders approved sandbox rollout."
+    },
+    {
+      id: "act_cur_3",
+      organizationId: "org_inbox_01",
+      type: "Email",
+      title: "Sent Commercial Proposal & Annual Billing Schedule",
+      description: "Shared customized volume discount tiers and onboarding timeline.",
+      performedById: "usr_4",
+      performedByName: "Rohan Mehta",
+      occurredAt: isoAgo(30),
+      relatedEntityId: "cnt_3",
+      relatedEntityType: "Contact",
+      relatedEntityName: "Rajeshwari Nair",
+      outcome: "Opened 3 times; follow-up scheduled."
+    }
+  ];
+}
+var MOCK_ACTIVITIES = [
+  ...generateCurrentPeriodActivities(),
+  ...INITIAL_ACTIVITIES,
+  ...generateRemainingActivities()
+];
 
 // src/mock/multiTenantData.ts
 var nowIso = (daysOffset) => new Date(Date.now() + daysOffset * 864e5).toISOString();
@@ -4157,6 +6072,127 @@ async function insertTenantDatasets(onlyMissingTenants) {
   if (extraActivities.length > 0) await prisma.activity.createMany({ data: extraActivities, skipDuplicates: true });
   console.log(`   \u2713 Provisioned multi-tenant sample data for: ${targetTenantIds.join(", ")}`);
 }
+async function ensureCurrentPeriodDashboardData() {
+  if (!isDbConnected()) return;
+  const prisma = getDb();
+  const currentMonthPrefix = (/* @__PURE__ */ new Date()).toISOString().slice(0, 7);
+  const existingCurDeals = await prisma.deal.count({
+    where: {
+      organizationId: "org_inbox_01",
+      expectedCloseDate: { startsWith: currentMonthPrefix }
+    }
+  });
+  if (existingCurDeals === 0) {
+    const curDeals = MOCK_DEALS.filter((d) => d.id.startsWith("deal_cur_"));
+    for (const d of curDeals) {
+      await prisma.deal.upsert({
+        where: { id: d.id },
+        update: {
+          expectedCloseDate: d.expectedCloseDate,
+          stage: d.stage,
+          probability: d.probability
+        },
+        create: {
+          id: d.id,
+          organizationId: d.organizationId || "org_inbox_01",
+          name: d.name,
+          companyId: d.companyId,
+          companyName: d.companyName,
+          contactId: d.contactId,
+          contactName: d.contactName,
+          value: d.value,
+          stage: d.stage,
+          probability: d.probability,
+          expectedCloseDate: d.expectedCloseDate,
+          ownerId: d.ownerId,
+          ownerName: d.ownerName,
+          notes: d.notes
+        }
+      });
+    }
+  }
+  const existingCurTasks = await prisma.task.count({
+    where: {
+      organizationId: "org_inbox_01",
+      dueDate: { startsWith: currentMonthPrefix }
+    }
+  });
+  if (existingCurTasks === 0) {
+    const curTasks = MOCK_TASKS.filter((t) => t.id.startsWith("tsk_cur_"));
+    for (const t of curTasks) {
+      await prisma.task.upsert({
+        where: { id: t.id },
+        update: { dueDate: t.dueDate, status: t.status },
+        create: {
+          id: t.id,
+          organizationId: t.organizationId || "org_inbox_01",
+          title: t.title,
+          description: t.description,
+          dueDate: t.dueDate,
+          priority: t.priority,
+          status: t.status,
+          assignedToName: t.assignedToName,
+          assignedToId: t.assignedToId,
+          relatedEntityId: t.relatedEntityId,
+          relatedEntityType: t.relatedEntityType,
+          relatedEntityName: t.relatedEntityName,
+          completedAt: t.completedAt
+        }
+      });
+    }
+  }
+  const existingCurActs = await prisma.activity.count({
+    where: {
+      organizationId: "org_inbox_01",
+      occurredAt: { startsWith: currentMonthPrefix }
+    }
+  });
+  if (existingCurActs === 0) {
+    const curActs = MOCK_ACTIVITIES.filter((a) => a.id.startsWith("act_cur_"));
+    for (const a of curActs) {
+      await prisma.activity.upsert({
+        where: { id: a.id },
+        update: { occurredAt: a.occurredAt },
+        create: {
+          id: a.id,
+          organizationId: a.organizationId || "org_inbox_01",
+          type: a.type,
+          title: a.title,
+          description: a.description,
+          performedByName: a.performedByName,
+          performedById: a.performedById,
+          occurredAt: a.occurredAt,
+          relatedEntityId: a.relatedEntityId,
+          relatedEntityType: a.relatedEntityType,
+          relatedEntityName: a.relatedEntityName
+        }
+      });
+    }
+  }
+  const curLeads = MOCK_LEADS.filter((l) => l.id.startsWith("lead_cur_"));
+  await prisma.lead.createMany({
+    data: curLeads.map((l) => ({
+      id: l.id,
+      organizationId: l.organizationId || "org_inbox_01",
+      name: l.name,
+      companyName: l.companyName,
+      email: l.email,
+      phone: l.phone,
+      source: l.source,
+      status: l.status,
+      leadScore: l.leadScore,
+      aiInsight: l.aiInsight || void 0,
+      scoreFactors: l.scoreFactors || [],
+      ownerId: l.ownerId,
+      ownerName: l.ownerName,
+      estimatedValue: l.estimatedValue,
+      title: l.title,
+      location: l.location,
+      notes: l.notes
+    })),
+    skipDuplicates: true
+  });
+}
 async function seedDatabase(force = false) {
   if (!isDbConnected()) {
     return;
@@ -4166,6 +6202,8 @@ async function seedDatabase(force = false) {
     const userCount = await prisma.user.count();
     if (userCount > 0 && !force) {
       await insertTenantDatasets(true);
+      await ensureCurrentPeriodDashboardData();
+      await ensureEnterpriseTablesReady();
       console.log(`\u{1F4E6} PostgreSQL already populated (${userCount} users present). Checked multi-tenant datasets.`);
       return;
     }
@@ -4320,6 +6358,7 @@ async function seedDatabase(force = false) {
     await prisma.activity.createMany({ data: activityRows, skipDuplicates: true });
     console.log(`   \u2713 Seeded ${activityRows.length} Activities`);
     await insertTenantDatasets(true);
+    await ensureEnterpriseTablesReady();
     console.log("\u2705 Dummy data seeding complete! All mock entities inserted into PostgreSQL via Prisma.\n");
   } catch (err) {
     console.error("Seeding error:", err);
@@ -4334,14 +6373,14 @@ import { Router } from "express";
 import jwt from "jsonwebtoken";
 
 // server/db/usersDb.ts
-import fs from "fs";
-import os from "os";
-import path from "path";
-import { fileURLToPath } from "url";
-var __dirname = typeof import.meta?.url === "string" ? path.dirname(fileURLToPath(import.meta.url)) : path.resolve(process.cwd(), "server/db");
+import fs2 from "fs";
+import os2 from "os";
+import path2 from "path";
+import { fileURLToPath as fileURLToPath2 } from "url";
+var __dirname2 = typeof import.meta?.url === "string" ? path2.dirname(fileURLToPath2(import.meta.url)) : path2.resolve(process.cwd(), "server/db");
 var isServerlessRuntime = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
-var DATA_DIR = process.env.NODE_ENV === "test" || isServerlessRuntime ? path.join(os.tmpdir(), "inbox-crm-data") : path.resolve(__dirname, "../data");
-var USERS_FILE = path.join(DATA_DIR, "users.json");
+var DATA_DIR2 = process.env.NODE_ENV === "test" || isServerlessRuntime ? path2.join(os2.tmpdir(), "inbox-crm-data") : path2.resolve(__dirname2, "../data");
+var USERS_FILE = path2.join(DATA_DIR2, "users.json");
 var INITIAL_ACCOUNTS = [
   {
     id: "usr_1",
@@ -4392,6 +6431,26 @@ var INITIAL_ACCOUNTS = [
     department: "Mid-Market Sales",
     phone: "+91 97401 55621",
     avatarUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80"
+  },
+  {
+    id: "usr_11",
+    name: "Priya Menon",
+    email: "support@inboxinfotech.com",
+    role: "Support Executive",
+    rawPassword: "support@inbox2025",
+    department: "Customer Support",
+    phone: "+91 98190 31122",
+    avatarUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80"
+  },
+  {
+    id: "usr_12",
+    name: "Kabir Malhotra",
+    email: "marketing@inboxinfotech.com",
+    role: "Marketing Executive",
+    rawPassword: "marketing@inbox2025",
+    department: "Growth Marketing",
+    phone: "+91 98210 77890",
+    avatarUrl: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80"
   }
 ];
 var UsersDatabase = class {
@@ -4401,14 +6460,14 @@ var UsersDatabase = class {
   }
   ensureInitialized() {
     try {
-      if (!fs.existsSync(DATA_DIR)) {
-        fs.mkdirSync(DATA_DIR, { recursive: true });
+      if (!fs2.existsSync(DATA_DIR2)) {
+        fs2.mkdirSync(DATA_DIR2, { recursive: true });
       }
     } catch {
     }
-    if (fs.existsSync(USERS_FILE)) {
+    if (fs2.existsSync(USERS_FILE)) {
       try {
-        const raw = fs.readFileSync(USERS_FILE, "utf-8");
+        const raw = fs2.readFileSync(USERS_FILE, "utf-8");
         this.users = JSON.parse(raw);
         return;
       } catch (err) {
@@ -4437,13 +6496,13 @@ var UsersDatabase = class {
       updatedAt: now
     }));
     try {
-      fs.writeFileSync(USERS_FILE, JSON.stringify(this.users, null, 2), "utf-8");
+      fs2.writeFileSync(USERS_FILE, JSON.stringify(this.users, null, 2), "utf-8");
     } catch {
     }
   }
   save() {
     const payload = JSON.stringify(this.users, null, 2);
-    void fs.promises.writeFile(USERS_FILE, payload, "utf-8").catch((err) => {
+    void fs2.promises.writeFile(USERS_FILE, payload, "utf-8").catch((err) => {
       console.error("Failed saving usersDb:", err);
     });
   }
@@ -4611,397 +6670,18 @@ function normalizeOrgKey(orgId) {
   return orgId || "org_inbox_01";
 }
 
-// server/middleware/auth.ts
-var BUILTIN_TENANT_IDS = /* @__PURE__ */ new Set([
-  "org_inbox_01",
-  "org_apex_02",
-  "org_starlight_03"
-]);
-function mapLeanSafeUser(raw) {
-  const now = (/* @__PURE__ */ new Date()).toISOString();
-  return {
-    id: raw.id,
-    organizationId: raw.organizationId,
-    name: raw.name,
-    email: raw.email,
-    role: raw.role,
-    department: raw.department,
-    phone: raw.phone,
-    avatarUrl: raw.avatarUrl,
-    status: raw.status,
-    createdAt: raw.createdAt ? new Date(raw.createdAt).toISOString() : now,
-    updatedAt: raw.updatedAt ? new Date(raw.updatedAt).toISOString() : now
-  };
-}
-async function authenticateToken(req, res, next) {
-  const authHeader = req.headers["authorization"];
-  const token = authHeader && authHeader.startsWith("Bearer ") ? authHeader.substring(7) : null;
-  if (!token) {
-    res.status(401).json({
-      success: false,
-      message: "Access denied: No authentication token provided."
-    });
-    return;
-  }
-  try {
-    const decoded = jwt.verify(token, config.jwtSecret);
-    const userCacheKey = `auth:user:id:${decoded.id}`;
-    let safeUser = performanceCache.get(userCacheKey) || null;
-    if (!safeUser && isDbConnected()) {
-      const dbUser = await getDb().user.findUnique({
-        where: { id: decoded.id },
-        select: safeUserSelect
-      });
-      if (dbUser && dbUser.status === "Active") {
-        safeUser = mapLeanSafeUser(dbUser);
-        performanceCache.set(userCacheKey, safeUser, 6e4);
-      }
-    }
-    if (!safeUser) {
-      const userRecord = usersDb.findById(decoded.id);
-      if (userRecord && userRecord.status === "Active") {
-        safeUser = usersDb.toSafeUser(userRecord);
-        performanceCache.set(userCacheKey, safeUser, 6e4);
-      }
-    }
-    if (!safeUser) {
-      res.status(401).json({
-        success: false,
-        message: "Invalid session: User account is inactive or not found."
-      });
-      return;
-    }
-    safeUser = {
-      ...safeUser,
-      role: resolveEffectiveRole(safeUser.email, safeUser.role)
-    };
-    const requestedOrgHeader = req.headers["x-organization-id"];
-    const requestedOrgId = typeof requestedOrgHeader === "string" && requestedOrgHeader.trim() ? requestedOrgHeader.trim() : void 0;
-    if (requestedOrgId && requestedOrgId !== safeUser.organizationId && safeUser.role === "Super Admin") {
-      let allowed = BUILTIN_TENANT_IDS.has(requestedOrgId);
-      if (!allowed && isDbConnected()) {
-        const orgCacheKey = `auth:org:exists:${requestedOrgId}`;
-        const cachedExists = performanceCache.get(orgCacheKey);
-        if (cachedExists !== void 0) {
-          allowed = cachedExists;
-        } else {
-          const orgRow = await getDb().organization.findUnique({
-            where: { id: requestedOrgId },
-            select: { id: true }
-          });
-          allowed = Boolean(orgRow);
-          performanceCache.set(orgCacheKey, allowed, 12e4);
-        }
-      }
-      if (allowed) {
-        safeUser = { ...safeUser, organizationId: requestedOrgId };
-      }
-    }
-    req.user = safeUser;
-    req.tokenPayload = decoded;
-    next();
-  } catch (err) {
-    if (err.name === "TokenExpiredError") {
-      res.status(401).json({
-        success: false,
-        message: "Authentication token has expired. Please log in again."
-      });
-      return;
-    }
-    res.status(401).json({
-      success: false,
-      message: "Invalid authentication token."
-    });
-  }
-}
-function requireRole(...allowedRoles) {
-  return (req, res, next) => {
-    if (!req.user) {
-      res.status(401).json({
-        success: false,
-        message: "Authentication required."
-      });
-      return;
-    }
-    if (!allowedRoles.includes(req.user.role)) {
-      res.status(403).json({
-        success: false,
-        message: `Forbidden: Your role (${req.user.role}) does not have permission to access this resource.`
-      });
-      return;
-    }
-    next();
-  };
-}
-function enforceMethodRbac(options = {}) {
-  const createRoles = options.createRoles ?? ["Super Admin", "Admin", "Manager", "Sales"];
-  const updateRoles = options.updateRoles ?? ["Super Admin", "Admin"];
-  const deleteRoles = options.deleteRoles ?? ["Super Admin", "Admin"];
-  return (req, res, next) => {
-    const method = req.method.toUpperCase();
-    if (method === "GET" || method === "HEAD" || method === "OPTIONS") {
-      next();
-      return;
-    }
-    const allowed = method === "DELETE" ? deleteRoles : method === "POST" ? createRoles : updateRoles;
-    requireRole(...allowed)(req, res, next);
-  };
-}
-
-// server/middleware/rateLimit.ts
-function createLoginRateLimiter(options = {}) {
-  const windowMs = options.windowMs ?? 5 * 6e4;
-  const maxAttemptsPerAccount = options.maxAttemptsPerAccount ?? 5;
-  const maxAttemptsPerIp = options.maxAttemptsPerIp ?? 25;
-  const accountBuckets = /* @__PURE__ */ new Map();
-  const ipBuckets = /* @__PURE__ */ new Map();
-  function pruneAndCount(bucket, now) {
-    if (!bucket) return [];
-    const cutoff = now - windowMs;
-    const valid = bucket.timestamps.filter((ts) => ts > cutoff);
-    bucket.timestamps = valid;
-    return valid;
-  }
-  return (req, res, next) => {
-    const now = Date.now();
-    const clientIp = typeof req.ip === "string" && req.ip || req.socket?.remoteAddress || "unknown";
-    const rawEmail = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
-    const accountKey = rawEmail ? `${clientIp}:${rawEmail}` : `${clientIp}:anon`;
-    const ipTimes = pruneAndCount(ipBuckets.get(clientIp), now);
-    const accountTimes = pruneAndCount(accountBuckets.get(accountKey), now);
-    const ipExceeded = ipTimes.length >= maxAttemptsPerIp;
-    const accountExceeded = accountTimes.length >= maxAttemptsPerAccount;
-    if (ipExceeded || accountExceeded) {
-      const blockingList = ipExceeded ? ipTimes : accountTimes;
-      const oldestTs = blockingList[0] || now;
-      const retryAfterSec = Math.max(1, Math.ceil((oldestTs + windowMs - now) / 1e3));
-      const limit = ipExceeded ? maxAttemptsPerIp : maxAttemptsPerAccount;
-      res.setHeader("Retry-After", String(retryAfterSec));
-      res.setHeader("X-RateLimit-Limit", String(limit));
-      res.setHeader("X-RateLimit-Remaining", "0");
-      res.setHeader("X-RateLimit-Reset", String(Math.ceil((oldestTs + windowMs) / 1e3)));
-      res.status(429).json({
-        success: false,
-        message: `Too many login attempts. Please wait ${retryAfterSec} seconds before trying again.`
-      });
-      return;
-    }
-    accountTimes.push(now);
-    accountBuckets.set(accountKey, { timestamps: accountTimes });
-    const remaining = Math.max(0, maxAttemptsPerAccount - accountTimes.length);
-    res.setHeader("X-RateLimit-Limit", String(maxAttemptsPerAccount));
-    res.setHeader("X-RateLimit-Remaining", String(remaining));
-    res.on("finish", () => {
-      if (res.statusCode >= 200 && res.statusCode < 300) {
-        accountBuckets.delete(accountKey);
-      } else if (res.statusCode === 401 || res.statusCode === 403) {
-        const currentIpTimes = pruneAndCount(ipBuckets.get(clientIp), Date.now());
-        currentIpTimes.push(Date.now());
-        ipBuckets.set(clientIp, { timestamps: currentIpTimes });
-      }
-    });
-    next();
-  };
-}
-var loginRateLimiter = createLoginRateLimiter();
-
-// server/validators/validate.ts
-import { ZodError } from "zod";
-function validateBody(schema) {
-  return (req, res, next) => {
-    try {
-      req.body = schema.parse(req.body);
-      next();
-    } catch (err) {
-      if (err instanceof ZodError) {
-        const issues = err.issues || err.errors || [];
-        const formattedErrors = issues.map((e) => ({
-          field: Array.isArray(e.path) ? e.path.join(".") : String(e.path || ""),
-          message: e.message
-        }));
-        res.status(400).json({
-          success: false,
-          message: `Validation failed: ${formattedErrors.length} constraint violation(s) detected.`,
-          errors: formattedErrors
-        });
-        return;
-      }
-      res.status(400).json({
-        success: false,
-        message: "Invalid request body format."
-      });
-    }
-  };
-}
-
-// server/validators/authValidators.ts
-import { z } from "zod";
-var STRONG_PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/;
-var noSpacesEmail = z.string().refine((v) => !/\s/.test(v), "Email address cannot contain spaces").transform((v) => v.toLowerCase()).pipe(
-  z.string().min(1, "Work email address is required").email("Please enter a valid work email address")
-);
-var noMultipleSpacesName = (label = "Name", max = 100) => z.string().refine((v) => !/\s{2,}/.test(v), `${label} cannot contain multiple consecutive spaces`).transform((v) => v.trim()).pipe(
-  z.string().min(2, `${label} must be at least 2 characters long`).max(max, `${label} cannot exceed ${max} characters`)
-);
-var loginSchema = z.object({
-  email: noSpacesEmail,
-  password: z.string().min(1, "Password cannot be empty").refine((v) => !/\s/.test(v), "Password cannot contain spaces"),
-  targetRole: z.enum(["admin", "user", "Super Admin", "Admin", "Manager", "Sales", "Viewer"]).optional()
-});
-var registerSchema = z.object({
-  name: noMultipleSpacesName("Name", 100),
-  email: noSpacesEmail,
-  password: z.string().min(8, "Password must be at least 8 characters long").refine((v) => !/\s/.test(v), "Password cannot contain spaces").regex(
-    STRONG_PASSWORD_REGEX,
-    "Password must contain at least 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special symbol"
-  ),
-  role: z.enum(["Super Admin", "Admin", "Manager", "Sales", "Viewer"]).default("Sales"),
-  department: z.string().refine((v) => !/\s{2,}/.test(v), "Department cannot contain multiple consecutive spaces").transform((v) => v.trim()).optional(),
-  phone: z.string().trim().optional(),
-  organizationId: z.string().trim().default("org_inbox_01")
-});
-var updateUserAccessSchema = z.object({
-  role: z.enum(["Super Admin", "Admin", "Manager", "Sales", "Viewer"]).optional(),
-  status: z.enum(["Active", "Inactive"]).optional()
-});
-
-// server/utils/httpHelpers.ts
-var AppError = class extends Error {
-  constructor(statusCode, message) {
-    super(message);
-    this.name = "AppError";
-    this.statusCode = statusCode;
-  }
-};
-function asyncHandler(fn) {
-  return (req, res, next) => {
-    Promise.resolve(fn(req, res, next)).catch((err) => {
-      if (res.headersSent) {
-        next(err);
-        return;
-      }
-      if (err instanceof AppError) {
-        res.status(err.statusCode).json({ success: false, message: err.message });
-        return;
-      }
-      next(err);
-    });
-  };
-}
-var requireDbMiddleware = (_req, res, next) => {
-  if (!isDbConnected()) {
-    res.status(503).json({ success: false, message: "Database disconnected." });
-    return;
-  }
-  next();
-};
-
-// server/services/authService.ts
-import jwt2 from "jsonwebtoken";
-
-// server/utils/activityLogger.ts
-function getOrgIds(userOrgId) {
-  const org = userOrgId || "org_inbox_01";
-  return [org];
-}
-function getOrgWhere(userOrgId) {
-  const orgIds = getOrgIds(userOrgId);
-  return orgIds.length > 1 ? { in: orgIds } : orgIds[0];
-}
-function normalizeEntityBinding(input) {
-  const normalized = { ...input };
-  if (normalized.relatedEntityType && (normalized.relatedEntityId || normalized.relatedEntityName)) {
-    const id = normalized.relatedEntityId;
-    const name = normalized.relatedEntityName;
-    if (normalized.relatedEntityType === "Lead") {
-      normalized.relatedLeadId = normalized.relatedLeadId || id;
-      normalized.relatedLeadName = normalized.relatedLeadName || name;
-    } else if (normalized.relatedEntityType === "Contact") {
-      normalized.relatedContactId = normalized.relatedContactId || id;
-      normalized.relatedContactName = normalized.relatedContactName || name;
-    } else if (normalized.relatedEntityType === "Deal") {
-      normalized.relatedDealId = normalized.relatedDealId || id;
-      normalized.relatedDealName = normalized.relatedDealName || name;
-    } else if (normalized.relatedEntityType === "Company") {
-      normalized.relatedCompanyId = normalized.relatedCompanyId || id;
-      normalized.relatedCompanyName = normalized.relatedCompanyName || name;
-    }
-  } else {
-    if (normalized.relatedDealId || normalized.relatedDealName) {
-      normalized.relatedEntityType = "Deal";
-      normalized.relatedEntityId = normalized.relatedDealId;
-      normalized.relatedEntityName = normalized.relatedDealName;
-    } else if (normalized.relatedLeadId || normalized.relatedLeadName) {
-      normalized.relatedEntityType = "Lead";
-      normalized.relatedEntityId = normalized.relatedLeadId;
-      normalized.relatedEntityName = normalized.relatedLeadName;
-    } else if (normalized.relatedContactId || normalized.relatedContactName) {
-      normalized.relatedEntityType = "Contact";
-      normalized.relatedEntityId = normalized.relatedContactId;
-      normalized.relatedEntityName = normalized.relatedContactName;
-    } else if (normalized.relatedCompanyId || normalized.relatedCompanyName) {
-      normalized.relatedEntityType = "Company";
-      normalized.relatedEntityId = normalized.relatedCompanyId;
-      normalized.relatedEntityName = normalized.relatedCompanyName;
-    }
-  }
-  return normalized;
-}
-async function logServerActivity(input) {
-  const normalized = normalizeEntityBinding(input);
-  const id = `act_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-  return getDb().activity.create({
-    data: {
-      ...normalized,
-      id,
-      performedById: normalized.performedById || "usr_1",
-      performedByName: normalized.performedByName || "Administrator",
-      occurredAt: normalized.occurredAt || (/* @__PURE__ */ new Date()).toISOString()
-    }
-  });
-}
-function buildDateRangeQuery(dateRange, startDate, endDate) {
-  if (!dateRange || dateRange === "All") return null;
-  const now = /* @__PURE__ */ new Date();
-  let start = null;
-  let end = null;
-  if (dateRange === "Today") {
-    start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-    end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-  } else if (dateRange === "This Week") {
-    const day = now.getDay();
-    const diff = now.getDate() - day + (day === 0 ? -6 : 1);
-    start = new Date(now.getFullYear(), now.getMonth(), diff, 0, 0, 0, 0);
-    end = new Date(now.getFullYear(), now.getMonth(), diff + 6, 23, 59, 59, 999);
-  } else if (dateRange === "This Month") {
-    start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-    end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
-  } else if (dateRange === "Custom") {
-    if (typeof startDate === "string" && startDate) {
-      start = new Date(startDate);
-      start.setHours(0, 0, 0, 0);
-    }
-    if (typeof endDate === "string" && endDate) {
-      end = new Date(endDate);
-      end.setHours(23, 59, 59, 999);
-    }
-  }
-  if (!start && !end) return null;
-  const range = {};
-  if (start && !isNaN(start.getTime())) range.start = start;
-  if (end && !isNaN(end.getTime())) range.end = end;
-  return range.start || range.end ? range : null;
-}
+// server/services/enterpriseService.ts
+import crypto2 from "crypto";
 
 // server/utils/auditLogger.ts
-import fs2 from "fs";
-import os2 from "os";
-import path2 from "path";
-import { fileURLToPath as fileURLToPath2 } from "url";
-var __dirname2 = typeof import.meta?.url === "string" ? path2.dirname(fileURLToPath2(import.meta.url)) : path2.resolve(process.cwd(), "server/utils");
-var IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
-var DATA_DIR2 = process.env.NODE_ENV === "test" || IS_SERVERLESS ? path2.join(os2.tmpdir(), "inbox-crm-data") : path2.resolve(__dirname2, "../data");
-var AUDIT_FALLBACK_FILE = path2.join(DATA_DIR2, "audit-logs.json");
+import fs3 from "fs";
+import os3 from "os";
+import path3 from "path";
+import { fileURLToPath as fileURLToPath3 } from "url";
+var __dirname3 = typeof import.meta?.url === "string" ? path3.dirname(fileURLToPath3(import.meta.url)) : path3.resolve(process.cwd(), "server/utils");
+var IS_SERVERLESS2 = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
+var DATA_DIR3 = process.env.NODE_ENV === "test" || IS_SERVERLESS2 ? path3.join(os3.tmpdir(), "inbox-crm-data") : path3.resolve(__dirname3, "../data");
+var AUDIT_FALLBACK_FILE = path3.join(DATA_DIR3, "audit-logs.json");
 var memoryAuditStore = loadFallbackAuditStore();
 var auditTableReadyPromise = null;
 async function ensureAuditTableReady() {
@@ -5039,8 +6719,8 @@ async function ensureAuditTableReady() {
 }
 function loadFallbackAuditStore() {
   try {
-    if (fs2.existsSync(AUDIT_FALLBACK_FILE)) {
-      const parsed = JSON.parse(fs2.readFileSync(AUDIT_FALLBACK_FILE, "utf-8"));
+    if (fs3.existsSync(AUDIT_FALLBACK_FILE)) {
+      const parsed = JSON.parse(fs3.readFileSync(AUDIT_FALLBACK_FILE, "utf-8"));
       if (Array.isArray(parsed)) return parsed;
     }
   } catch {
@@ -5049,10 +6729,10 @@ function loadFallbackAuditStore() {
 }
 function saveFallbackAuditStore() {
   try {
-    if (!fs2.existsSync(DATA_DIR2)) {
-      fs2.mkdirSync(DATA_DIR2, { recursive: true });
+    if (!fs3.existsSync(DATA_DIR3)) {
+      fs3.mkdirSync(DATA_DIR3, { recursive: true });
     }
-    void fs2.promises.writeFile(AUDIT_FALLBACK_FILE, JSON.stringify(memoryAuditStore.slice(0, 300), null, 2), "utf-8").catch(() => {
+    void fs3.promises.writeFile(AUDIT_FALLBACK_FILE, JSON.stringify(memoryAuditStore.slice(0, 300), null, 2), "utf-8").catch(() => {
     });
   } catch {
   }
@@ -5291,6 +6971,2295 @@ async function getAuditLogsPage(organizationId, options = {}) {
     total: sorted.length
   };
 }
+
+// server/utils/notificationLogger.ts
+import fs4 from "fs";
+import os4 from "os";
+import path4 from "path";
+import { fileURLToPath as fileURLToPath4 } from "url";
+var __dirname4 = typeof import.meta?.url === "string" ? path4.dirname(fileURLToPath4(import.meta.url)) : path4.resolve(process.cwd(), "server/utils");
+var IS_SERVERLESS3 = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
+var DATA_DIR4 = process.env.NODE_ENV === "test" || IS_SERVERLESS3 ? path4.join(os4.tmpdir(), "inbox-crm-data") : path4.resolve(__dirname4, "../data");
+var NOTIF_FALLBACK_FILE = path4.join(DATA_DIR4, "notifications.json");
+var memoryNotifStore = loadFallbackNotifications();
+var notifTableReadyPromise = null;
+function loadFallbackNotifications() {
+  try {
+    if (fs4.existsSync(NOTIF_FALLBACK_FILE)) {
+      const parsed = JSON.parse(fs4.readFileSync(NOTIF_FALLBACK_FILE, "utf-8"));
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+  }
+  return [];
+}
+function persistFallbackNotifications(rows) {
+  try {
+    if (!fs4.existsSync(DATA_DIR4)) {
+      fs4.mkdirSync(DATA_DIR4, { recursive: true });
+    }
+    void fs4.promises.writeFile(NOTIF_FALLBACK_FILE, JSON.stringify(rows.slice(0, 200), null, 2), "utf-8").catch(() => {
+    });
+  } catch {
+  }
+}
+function isTableMissingError(err) {
+  const msg = String(err?.message || "").toLowerCase();
+  return err?.code === "P2021" || err?.code === "42P01" || msg.includes("does not exist");
+}
+async function createNotificationsTableIfMissing() {
+  if (!isDbConnected()) return false;
+  if (!notifTableReadyPromise) {
+    notifTableReadyPromise = (async () => {
+      try {
+        const prisma = getDb();
+        await prisma.$executeRawUnsafe(`
+          CREATE TABLE IF NOT EXISTS "notifications" (
+            "id" TEXT NOT NULL,
+            "organization_id" TEXT NOT NULL,
+            "user_id" TEXT,
+            "title" VARCHAR(180) NOT NULL,
+            "detail" VARCHAR(350) NOT NULL,
+            "meta" VARCHAR(120) NOT NULL,
+            "to" VARCHAR(180) NOT NULL DEFAULT '/dashboard',
+            "severity" VARCHAR(16) NOT NULL DEFAULT 'info',
+            "is_read" BOOLEAN NOT NULL DEFAULT false,
+            "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            CONSTRAINT "notifications_pkey" PRIMARY KEY ("id")
+          )
+        `);
+        await prisma.$executeRawUnsafe(`
+          CREATE INDEX IF NOT EXISTS "notifications_org_read_idx"
+          ON "notifications"("organization_id", "is_read", "created_at")
+        `);
+        return true;
+      } catch {
+        notifTableReadyPromise = null;
+        return false;
+      }
+    })();
+  }
+  return notifTableReadyPromise;
+}
+function normalizeNotificationDeepLink(rawTo, title, detail) {
+  const to = (rawTo || "/dashboard").trim() || "/dashboard";
+  if (to.includes("?open=") || to.includes("&open=") || to.includes("?search=") || to.includes("&search=")) {
+    return to;
+  }
+  if (to === "/tickets") {
+    const code = `${title} ${detail || ""}`.match(/\b(TKT-\d+)\b/i);
+    if (code) return `/tickets?open=${encodeURIComponent(code[1].toUpperCase())}`;
+  }
+  const clean = title.replace(
+    /^(?:Active Deal|Overdue Deal|New Deal|Deal Won|Stage Updated|Deal Marked Lost|New Task|New Ticket|Ticket Escalated|Ticket Resolved|High-Intent Lead|New Lead Captured|Lead Converted|Workflow Executed|Campaign Launched|KB Published):?\s*/i,
+    ""
+  ).trim();
+  if (clean && ["/deals", "/leads", "/tasks", "/contacts", "/companies", "/tickets", "/automation", "/marketing", "/knowledge"].includes(to)) {
+    return `${to}?search=${encodeURIComponent(clean)}`;
+  }
+  return to;
+}
+function mapNotificationRow(row) {
+  const title = String(row.title || "");
+  const detail = String(row.detail || "");
+  return {
+    id: row.id,
+    organizationId: row.organizationId ?? row.organization_id,
+    userId: row.userId ?? row.user_id ?? null,
+    title,
+    detail,
+    meta: row.meta,
+    to: normalizeNotificationDeepLink(row.to, title, detail),
+    severity: row.severity === "high" || row.severity === "medium" ? row.severity : "info",
+    isRead: Boolean(row.isRead ?? row.is_read),
+    createdAt: (row.createdAt ?? row.created_at) instanceof Date ? (row.createdAt ?? row.created_at).toISOString() : String(row.createdAt ?? row.created_at ?? (/* @__PURE__ */ new Date()).toISOString())
+  };
+}
+async function recordNotification(input) {
+  const organizationId = input.organizationId || "org_inbox_01";
+  const entry = {
+    id: `ntf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    organizationId,
+    userId: input.userId ?? null,
+    title: input.title.slice(0, 180),
+    detail: input.detail.slice(0, 350),
+    meta: input.meta.slice(0, 120),
+    to: (input.to || "/dashboard").slice(0, 180),
+    severity: input.severity || "info",
+    isRead: false,
+    createdAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  memoryNotifStore = [entry, ...memoryNotifStore].slice(0, 200);
+  if (!isDbConnected()) {
+    persistFallbackNotifications(memoryNotifStore);
+  }
+  if (isDbConnected()) {
+    const insertNotif = async () => {
+      const prisma = getDb();
+      const delegate = prisma.notification;
+      if (delegate) {
+        await delegate.create({
+          data: {
+            id: entry.id,
+            organizationId: entry.organizationId,
+            userId: entry.userId,
+            title: entry.title,
+            detail: entry.detail,
+            meta: entry.meta,
+            to: entry.to,
+            severity: entry.severity,
+            isRead: false
+          }
+        });
+      } else {
+        await prisma.$executeRawUnsafe(
+          `INSERT INTO "notifications" ("id", "organization_id", "user_id", "title", "detail", "meta", "to", "severity", "is_read")
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, false)
+           ON CONFLICT ("id") DO NOTHING`,
+          entry.id,
+          entry.organizationId,
+          entry.userId,
+          entry.title,
+          entry.detail,
+          entry.meta,
+          entry.to,
+          entry.severity
+        );
+      }
+    };
+    try {
+      await insertNotif();
+    } catch (err) {
+      if (isTableMissingError(err) && await createNotificationsTableIfMissing()) {
+        await insertNotif().catch(() => {
+        });
+      }
+    }
+  }
+  performanceCache.invalidateOrgPath(organizationId, "/api/notifications");
+  performanceCache.invalidateOrgPath(organizationId, ":notifications:");
+  return entry;
+}
+async function seedInitialWorkspaceNotifications(orgId) {
+  const orgWhere = getOrgWhere(orgId);
+  const items = [];
+  if (isDbConnected()) {
+    try {
+      const prisma = getDb();
+      const [deals, tasks, tickets] = await Promise.all([
+        prisma.deal.findMany({
+          where: { organizationId: orgWhere, stage: { notIn: ["Won", "Lost"] } },
+          select: { id: true, name: true, companyName: true, value: true, stage: true, probability: true },
+          orderBy: { value: "desc" },
+          take: 2
+        }),
+        prisma.task.findMany({
+          where: { organizationId: orgWhere, status: { not: "Completed" } },
+          select: { id: true, title: true, relatedEntityName: true, assignedToName: true, dueDate: true, priority: true },
+          orderBy: { dueDate: "asc" },
+          take: 2
+        }),
+        prisma.$queryRawUnsafe(
+          `SELECT "id", "ticket_number", "subject", "priority", "sla_hours"
+             FROM "support_tickets"
+             WHERE "organization_id" = ANY($1::text[]) AND "status" NOT IN ('Resolved', 'Closed')
+             ORDER BY "created_at" DESC
+             LIMIT 1`,
+          getOrgIds(orgId)
+        ).catch(() => [])
+      ]);
+      for (const d of deals) {
+        const lakhs = (Number(d.value || 0) / 1e5).toFixed(1);
+        items.push({
+          title: `Active Deal: ${d.name}`,
+          detail: `${d.companyName} \u2022 \u20B9${lakhs}L`,
+          meta: `${d.stage} (${d.probability}%)`,
+          to: `/deals?open=${encodeURIComponent(d.id)}`,
+          severity: d.stage === "Negotiation" ? "high" : "medium"
+        });
+      }
+      for (const t of tasks) {
+        items.push({
+          title: t.title,
+          detail: `${t.relatedEntityName || t.assignedToName} \u2022 Due ${String(t.dueDate).split("T")[0]}`,
+          meta: `${t.priority} Priority Task`,
+          to: `/tasks?open=${encodeURIComponent(t.id)}`,
+          severity: t.priority === "Urgent" || t.priority === "High" ? "medium" : "info"
+        });
+      }
+      for (const tk of tickets) {
+        items.push({
+          title: `Open Ticket ${tk.ticket_number || tk.ticketNumber}`,
+          detail: `${tk.subject} (${tk.priority} \u2022 ${tk.sla_hours || tk.slaHours || 24}h SLA)`,
+          meta: `${tk.priority} Support Alert`,
+          to: `/tickets?open=${encodeURIComponent(tk.id)}`,
+          severity: tk.priority === "Urgent" || tk.priority === "High" ? "high" : "medium"
+        });
+      }
+    } catch {
+    }
+  }
+  if (items.length === 0) {
+    items.push({
+      title: "Workspace Notifications Active",
+      detail: "Pipeline moves, high-intent leads, and tasks sync to PostgreSQL.",
+      meta: "Inbox Sales CRM",
+      to: "/dashboard",
+      severity: "info"
+    });
+  }
+  const nowIso2 = (/* @__PURE__ */ new Date()).toISOString();
+  const baseTs = Date.now();
+  const entries = items.slice(0, 5).map((item, idx) => ({
+    id: `ntf_${baseTs}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+    organizationId: orgId,
+    userId: null,
+    title: item.title.slice(0, 180),
+    detail: item.detail.slice(0, 350),
+    meta: item.meta.slice(0, 120),
+    to: (item.to || "/dashboard").slice(0, 180),
+    severity: item.severity || "info",
+    isRead: false,
+    createdAt: nowIso2
+  }));
+  memoryNotifStore = [...entries, ...memoryNotifStore].slice(0, 200);
+  if (!isDbConnected()) {
+    persistFallbackNotifications(memoryNotifStore);
+    return entries;
+  }
+  const persistSeed = async () => {
+    const prisma = getDb();
+    const delegate = prisma.notification;
+    if (delegate) {
+      await delegate.createMany({
+        data: entries.map((e) => ({
+          id: e.id,
+          organizationId: e.organizationId,
+          userId: e.userId,
+          title: e.title,
+          detail: e.detail,
+          meta: e.meta,
+          to: e.to,
+          severity: e.severity,
+          isRead: false
+        })),
+        skipDuplicates: true
+      });
+    } else {
+      const valueClauses = entries.map(
+        (_, idx) => `($${idx * 8 + 1}, $${idx * 8 + 2}, $${idx * 8 + 3}, $${idx * 8 + 4}, $${idx * 8 + 5}, $${idx * 8 + 6}, $${idx * 8 + 7}, $${idx * 8 + 8}, false)`
+      ).join(", ");
+      const flatParams = entries.flatMap((e) => [
+        e.id,
+        e.organizationId,
+        e.userId,
+        e.title,
+        e.detail,
+        e.meta,
+        e.to,
+        e.severity
+      ]);
+      await prisma.$executeRawUnsafe(
+        `INSERT INTO "notifications" ("id", "organization_id", "user_id", "title", "detail", "meta", "to", "severity", "is_read")
+         VALUES ${valueClauses}
+         ON CONFLICT ("id") DO NOTHING`,
+        ...flatParams
+      );
+    }
+  };
+  try {
+    await persistSeed();
+  } catch (err) {
+    if (isTableMissingError(err) && await createNotificationsTableIfMissing()) {
+      await persistSeed().catch(() => {
+      });
+    }
+  }
+  return entries;
+}
+async function getNotifications(options) {
+  const orgId = options.organizationId || "org_inbox_01";
+  const orgIds = new Set(getOrgIds(orgId));
+  const limit = options.limit ?? 25;
+  const cacheKey = `ctx:${orgId}:notifications:${options.userId || "all"}:${limit}`;
+  const cachedNotifs = performanceCache.get(cacheKey);
+  if (cachedNotifs) {
+    return cachedNotifs;
+  }
+  if (isDbConnected()) {
+    const runFetch = async () => {
+      const prisma = getDb();
+      const delegate = prisma.notification;
+      if (delegate) {
+        const orgWhere = getOrgWhere(orgId);
+        const rows2 = await delegate.findMany({
+          where: {
+            organizationId: orgWhere,
+            ...options.userId ? { OR: [{ userId: null }, { userId: options.userId }] } : {}
+          },
+          orderBy: { createdAt: "desc" },
+          take: limit
+        });
+        if (rows2.length === 0) {
+          const seeded = await seedInitialWorkspaceNotifications(orgId);
+          return seeded.slice(0, limit);
+        }
+        return rows2.map(mapNotificationRow);
+      }
+      const orgList = Array.from(orgIds);
+      const rows = await prisma.$queryRawUnsafe(
+        `SELECT * FROM "notifications"
+         WHERE "organization_id" = ANY($1::text[])
+           AND ($2::text IS NULL OR "user_id" IS NULL OR "user_id" = $2)
+         ORDER BY "created_at" DESC
+         LIMIT $3`,
+        orgList,
+        options.userId ?? null,
+        limit
+      );
+      if (rows.length === 0) {
+        const seeded = await seedInitialWorkspaceNotifications(orgId);
+        return seeded.slice(0, limit);
+      }
+      return rows.map(mapNotificationRow);
+    };
+    try {
+      const result = await runFetch();
+      performanceCache.set(cacheKey, result, 3e5);
+      return result;
+    } catch (err) {
+      if (isTableMissingError(err) && await createNotificationsTableIfMissing()) {
+        try {
+          const result = await runFetch();
+          performanceCache.set(cacheKey, result, 3e5);
+          return result;
+        } catch {
+        }
+      }
+    }
+  }
+  let local = memoryNotifStore.filter((n) => orgIds.has(n.organizationId));
+  if (local.length === 0) {
+    await seedInitialWorkspaceNotifications(orgId);
+    local = memoryNotifStore.filter((n) => orgIds.has(n.organizationId));
+  }
+  return local.slice(0, limit);
+}
+async function markNotificationRead(id, organizationId) {
+  const orgId = organizationId || "org_inbox_01";
+  const orgIds = new Set(getOrgIds(orgId));
+  memoryNotifStore = memoryNotifStore.map(
+    (n) => n.id === id && orgIds.has(n.organizationId) ? { ...n, isRead: true } : n
+  );
+  persistFallbackNotifications(memoryNotifStore);
+  performanceCache.invalidateOrgPath(orgId, "/api/notifications");
+  performanceCache.invalidateOrgPath(orgId, ":notifications:");
+  if (isDbConnected()) {
+    try {
+      const prisma = getDb();
+      const delegate = prisma.notification;
+      if (delegate) {
+        const result = await delegate.updateMany({
+          where: { id, organizationId: getOrgWhere(orgId) },
+          data: { isRead: true }
+        });
+        return result.count > 0;
+      }
+      const updated = await prisma.$executeRawUnsafe(
+        `UPDATE "notifications" SET "is_read" = true WHERE "id" = $1 AND "organization_id" = ANY($2::text[])`,
+        id,
+        Array.from(orgIds)
+      );
+      return updated > 0;
+    } catch {
+    }
+  }
+  return true;
+}
+async function markAllNotificationsRead(organizationId, userId) {
+  const orgId = organizationId || "org_inbox_01";
+  const orgIds = new Set(getOrgIds(orgId));
+  memoryNotifStore = memoryNotifStore.map(
+    (n) => orgIds.has(n.organizationId) && (!userId || !n.userId || n.userId === userId) ? { ...n, isRead: true } : n
+  );
+  persistFallbackNotifications(memoryNotifStore);
+  performanceCache.invalidateOrgPath(orgId, "/api/notifications");
+  performanceCache.invalidateOrgPath(orgId, ":notifications:");
+  if (isDbConnected()) {
+    try {
+      const prisma = getDb();
+      const delegate = prisma.notification;
+      if (delegate) {
+        await delegate.updateMany({
+          where: {
+            organizationId: getOrgWhere(orgId),
+            isRead: false,
+            ...userId ? { OR: [{ userId: null }, { userId }] } : {}
+          },
+          data: { isRead: true }
+        });
+      } else {
+        await prisma.$executeRawUnsafe(
+          `UPDATE "notifications"
+           SET "is_read" = true
+           WHERE "organization_id" = ANY($1::text[])
+             AND "is_read" = false
+             AND ($2::text IS NULL OR "user_id" IS NULL OR "user_id" = $2)`,
+          Array.from(orgIds),
+          userId ?? null
+        );
+      }
+    } catch {
+    }
+  }
+}
+async function deleteNotification(id, organizationId) {
+  const orgId = organizationId || "org_inbox_01";
+  const orgIds = new Set(getOrgIds(orgId));
+  memoryNotifStore = memoryNotifStore.filter((n) => !(n.id === id && orgIds.has(n.organizationId)));
+  persistFallbackNotifications(memoryNotifStore);
+  performanceCache.invalidateOrgPath(orgId, "/api/notifications");
+  performanceCache.invalidateOrgPath(orgId, ":notifications:");
+  if (isDbConnected()) {
+    try {
+      const prisma = getDb();
+      const delegate = prisma.notification;
+      if (delegate) {
+        await delegate.deleteMany({
+          where: { id, organizationId: getOrgWhere(orgId) }
+        });
+      } else {
+        await prisma.$executeRawUnsafe(
+          `DELETE FROM "notifications" WHERE "id" = $1 AND "organization_id" = ANY($2::text[])`,
+          id,
+          Array.from(orgIds)
+        );
+      }
+    } catch {
+    }
+  }
+}
+
+// server/utils/httpHelpers.ts
+var AppError = class extends Error {
+  constructor(statusCode, message) {
+    super(message);
+    this.name = "AppError";
+    this.statusCode = statusCode;
+  }
+};
+function asyncHandler(fn) {
+  return (req, res, next) => {
+    Promise.resolve(fn(req, res, next)).catch((err) => {
+      if (res.headersSent) {
+        next(err);
+        return;
+      }
+      if (err instanceof AppError) {
+        res.status(err.statusCode).json({ success: false, message: err.message });
+        return;
+      }
+      next(err);
+    });
+  };
+}
+var requireDbMiddleware = (_req, res, next) => {
+  if (!isDbConnected()) {
+    res.status(503).json({ success: false, message: "Database disconnected." });
+    return;
+  }
+  next();
+};
+
+// server/services/enterpriseService.ts
+var SLA_HOURS_BY_PRIORITY = {
+  Urgent: 2,
+  High: 8,
+  Medium: 24,
+  Low: 72
+};
+var CACHE_TTL_MS = 15e3;
+function invalidateEnterpriseCache(orgId) {
+  performanceCache.invalidatePrefix(`ent:${normalizeOrgKey(orgId)}:`);
+  performanceCache.invalidateOrg(orgId);
+}
+function computeSlaStatus(ticket) {
+  if (ticket.status === "Resolved" || ticket.status === "Closed") {
+    if (ticket.resolvedAt && new Date(ticket.resolvedAt).getTime() > new Date(ticket.slaDueAt).getTime()) {
+      return "Breached";
+    }
+    return "Met";
+  }
+  const dueMs = new Date(ticket.slaDueAt).getTime();
+  const remainingMs = dueMs - Date.now();
+  if (remainingMs <= 0) return "Breached";
+  const totalMs = Math.max(1, ticket.slaHours * 3600 * 1e3);
+  if (remainingMs <= totalMs * 0.25) return "At Risk";
+  return "On Track";
+}
+function parseJsonField(val, fallback) {
+  if (val === null || val === void 0) return fallback;
+  if (typeof val === "string") {
+    try {
+      return JSON.parse(val);
+    } catch {
+      return fallback;
+    }
+  }
+  return val;
+}
+function mapTicketRow(row) {
+  const mapped = {
+    id: row.id,
+    organizationId: row.organization_id ?? row.organizationId,
+    ticketNumber: row.ticket_number ?? row.ticketNumber,
+    subject: row.subject,
+    description: row.description,
+    category: row.category,
+    priority: row.priority,
+    status: row.status,
+    slaHours: Number(row.sla_hours ?? row.slaHours ?? 24),
+    slaDueAt: row.sla_due_at ?? row.slaDueAt,
+    slaStatus: row.sla_status ?? row.slaStatus,
+    escalationLevel: Number(row.escalation_level ?? row.escalationLevel ?? 0),
+    escalatedAt: row.escalated_at ?? row.escalatedAt ?? null,
+    escalationReason: row.escalation_reason ?? row.escalationReason ?? null,
+    assignedToId: row.assigned_to_id ?? row.assignedToId ?? "unassigned",
+    assignedToName: row.assigned_to_name ?? row.assignedToName ?? "Unassigned",
+    relatedContactId: row.related_contact_id ?? row.relatedContactId ?? null,
+    relatedContactName: row.related_contact_name ?? row.relatedContactName ?? null,
+    relatedCompanyId: row.related_company_id ?? row.relatedCompanyId ?? null,
+    relatedCompanyName: row.related_company_name ?? row.relatedCompanyName ?? null,
+    relatedDealId: row.related_deal_id ?? row.relatedDealId ?? null,
+    relatedDealName: row.related_deal_name ?? row.relatedDealName ?? null,
+    sentiment: row.sentiment ?? null,
+    sentimentScore: row.sentiment_score ?? row.sentimentScore ?? null,
+    aiCategory: row.ai_category ?? row.aiCategory ?? null,
+    resolutionNotes: row.resolution_notes ?? row.resolutionNotes ?? null,
+    resolvedAt: row.resolved_at ?? row.resolvedAt ?? null,
+    resolutionHistory: parseJsonField(row.resolution_history ?? row.resolutionHistory, []),
+    createdAt: row.created_at || row.createdAt ? new Date(row.created_at ?? row.createdAt).toISOString() : (/* @__PURE__ */ new Date()).toISOString(),
+    updatedAt: row.updated_at || row.updatedAt ? new Date(row.updated_at ?? row.updatedAt).toISOString() : (/* @__PURE__ */ new Date()).toISOString()
+  };
+  mapped.slaStatus = computeSlaStatus(mapped);
+  return mapped;
+}
+function inferTicketSentiment(text) {
+  const lower = text.toLowerCase();
+  const negWords = ["fail", "failing", "error", "broken", "urgent", "down", "angry", "cancel", "refund", "blocked", "issue", "bug", "crash", "slow", "403", "500"];
+  const posWords = ["thank", "great", "appreciate", "happy", "helpful", "resolved", "awesome", "clarification"];
+  let score = 60;
+  for (const w of negWords) if (lower.includes(w)) score -= 12;
+  for (const w of posWords) if (lower.includes(w)) score += 10;
+  const clamped = Math.max(5, Math.min(98, score));
+  const sentiment = clamped >= 65 ? "Positive" : clamped <= 42 ? "Negative" : "Neutral";
+  return { sentiment, score: clamped };
+}
+function inferTicketCategory(text) {
+  const lower = text.toLowerCase();
+  if (/sso|saml|login|auth|password|token|403|permission|rbac/.test(lower)) return "Authentication & SSO";
+  if (/invoice|bill|payment|gst|pricing|refund|subscription|seat/.test(lower)) return "Billing & Licensing";
+  if (/api|webhook|sync|export|import|integration|database/.test(lower)) return "API & Integrations";
+  if (/bug|crash|error|slow|500|latency|ui/.test(lower)) return "Technical Bug";
+  return "General Inquiry";
+}
+async function listTickets(orgId, filters) {
+  const effectiveOrg = orgId || "org_inbox_01";
+  const cacheKey = `ent:${normalizeOrgKey(effectiveOrg)}:tickets`;
+  let rows = performanceCache.get(cacheKey);
+  if (!rows) {
+    if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+      const orgIds = getOrgIds(effectiveOrg);
+      const dbRows = await getDb().$queryRawUnsafe(
+        `SELECT * FROM "support_tickets" WHERE "organization_id" = ANY($1::text[]) ORDER BY "created_at" DESC`,
+        orgIds
+      );
+      rows = dbRows.map(mapTicketRow);
+      if (rows.length === 0) {
+        rows = filterByOrg(getFallbackStore().tickets, effectiveOrg).map(mapTicketRow);
+      }
+    } else {
+      rows = filterByOrg(getFallbackStore().tickets, effectiveOrg).map(mapTicketRow);
+    }
+    performanceCache.set(cacheKey, rows, CACHE_TTL_MS);
+  }
+  const status = String(filters.status || "");
+  const priority = String(filters.priority || "");
+  const search = String(filters.search || "").trim().toLowerCase();
+  return rows.filter((t) => {
+    if (status && status !== "All" && t.status !== status) return false;
+    if (priority && priority !== "All" && t.priority !== priority) return false;
+    if (search) {
+      const hay = `${t.ticketNumber} ${t.subject} ${t.description} ${t.category} ${t.assignedToName} ${t.relatedCompanyName || ""} ${t.relatedContactName || ""}`.toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  });
+}
+async function createTicket(actor, body) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const now = /* @__PURE__ */ new Date();
+  const priority = body.priority || "Medium";
+  const slaHours = SLA_HOURS_BY_PRIORITY[priority] || 24;
+  const slaDueAt = new Date(now.getTime() + slaHours * 3600 * 1e3).toISOString();
+  const textBlob = `${body.subject || ""} ${body.description || ""}`;
+  const inferredSentiment = inferTicketSentiment(textBlob);
+  const category = String(body.category || "").trim() || inferTicketCategory(textBlob);
+  const assignedToId = body.assignedToId ? String(body.assignedToId) : "unassigned";
+  const assignedToName = body.assignedToName ? String(body.assignedToName) : "Unassigned";
+  let relatedCompanyId = body.relatedCompanyId ? String(body.relatedCompanyId).trim() : null;
+  let relatedCompanyName = body.relatedCompanyName ? String(body.relatedCompanyName).trim() : null;
+  let relatedContactId = body.relatedContactId ? String(body.relatedContactId).trim() : null;
+  let relatedContactName = body.relatedContactName ? String(body.relatedContactName).trim() : null;
+  if (isDbConnected()) {
+    const db = getDb();
+    if (!relatedCompanyId && relatedCompanyName) {
+      const matchedCompany = await db.company.findFirst({
+        where: { organizationId: getOrgWhere(orgId), name: { equals: relatedCompanyName, mode: "insensitive" } },
+        select: { id: true, name: true }
+      });
+      if (matchedCompany) {
+        relatedCompanyId = matchedCompany.id;
+        relatedCompanyName = matchedCompany.name;
+      }
+    }
+    if (!relatedContactId && relatedContactName) {
+      const matchedContact = await db.contact.findFirst({
+        where: { organizationId: getOrgWhere(orgId), name: { equals: relatedContactName, mode: "insensitive" } },
+        select: { id: true, name: true, companyId: true, companyName: true }
+      });
+      if (matchedContact) {
+        relatedContactId = matchedContact.id;
+        relatedContactName = matchedContact.name;
+        if (!relatedCompanyId && matchedContact.companyId) {
+          relatedCompanyId = matchedContact.companyId;
+          relatedCompanyName = relatedCompanyName || matchedContact.companyName;
+        }
+      }
+    }
+  }
+  const ticket = {
+    id: `tkt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    organizationId: orgId,
+    ticketNumber: `TKT-${Math.floor(1e3 + Math.random() * 8999)}`,
+    subject: String(body.subject).trim(),
+    description: String(body.description || "").trim(),
+    category,
+    priority,
+    status: "Open",
+    slaHours,
+    slaDueAt,
+    slaStatus: "On Track",
+    escalationLevel: 0,
+    assignedToId,
+    assignedToName,
+    relatedContactId,
+    relatedContactName,
+    relatedCompanyId,
+    relatedCompanyName,
+    relatedDealId: body.relatedDealId || null,
+    relatedDealName: body.relatedDealName || null,
+    sentiment: body.sentiment || inferredSentiment.sentiment,
+    sentimentScore: body.sentimentScore ?? inferredSentiment.score,
+    aiCategory: category,
+    resolutionHistory: [
+      {
+        id: `rh_${Date.now()}`,
+        action: "Ticket Created",
+        actorName: actor?.name || "System",
+        notes: `Priority ${priority} (${slaHours}h SLA) \u2022 Assigned to ${assignedToName}`,
+        timestamp: now.toISOString()
+      }
+    ],
+    createdAt: now.toISOString(),
+    updatedAt: now.toISOString()
+  };
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    await getDb().$executeRawUnsafe(
+      `INSERT INTO "support_tickets" (
+        "id","organization_id","ticket_number","subject","description","category","priority","status",
+        "sla_hours","sla_due_at","sla_status","escalation_level","assigned_to_id","assigned_to_name",
+        "related_contact_id","related_contact_name","related_company_id","related_company_name",
+        "related_deal_id","related_deal_name","sentiment","sentiment_score","ai_category","resolution_history",
+        "created_at","updated_at"
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24::jsonb,$25,$26)`,
+      ticket.id,
+      ticket.organizationId,
+      ticket.ticketNumber,
+      ticket.subject,
+      ticket.description,
+      ticket.category,
+      ticket.priority,
+      ticket.status,
+      ticket.slaHours,
+      ticket.slaDueAt,
+      ticket.slaStatus,
+      ticket.escalationLevel,
+      ticket.assignedToId,
+      ticket.assignedToName,
+      ticket.relatedContactId,
+      ticket.relatedContactName,
+      ticket.relatedCompanyId,
+      ticket.relatedCompanyName,
+      ticket.relatedDealId,
+      ticket.relatedDealName,
+      ticket.sentiment,
+      ticket.sentimentScore,
+      ticket.aiCategory,
+      JSON.stringify(ticket.resolutionHistory),
+      now,
+      now
+    );
+  } else {
+    getFallbackStore().tickets.unshift(ticket);
+    commitFallbackStore();
+  }
+  invalidateEnterpriseCache(orgId);
+  void recordAuditLog({
+    organizationId: orgId,
+    action: `Created Support Ticket ${ticket.ticketNumber}`,
+    actorName: actor?.name || "System",
+    actorEmail: actor?.email,
+    target: `${ticket.subject} (${ticket.priority})`,
+    status: "INFO"
+  });
+  void recordNotification({
+    organizationId: orgId,
+    title: `New Ticket ${ticket.ticketNumber}`,
+    detail: `${ticket.subject} (${ticket.priority} \u2022 ${slaHours}h SLA)`,
+    meta: `Assigned: ${ticket.assignedToName}`,
+    to: `/tickets?open=${encodeURIComponent(ticket.id)}`,
+    severity: priority === "Urgent" || priority === "High" ? "high" : "info"
+  });
+  void triggerMatchingWorkflows(orgId, "ticket.created", ticket, actor?.name);
+  return ticket;
+}
+async function getTicketRecord(orgId, ticketId) {
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    const orgIds = getOrgIds(orgId);
+    const rows = await getDb().$queryRawUnsafe(
+      `SELECT * FROM "support_tickets" WHERE "id" = $1 AND "organization_id" = ANY($2::text[]) LIMIT 1`,
+      ticketId,
+      orgIds
+    );
+    if (rows[0]) return mapTicketRow(rows[0]);
+  }
+  const found = filterByOrg(getFallbackStore().tickets, orgId).find((t) => t.id === ticketId);
+  if (!found) throw new AppError(404, "Support ticket not found.");
+  return mapTicketRow(found);
+}
+async function persistTicketUpdate(ticket) {
+  const updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+  const next = {
+    ...ticket,
+    updatedAt,
+    slaStatus: computeSlaStatus(ticket)
+  };
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    const existingRows = await getDb().$queryRawUnsafe(
+      `SELECT "id" FROM "support_tickets" WHERE "id" = $1 LIMIT 1`,
+      next.id
+    );
+    if (existingRows.length > 0) {
+      await getDb().$executeRawUnsafe(
+        `UPDATE "support_tickets" SET
+          "subject"=$2,"description"=$3,"category"=$4,"priority"=$5,"status"=$6,"sla_hours"=$7,
+          "sla_due_at"=$8,"sla_status"=$9,"escalation_level"=$10,"escalated_at"=$11,"escalation_reason"=$12,
+          "assigned_to_id"=$13,"assigned_to_name"=$14,"sentiment"=$15,"sentiment_score"=$16,"ai_category"=$17,
+          "resolution_notes"=$18,"resolved_at"=$19,"resolution_history"=$20::jsonb,"updated_at"=$21
+         WHERE "id"=$1`,
+        next.id,
+        next.subject,
+        next.description,
+        next.category,
+        next.priority,
+        next.status,
+        next.slaHours,
+        next.slaDueAt,
+        next.slaStatus,
+        next.escalationLevel,
+        next.escalatedAt ?? null,
+        next.escalationReason ?? null,
+        next.assignedToId,
+        next.assignedToName,
+        next.sentiment ?? null,
+        next.sentimentScore ?? null,
+        next.aiCategory ?? null,
+        next.resolutionNotes ?? null,
+        next.resolvedAt ?? null,
+        JSON.stringify(next.resolutionHistory),
+        new Date(updatedAt)
+      );
+    } else {
+      await getDb().$executeRawUnsafe(
+        `INSERT INTO "support_tickets" (
+          "id","organization_id","ticket_number","subject","description","category","priority","status",
+          "sla_hours","sla_due_at","sla_status","escalation_level","escalated_at","escalation_reason",
+          "assigned_to_id","assigned_to_name","sentiment","sentiment_score","ai_category",
+          "resolution_notes","resolved_at","resolution_history","created_at","updated_at"
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22::jsonb,$23,$24)`,
+        next.id,
+        next.organizationId,
+        next.ticketNumber,
+        next.subject,
+        next.description,
+        next.category,
+        next.priority,
+        next.status,
+        next.slaHours,
+        next.slaDueAt,
+        next.slaStatus,
+        next.escalationLevel,
+        next.escalatedAt ?? null,
+        next.escalationReason ?? null,
+        next.assignedToId,
+        next.assignedToName,
+        next.sentiment ?? null,
+        next.sentimentScore ?? null,
+        next.aiCategory ?? null,
+        next.resolutionNotes ?? null,
+        next.resolvedAt ?? null,
+        JSON.stringify(next.resolutionHistory),
+        new Date(next.createdAt),
+        new Date(updatedAt)
+      );
+    }
+  } else {
+    const list = getFallbackStore().tickets;
+    const idx = list.findIndex((t) => t.id === next.id);
+    if (idx !== -1) list[idx] = next;
+    commitFallbackStore();
+  }
+  invalidateEnterpriseCache(next.organizationId);
+  return next;
+}
+async function updateTicket(actor, ticketId, body) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const existing = await getTicketRecord(orgId, ticketId);
+  const nextPriority = body.priority || existing.priority;
+  const slaHours = SLA_HOURS_BY_PRIORITY[nextPriority] || existing.slaHours;
+  const history = [...existing.resolutionHistory];
+  if (body.status && body.status !== existing.status) {
+    history.push({
+      id: `rh_${Date.now()}`,
+      action: `Status -> ${body.status}`,
+      actorName: actor?.name || "Support Agent",
+      notes: body.notes,
+      timestamp: (/* @__PURE__ */ new Date()).toISOString()
+    });
+  }
+  if (body.assignedToName && body.assignedToName !== existing.assignedToName) {
+    history.push({
+      id: `rh_${Date.now() + 1}`,
+      action: `Reassigned to ${body.assignedToName}`,
+      actorName: actor?.name || "Support Agent",
+      timestamp: (/* @__PURE__ */ new Date()).toISOString()
+    });
+  }
+  return persistTicketUpdate({
+    ...existing,
+    subject: body.subject !== void 0 ? String(body.subject).trim() : existing.subject,
+    description: body.description !== void 0 ? String(body.description).trim() : existing.description,
+    category: body.category || existing.category,
+    priority: nextPriority,
+    slaHours,
+    status: body.status || existing.status,
+    assignedToId: body.assignedToId !== void 0 ? String(body.assignedToId) : existing.assignedToId,
+    assignedToName: body.assignedToName !== void 0 ? String(body.assignedToName) : existing.assignedToName,
+    resolutionHistory: history
+  });
+}
+async function escalateTicket(actor, ticketId, reason) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const existing = await getTicketRecord(orgId, ticketId);
+  const nowIso2 = (/* @__PURE__ */ new Date()).toISOString();
+  const nextLevel = existing.escalationLevel + 1;
+  const cleanReason = String(reason || "SLA escalation requested by support team.").trim();
+  const updated = await persistTicketUpdate({
+    ...existing,
+    status: "Escalated",
+    escalationLevel: nextLevel,
+    escalatedAt: nowIso2,
+    escalationReason: cleanReason,
+    resolutionHistory: [
+      ...existing.resolutionHistory,
+      {
+        id: `rh_${Date.now()}`,
+        action: `Escalated to Level ${nextLevel}`,
+        actorName: actor?.name || "Support Agent",
+        notes: cleanReason,
+        timestamp: nowIso2
+      }
+    ]
+  });
+  void recordAuditLog({
+    organizationId: orgId,
+    action: `Escalated Ticket ${updated.ticketNumber} (L${nextLevel})`,
+    actorName: actor?.name || "Support Agent",
+    actorEmail: actor?.email,
+    target: `${updated.subject} \u2014 ${cleanReason}`,
+    status: "WARN"
+  });
+  void recordNotification({
+    organizationId: orgId,
+    title: `Ticket Escalated: ${updated.ticketNumber}`,
+    detail: cleanReason,
+    meta: `Level ${nextLevel} \u2022 ${updated.priority}`,
+    to: `/tickets?open=${encodeURIComponent(updated.id)}`,
+    severity: "high"
+  });
+  return updated;
+}
+async function resolveTicket(actor, ticketId, resolutionNotes) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const existing = await getTicketRecord(orgId, ticketId);
+  const nowIso2 = (/* @__PURE__ */ new Date()).toISOString();
+  const cleanNotes = String(resolutionNotes || "Issue resolved and verified with customer.").trim();
+  const updated = await persistTicketUpdate({
+    ...existing,
+    status: "Resolved",
+    resolutionNotes: cleanNotes,
+    resolvedAt: nowIso2,
+    resolutionHistory: [
+      ...existing.resolutionHistory,
+      {
+        id: `rh_${Date.now()}`,
+        action: "Ticket Resolved",
+        actorName: actor?.name || "Support Agent",
+        notes: cleanNotes,
+        timestamp: nowIso2
+      }
+    ]
+  });
+  void recordAuditLog({
+    organizationId: orgId,
+    action: `Resolved Ticket ${updated.ticketNumber}`,
+    actorName: actor?.name || "Support Agent",
+    actorEmail: actor?.email,
+    target: updated.subject,
+    status: "SUCCESS"
+  });
+  void recordNotification({
+    organizationId: orgId,
+    title: `Ticket Resolved: ${updated.ticketNumber}`,
+    detail: updated.subject,
+    meta: `Resolved by ${actor?.name || "Support Agent"}`,
+    to: `/tickets?open=${encodeURIComponent(updated.id)}`,
+    severity: "info"
+  });
+  return updated;
+}
+async function deleteTicket(actor, ticketId) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  await getTicketRecord(orgId, ticketId);
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    await getDb().$executeRawUnsafe(`DELETE FROM "support_tickets" WHERE "id" = $1`, ticketId);
+  }
+  const store = getFallbackStore();
+  store.tickets = store.tickets.filter((t) => t.id !== ticketId);
+  commitFallbackStore();
+  invalidateEnterpriseCache(orgId);
+}
+async function getSupportAndMarketingSummary(orgId) {
+  const effectiveOrg = orgId || "org_inbox_01";
+  const cacheKey = `ent:${normalizeOrgKey(effectiveOrg)}:summary`;
+  const cached = performanceCache.get(cacheKey);
+  if (cached) return cached;
+  const [tickets, campaigns, segments] = await Promise.all([
+    listTickets(effectiveOrg, {}),
+    listCampaigns(effectiveOrg),
+    listSegments(effectiveOrg)
+  ]);
+  const openTickets = tickets.filter((t) => t.status !== "Resolved" && t.status !== "Closed").length;
+  const escalatedTickets = tickets.filter((t) => t.status === "Escalated").length;
+  const breachedTickets = tickets.filter((t) => t.slaStatus === "Breached").length;
+  const resolved = tickets.filter((t) => t.resolvedAt);
+  const avgResolutionHours = resolved.length > 0 ? Number(
+    (resolved.reduce((sum, t) => {
+      const diff = Math.max(0, new Date(t.resolvedAt).getTime() - new Date(t.createdAt).getTime());
+      return sum + diff / 36e5;
+    }, 0) / resolved.length).toFixed(1)
+  ) : 0;
+  const slaComplianceRate = tickets.length > 0 ? Math.round((tickets.length - breachedTickets) / tickets.length * 100) : 100;
+  const summary = {
+    support: {
+      totalTickets: tickets.length,
+      openTickets,
+      escalatedTickets,
+      breachedTickets,
+      resolvedTickets: resolved.length,
+      avgResolutionHours,
+      slaComplianceRate
+    },
+    marketing: {
+      totalSegments: segments.length,
+      totalSegmentedAudience: segments.reduce((s, seg) => s + (seg.matchedCount || 0), 0),
+      totalCampaigns: campaigns.length,
+      activeCampaigns: campaigns.filter((c) => c.status === "Active").length,
+      totalCampaignConversions: campaigns.reduce((s, c) => s + (c.conversionCount || 0), 0),
+      totalCampaignBudget: campaigns.reduce((s, c) => s + (c.budget || 0), 0)
+    }
+  };
+  performanceCache.set(cacheKey, summary, CACHE_TTL_MS);
+  return summary;
+}
+async function getOrgAudienceRecords(orgId, entity) {
+  if (isDbConnected()) {
+    const prisma = getDb();
+    const orgWhere = getOrgWhere(orgId);
+    if (entity === "Lead") return prisma.lead.findMany({ where: { organizationId: orgWhere, isDeleted: false } });
+    if (entity === "Contact") return prisma.contact.findMany({ where: { organizationId: orgWhere } });
+    return prisma.company.findMany({ where: { organizationId: orgWhere } });
+  }
+  const [{ MOCK_LEADS: MOCK_LEADS2 }, { MOCK_CONTACTS: MOCK_CONTACTS2 }, { MOCK_COMPANIES: MOCK_COMPANIES2 }] = await Promise.all([
+    Promise.resolve().then(() => (init_leads(), leads_exports)),
+    Promise.resolve().then(() => (init_contacts(), contacts_exports)),
+    Promise.resolve().then(() => (init_companies(), companies_exports))
+  ]);
+  const pool = entity === "Lead" ? MOCK_LEADS2 : entity === "Contact" ? MOCK_CONTACTS2 : MOCK_COMPANIES2;
+  return filterByOrg(pool, orgId);
+}
+async function evaluateCriteriaMatches(orgId, criteria) {
+  const rows = await getOrgAudienceRecords(orgId, criteria.entity || "Lead");
+  const statusFilter = String(criteria.status || "").trim();
+  const industryFilter = String(criteria.industry || "").trim().toLowerCase();
+  const sourceFilter = String(criteria.source || "").trim();
+  const search = String(criteria.searchTerm || "").trim().toLowerCase();
+  const minScore = Number(criteria.minLeadScore || 0);
+  const matched = rows.filter((item) => {
+    if (statusFilter && statusFilter !== "All" && item.status !== statusFilter) return false;
+    if (industryFilter && !String(item.industry || "").toLowerCase().includes(industryFilter)) return false;
+    if (sourceFilter && sourceFilter !== "All" && item.source !== sourceFilter) return false;
+    if (minScore > 0 && Number(item.leadScore || 0) < minScore) return false;
+    if (search) {
+      const hay = `${item.name || ""} ${item.email || ""} ${item.companyName || ""} ${item.industry || ""}`.toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  });
+  return {
+    count: matched.length,
+    sample: matched.slice(0, 15).map((m) => ({
+      id: m.id,
+      name: m.name,
+      email: m.email || "",
+      companyName: m.companyName || m.industry || "",
+      status: m.status,
+      leadScore: m.leadScore
+    }))
+  };
+}
+function mapSegmentRow(r) {
+  return {
+    id: r.id,
+    organizationId: r.organization_id ?? r.organizationId,
+    name: r.name,
+    description: r.description || "",
+    criteria: parseJsonField(r.criteria, { entity: "Lead" }),
+    matchedCount: Number(r.matched_count ?? r.matchedCount ?? 0),
+    createdByName: r.created_by_name ?? r.createdByName ?? "Marketing Team",
+    createdAt: new Date(r.created_at ?? r.createdAt ?? Date.now()).toISOString(),
+    updatedAt: new Date(r.updated_at ?? r.updatedAt ?? Date.now()).toISOString()
+  };
+}
+async function listSegments(orgId) {
+  const effectiveOrg = orgId || "org_inbox_01";
+  const cacheKey = `ent:${normalizeOrgKey(effectiveOrg)}:segments`;
+  const cached = performanceCache.get(cacheKey);
+  if (cached) return cached;
+  let result;
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    const dbRows = await getDb().$queryRawUnsafe(
+      `SELECT * FROM "marketing_segments" WHERE "organization_id" = ANY($1::text[]) ORDER BY "created_at" DESC`,
+      getOrgIds(effectiveOrg)
+    );
+    result = dbRows.length > 0 ? dbRows.map(mapSegmentRow) : filterByOrg(getFallbackStore().segments, effectiveOrg);
+  } else {
+    result = filterByOrg(getFallbackStore().segments, effectiveOrg);
+  }
+  performanceCache.set(cacheKey, result, CACHE_TTL_MS);
+  return result;
+}
+async function createSegment(actor, body) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const criteria = {
+    entity: body.criteria?.entity || "Lead",
+    ...body.criteria?.status ? { status: body.criteria.status } : {},
+    ...body.criteria?.industry ? { industry: body.criteria.industry } : {},
+    ...body.criteria?.source ? { source: body.criteria.source } : {},
+    ...body.criteria?.minLeadScore ? { minLeadScore: Number(body.criteria.minLeadScore) } : {},
+    ...body.criteria?.searchTerm ? { searchTerm: body.criteria.searchTerm } : {}
+  };
+  const evalResult = await evaluateCriteriaMatches(orgId, criteria);
+  const now = /* @__PURE__ */ new Date();
+  const segment = {
+    id: `seg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    organizationId: orgId,
+    name: String(body.name).trim(),
+    description: String(body.description || "").trim(),
+    criteria,
+    matchedCount: evalResult.count,
+    createdByName: actor?.name || "Marketing Team",
+    createdAt: now.toISOString(),
+    updatedAt: now.toISOString()
+  };
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    await getDb().$executeRawUnsafe(
+      `INSERT INTO "marketing_segments" ("id","organization_id","name","description","criteria","matched_count","created_by_name","created_at","updated_at")
+       VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9)`,
+      segment.id,
+      segment.organizationId,
+      segment.name,
+      segment.description,
+      JSON.stringify(segment.criteria),
+      segment.matchedCount,
+      segment.createdByName,
+      now,
+      now
+    );
+  } else {
+    getFallbackStore().segments.unshift(segment);
+    commitFallbackStore();
+  }
+  invalidateEnterpriseCache(orgId);
+  return segment;
+}
+async function deleteSegment(orgId, segmentId) {
+  const existing = (await listSegments(orgId)).some((s) => s.id === segmentId);
+  if (!existing) throw new AppError(404, "Customer segment not found.");
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    await getDb().$executeRawUnsafe(`DELETE FROM "marketing_segments" WHERE "id" = $1`, segmentId);
+  }
+  const store = getFallbackStore();
+  store.segments = store.segments.filter((s) => s.id !== segmentId);
+  commitFallbackStore();
+  invalidateEnterpriseCache(orgId);
+}
+function mapCampaignRow(r) {
+  return {
+    id: r.id,
+    organizationId: r.organization_id ?? r.organizationId,
+    name: r.name,
+    channel: r.channel,
+    status: r.status,
+    segmentId: r.segment_id ?? r.segmentId ?? null,
+    segmentName: r.segment_name ?? r.segmentName ?? null,
+    budget: Number(r.budget || 0),
+    audienceCount: Number(r.audience_count ?? r.audienceCount ?? 0),
+    sentCount: Number(r.sent_count ?? r.sentCount ?? 0),
+    responseCount: Number(r.response_count ?? r.responseCount ?? 0),
+    conversionCount: Number(r.conversion_count ?? r.conversionCount ?? 0),
+    startDate: r.start_date ?? r.startDate,
+    endDate: r.end_date ?? r.endDate ?? null,
+    ownerName: r.owner_name ?? r.ownerName,
+    notes: r.notes ?? null,
+    createdAt: new Date(r.created_at ?? r.createdAt ?? Date.now()).toISOString(),
+    updatedAt: new Date(r.updated_at ?? r.updatedAt ?? Date.now()).toISOString()
+  };
+}
+async function listCampaigns(orgId) {
+  const effectiveOrg = orgId || "org_inbox_01";
+  const cacheKey = `ent:${normalizeOrgKey(effectiveOrg)}:campaigns`;
+  const cached = performanceCache.get(cacheKey);
+  if (cached) return cached;
+  let result;
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    const dbRows = await getDb().$queryRawUnsafe(
+      `SELECT * FROM "marketing_campaigns" WHERE "organization_id" = ANY($1::text[]) ORDER BY "created_at" DESC`,
+      getOrgIds(effectiveOrg)
+    );
+    result = dbRows.length > 0 ? dbRows.map(mapCampaignRow) : filterByOrg(getFallbackStore().campaigns, effectiveOrg);
+  } else {
+    result = filterByOrg(getFallbackStore().campaigns, effectiveOrg);
+  }
+  performanceCache.set(cacheKey, result, CACHE_TTL_MS);
+  return result;
+}
+async function createCampaign(actor, body) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const now = /* @__PURE__ */ new Date();
+  const campaign = {
+    id: `cmp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    organizationId: orgId,
+    name: String(body.name).trim(),
+    channel: body.channel || "Email",
+    status: body.status || "Draft",
+    segmentId: body.segmentId || null,
+    segmentName: body.segmentName || null,
+    budget: Number(body.budget || 0),
+    audienceCount: Number(body.audienceCount || 0),
+    sentCount: Number(body.sentCount || 0),
+    responseCount: Number(body.responseCount || 0),
+    conversionCount: Number(body.conversionCount || 0),
+    startDate: body.startDate || now.toISOString().split("T")[0],
+    endDate: body.endDate || null,
+    ownerName: actor?.name || "Marketing Team",
+    notes: body.notes || null,
+    createdAt: now.toISOString(),
+    updatedAt: now.toISOString()
+  };
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    await getDb().$executeRawUnsafe(
+      `INSERT INTO "marketing_campaigns" (
+        "id","organization_id","name","channel","status","segment_id","segment_name","budget",
+        "audience_count","sent_count","response_count","conversion_count","start_date","end_date",
+        "owner_name","notes","created_at","updated_at"
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
+      campaign.id,
+      campaign.organizationId,
+      campaign.name,
+      campaign.channel,
+      campaign.status,
+      campaign.segmentId,
+      campaign.segmentName,
+      campaign.budget,
+      campaign.audienceCount,
+      campaign.sentCount,
+      campaign.responseCount,
+      campaign.conversionCount,
+      campaign.startDate,
+      campaign.endDate,
+      campaign.ownerName,
+      campaign.notes,
+      now,
+      now
+    );
+  } else {
+    getFallbackStore().campaigns.unshift(campaign);
+    commitFallbackStore();
+  }
+  invalidateEnterpriseCache(orgId);
+  if (campaign.status === "Active") {
+    void recordNotification({
+      organizationId: orgId,
+      title: `Campaign Launched: ${campaign.name}`,
+      detail: `${campaign.channel} \u2022 ${campaign.audienceCount} contacts`,
+      meta: campaign.segmentName || "Marketing",
+      to: `/marketing?tab=campaigns&open=${encodeURIComponent(campaign.id)}`,
+      severity: "info"
+    });
+    void triggerMatchingWorkflows(orgId, "campaign.launched", campaign, actor?.name);
+  }
+  return campaign;
+}
+async function updateCampaign(actor, campaignId, body) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const existing = (await listCampaigns(orgId)).find((c) => c.id === campaignId);
+  if (!existing) throw new AppError(404, "Campaign not found.");
+  const updated = {
+    ...existing,
+    ...body,
+    id: existing.id,
+    organizationId: existing.organizationId,
+    budget: body.budget !== void 0 ? Number(body.budget) : existing.budget,
+    audienceCount: body.audienceCount !== void 0 ? Number(body.audienceCount) : existing.audienceCount,
+    sentCount: body.sentCount !== void 0 ? Number(body.sentCount) : existing.sentCount,
+    responseCount: body.responseCount !== void 0 ? Number(body.responseCount) : existing.responseCount,
+    conversionCount: body.conversionCount !== void 0 ? Number(body.conversionCount) : existing.conversionCount,
+    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    const found = await getDb().$queryRawUnsafe(
+      `SELECT "id" FROM "marketing_campaigns" WHERE "id" = $1 LIMIT 1`,
+      updated.id
+    );
+    if (found.length > 0) {
+      await getDb().$executeRawUnsafe(
+        `UPDATE "marketing_campaigns" SET "name"=$2,"channel"=$3,"status"=$4,"budget"=$5,"audience_count"=$6,"sent_count"=$7,"response_count"=$8,"conversion_count"=$9,"updated_at"=$10 WHERE "id"=$1`,
+        updated.id,
+        updated.name,
+        updated.channel,
+        updated.status,
+        updated.budget,
+        updated.audienceCount,
+        updated.sentCount,
+        updated.responseCount,
+        updated.conversionCount,
+        new Date(updated.updatedAt)
+      );
+    }
+  } else {
+    const store = getFallbackStore();
+    const idx = store.campaigns.findIndex((c) => c.id === updated.id);
+    if (idx !== -1) store.campaigns[idx] = updated;
+    commitFallbackStore();
+  }
+  invalidateEnterpriseCache(orgId);
+  return updated;
+}
+async function deleteCampaign(orgId, campaignId) {
+  if (!(await listCampaigns(orgId)).some((c) => c.id === campaignId)) {
+    throw new AppError(404, "Campaign not found.");
+  }
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    await getDb().$executeRawUnsafe(`DELETE FROM "marketing_campaigns" WHERE "id" = $1`, campaignId);
+  }
+  const store = getFallbackStore();
+  store.campaigns = store.campaigns.filter((c) => c.id !== campaignId);
+  commitFallbackStore();
+  invalidateEnterpriseCache(orgId);
+}
+function mapWorkflowRow(r) {
+  return {
+    id: r.id,
+    organizationId: r.organization_id ?? r.organizationId,
+    name: r.name,
+    description: r.description || "",
+    trigger: r.trigger,
+    conditionField: r.condition_field ?? r.conditionField ?? null,
+    conditionOperator: r.condition_operator ?? r.conditionOperator ?? null,
+    conditionValue: r.condition_value ?? r.conditionValue ?? null,
+    actionType: r.action_type ?? r.actionType,
+    actionConfig: parseJsonField(r.action_config ?? r.actionConfig, {}),
+    enabled: Boolean(r.enabled),
+    runCount: Number(r.run_count ?? r.runCount ?? 0),
+    lastRunAt: r.last_run_at ?? r.lastRunAt ?? null,
+    createdAt: new Date(r.created_at ?? r.createdAt ?? Date.now()).toISOString(),
+    updatedAt: new Date(r.updated_at ?? r.updatedAt ?? Date.now()).toISOString()
+  };
+}
+async function listWorkflows(orgId) {
+  const effectiveOrg = orgId || "org_inbox_01";
+  const cacheKey = `ent:${normalizeOrgKey(effectiveOrg)}:workflows`;
+  const cached = performanceCache.get(cacheKey);
+  if (cached) return cached;
+  let result;
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    const dbRows = await getDb().$queryRawUnsafe(
+      `SELECT * FROM "workflow_rules" WHERE "organization_id" = ANY($1::text[]) ORDER BY "created_at" DESC`,
+      getOrgIds(effectiveOrg)
+    );
+    result = dbRows.length > 0 ? dbRows.map(mapWorkflowRow) : filterByOrg(getFallbackStore().workflows, effectiveOrg);
+  } else {
+    result = filterByOrg(getFallbackStore().workflows, effectiveOrg);
+  }
+  performanceCache.set(cacheKey, result, CACHE_TTL_MS);
+  return result;
+}
+async function createWorkflow(actor, body) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const now = /* @__PURE__ */ new Date();
+  const wf = {
+    id: `wf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    organizationId: orgId,
+    name: String(body.name).trim(),
+    description: String(body.description || "").trim(),
+    trigger: body.trigger,
+    conditionField: body.conditionField || null,
+    conditionOperator: body.conditionOperator || null,
+    conditionValue: body.conditionValue !== void 0 ? String(body.conditionValue) : null,
+    actionType: body.actionType,
+    actionConfig: body.actionConfig && typeof body.actionConfig === "object" ? body.actionConfig : {},
+    enabled: body.enabled !== false,
+    runCount: 0,
+    lastRunAt: null,
+    createdAt: now.toISOString(),
+    updatedAt: now.toISOString()
+  };
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    await getDb().$executeRawUnsafe(
+      `INSERT INTO "workflow_rules" (
+        "id","organization_id","name","description","trigger","condition_field","condition_operator",
+        "condition_value","action_type","action_config","enabled","run_count","created_at","updated_at"
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12,$13,$14)`,
+      wf.id,
+      wf.organizationId,
+      wf.name,
+      wf.description,
+      wf.trigger,
+      wf.conditionField,
+      wf.conditionOperator,
+      wf.conditionValue,
+      wf.actionType,
+      JSON.stringify(wf.actionConfig),
+      wf.enabled,
+      wf.runCount,
+      now,
+      now
+    );
+  } else {
+    getFallbackStore().workflows.unshift(wf);
+    commitFallbackStore();
+  }
+  invalidateEnterpriseCache(orgId);
+  return wf;
+}
+async function updateWorkflow(actor, workflowId, body) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const existing = (await listWorkflows(orgId)).find((w) => w.id === workflowId);
+  if (!existing) throw new AppError(404, "Workflow rule not found.");
+  const updated = {
+    ...existing,
+    ...body,
+    id: existing.id,
+    organizationId: existing.organizationId,
+    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    const found = await getDb().$queryRawUnsafe(
+      `SELECT "id" FROM "workflow_rules" WHERE "id" = $1 LIMIT 1`,
+      updated.id
+    );
+    if (found.length > 0) {
+      await getDb().$executeRawUnsafe(
+        `UPDATE "workflow_rules" SET "name"=$2,"description"=$3,"enabled"=$4,"run_count"=$5,"last_run_at"=$6,"updated_at"=$7 WHERE "id"=$1`,
+        updated.id,
+        updated.name,
+        updated.description,
+        updated.enabled,
+        updated.runCount,
+        updated.lastRunAt ?? null,
+        new Date(updated.updatedAt)
+      );
+    }
+  } else {
+    const store = getFallbackStore();
+    const idx = store.workflows.findIndex((w) => w.id === updated.id);
+    if (idx !== -1) store.workflows[idx] = updated;
+    commitFallbackStore();
+  }
+  invalidateEnterpriseCache(orgId);
+  return updated;
+}
+async function deleteWorkflow(orgId, workflowId) {
+  if (!(await listWorkflows(orgId)).some((w) => w.id === workflowId)) {
+    throw new AppError(404, "Workflow rule not found.");
+  }
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    await getDb().$executeRawUnsafe(`DELETE FROM "workflow_rules" WHERE "id" = $1`, workflowId);
+  }
+  const store = getFallbackStore();
+  store.workflows = store.workflows.filter((w) => w.id !== workflowId);
+  commitFallbackStore();
+  invalidateEnterpriseCache(orgId);
+}
+function matchesWorkflowCondition(wf, payload) {
+  if (!wf.conditionField || !wf.conditionValue) return true;
+  const actual = payload?.[wf.conditionField];
+  if (actual === void 0 || actual === null) return false;
+  if (wf.conditionOperator === "gte") return Number(actual) >= Number(wf.conditionValue);
+  if (wf.conditionOperator === "contains") {
+    return String(actual).toLowerCase().includes(String(wf.conditionValue).toLowerCase());
+  }
+  return String(actual).toLowerCase() === String(wf.conditionValue).toLowerCase();
+}
+async function executeWorkflowRule(actor, workflowId, samplePayload = {}) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const wf = (await listWorkflows(orgId)).find((w) => w.id === workflowId);
+  if (!wf) throw new AppError(404, "Workflow rule not found.");
+  const nowIso2 = (/* @__PURE__ */ new Date()).toISOString();
+  const nextRunCount = wf.runCount + 1;
+  await updateWorkflow(actor, wf.id, { runCount: nextRunCount, lastRunAt: nowIso2 });
+  if (wf.actionType === "create_task" && isDbConnected()) {
+    const due = new Date(Date.now() + 864e5).toISOString().split("T")[0];
+    await getDb().task.create({
+      data: {
+        id: `tsk_wf_${Date.now()}`,
+        organizationId: orgId,
+        title: wf.actionConfig?.title || `Automated Follow-up: ${wf.name}`,
+        description: wf.actionConfig?.message || `Auto-generated by workflow "${wf.name}"`,
+        dueDate: due,
+        priority: "High",
+        status: "Pending",
+        assignedToId: actor?.id || "usr_1",
+        assignedToName: actor?.name || "Automation Engine",
+        relatedEntityName: samplePayload?.name || samplePayload?.subject || void 0
+      }
+    }).catch(() => {
+    });
+  } else if (wf.actionType === "fire_webhook") {
+    const hooks = (await listWebhooks(orgId)).filter((h) => h.enabled);
+    for (const hook of hooks.slice(0, 3)) {
+      await updateWebhook(actor, hook.id, {
+        lastDeliveryStatus: `200 OK (Workflow: ${wf.name})`,
+        lastDeliveryAt: nowIso2
+      }).catch(() => {
+      });
+    }
+  } else if (wf.actionType === "escalate_ticket" && samplePayload?.id) {
+    await escalateTicket(actor, String(samplePayload.id), `Auto-escalated by workflow "${wf.name}"`).catch(() => {
+    });
+  }
+  const actionTitle = wf.actionConfig?.title || `Workflow Executed: ${wf.name}`;
+  const actionDetail = wf.actionConfig?.message || `${wf.actionType} triggered for ${wf.trigger}${samplePayload?.subject ? ` (${samplePayload.subject})` : ""}`;
+  void recordNotification({
+    organizationId: orgId,
+    title: actionTitle,
+    detail: actionDetail,
+    meta: `Automation #${nextRunCount}`,
+    to: `/automation?open=${encodeURIComponent(wf.id)}`,
+    severity: "info"
+  });
+  void recordAuditLog({
+    organizationId: orgId,
+    action: `Executed Workflow "${wf.name}"`,
+    actorName: actor?.name || "Automation Engine",
+    target: `${wf.trigger} -> ${wf.actionType}`,
+    status: "SUCCESS"
+  });
+  return { workflowId: wf.id, runCount: nextRunCount, lastRunAt: nowIso2, status: "Executed" };
+}
+async function triggerMatchingWorkflows(orgId, trigger, payload, actorName) {
+  try {
+    const workflows = (await listWorkflows(orgId)).filter(
+      (wf) => wf.enabled && wf.trigger === trigger && matchesWorkflowCondition(wf, payload)
+    );
+    for (const wf of workflows) {
+      await executeWorkflowRule({ organizationId: orgId, name: actorName || "Automation Engine" }, wf.id, payload);
+    }
+  } catch {
+  }
+}
+function mapApiKeyRow(r) {
+  return {
+    id: r.id,
+    organizationId: r.organization_id ?? r.organizationId,
+    name: r.name,
+    prefix: r.prefix,
+    scopes: parseJsonField(r.scopes, []),
+    createdByName: r.created_by_name ?? r.createdByName,
+    lastUsedAt: r.last_used_at ?? r.lastUsedAt ?? null,
+    createdAt: new Date(r.created_at ?? r.createdAt ?? Date.now()).toISOString()
+  };
+}
+async function listApiKeys(orgId) {
+  const effectiveOrg = orgId || "org_inbox_01";
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    const dbRows = await getDb().$queryRawUnsafe(
+      `SELECT * FROM "api_keys" WHERE "organization_id" = ANY($1::text[]) ORDER BY "created_at" DESC`,
+      getOrgIds(effectiveOrg)
+    );
+    return dbRows.length > 0 ? dbRows.map(mapApiKeyRow) : filterByOrg(getFallbackStore().apiKeys, effectiveOrg).map(({ keyHash: _h, ...safe }) => safe);
+  }
+  return filterByOrg(getFallbackStore().apiKeys, effectiveOrg).map(({ keyHash: _h, ...safe }) => safe);
+}
+async function createApiKey(actor, body) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const rawSecret = `ibx_live_${crypto2.randomBytes(20).toString("hex")}`;
+  const prefix = `${rawSecret.slice(0, 14)}...`;
+  const keyHash = crypto2.createHash("sha256").update(rawSecret).digest("hex");
+  const now = /* @__PURE__ */ new Date();
+  const record = {
+    id: `key_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    organizationId: orgId,
+    name: String(body.name).trim(),
+    prefix,
+    keyHash,
+    scopes: Array.isArray(body.scopes) && body.scopes.length > 0 ? body.scopes : ["leads:read", "contacts:read"],
+    createdByName: actor?.name || "Administrator",
+    lastUsedAt: null,
+    createdAt: now.toISOString()
+  };
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    await getDb().$executeRawUnsafe(
+      `INSERT INTO "api_keys" ("id","organization_id","name","prefix","key_hash","scopes","created_by_name","created_at")
+       VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8)`,
+      record.id,
+      record.organizationId,
+      record.name,
+      record.prefix,
+      record.keyHash,
+      JSON.stringify(record.scopes),
+      record.createdByName,
+      now
+    );
+  } else {
+    getFallbackStore().apiKeys.unshift(record);
+    commitFallbackStore();
+  }
+  void recordAuditLog({
+    organizationId: orgId,
+    action: "Generated API Key",
+    actorName: actor?.name || "Administrator",
+    actorEmail: actor?.email,
+    target: `${record.name} (${prefix})`,
+    status: "WARN"
+  });
+  const { keyHash: _h, ...safe } = record;
+  return { ...safe, rawKey: rawSecret };
+}
+async function verifyApiKeyToken(rawKey) {
+  if (!rawKey || !rawKey.startsWith("ibx_live_")) return null;
+  const keyHash = crypto2.createHash("sha256").update(rawKey.trim()).digest("hex");
+  const nowIso2 = (/* @__PURE__ */ new Date()).toISOString();
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    const rows = await getDb().$queryRawUnsafe(
+      `SELECT "id","organization_id","name" FROM "api_keys" WHERE "key_hash" = $1 LIMIT 1`,
+      keyHash
+    );
+    if (rows[0]) {
+      void getDb().$executeRawUnsafe(`UPDATE "api_keys" SET "last_used_at" = $2 WHERE "id" = $1`, rows[0].id, nowIso2).catch(() => {
+      });
+      return { organizationId: rows[0].organization_id, name: rows[0].name };
+    }
+  }
+  const localKey = getFallbackStore().apiKeys.find((k) => k.keyHash === keyHash);
+  if (localKey) {
+    localKey.lastUsedAt = nowIso2;
+    commitFallbackStore();
+    return { organizationId: localKey.organizationId, name: localKey.name };
+  }
+  return null;
+}
+async function revokeApiKey(actor, keyId) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const existing = (await listApiKeys(orgId)).find((k) => k.id === keyId);
+  if (!existing) throw new AppError(404, "API key not found.");
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    await getDb().$executeRawUnsafe(`DELETE FROM "api_keys" WHERE "id" = $1`, keyId);
+  }
+  const store = getFallbackStore();
+  store.apiKeys = store.apiKeys.filter((k) => k.id !== keyId);
+  commitFallbackStore();
+  void recordAuditLog({
+    organizationId: orgId,
+    action: "Revoked API Key",
+    actorName: actor?.name || "Administrator",
+    actorEmail: actor?.email,
+    target: `${existing.name} (${existing.prefix})`,
+    status: "WARN"
+  });
+}
+function mapWebhookRow(r) {
+  return {
+    id: r.id,
+    organizationId: r.organization_id ?? r.organizationId,
+    name: r.name,
+    url: r.url,
+    events: parseJsonField(r.events, []),
+    secretPreview: r.secret_preview ?? r.secretPreview,
+    enabled: Boolean(r.enabled),
+    lastDeliveryStatus: r.last_delivery_status ?? r.lastDeliveryStatus ?? null,
+    lastDeliveryAt: r.last_delivery_at ?? r.lastDeliveryAt ?? null,
+    createdAt: new Date(r.created_at ?? r.createdAt ?? Date.now()).toISOString()
+  };
+}
+async function listWebhooks(orgId) {
+  const effectiveOrg = orgId || "org_inbox_01";
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    const dbRows = await getDb().$queryRawUnsafe(
+      `SELECT * FROM "webhook_endpoints" WHERE "organization_id" = ANY($1::text[]) ORDER BY "created_at" DESC`,
+      getOrgIds(effectiveOrg)
+    );
+    return dbRows.length > 0 ? dbRows.map(mapWebhookRow) : filterByOrg(getFallbackStore().webhooks, effectiveOrg);
+  }
+  return filterByOrg(getFallbackStore().webhooks, effectiveOrg);
+}
+async function createWebhook(actor, body) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const now = /* @__PURE__ */ new Date();
+  const wh = {
+    id: `wh_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    organizationId: orgId,
+    name: String(body.name).trim(),
+    url: String(body.url).trim(),
+    events: Array.isArray(body.events) && body.events.length > 0 ? body.events : ["lead.created", "deal.stage_changed"],
+    secretPreview: `whsec_****${crypto2.randomBytes(2).toString("hex")}`,
+    enabled: body.enabled !== false,
+    lastDeliveryStatus: "Pending",
+    lastDeliveryAt: null,
+    createdAt: now.toISOString()
+  };
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    await getDb().$executeRawUnsafe(
+      `INSERT INTO "webhook_endpoints" ("id","organization_id","name","url","events","secret_preview","enabled","last_delivery_status","created_at")
+       VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9)`,
+      wh.id,
+      wh.organizationId,
+      wh.name,
+      wh.url,
+      JSON.stringify(wh.events),
+      wh.secretPreview,
+      wh.enabled,
+      wh.lastDeliveryStatus,
+      now
+    );
+  } else {
+    getFallbackStore().webhooks.unshift(wh);
+    commitFallbackStore();
+  }
+  return wh;
+}
+async function updateWebhook(actor, webhookId, body) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const existing = (await listWebhooks(orgId)).find((w) => w.id === webhookId);
+  if (!existing) throw new AppError(404, "Webhook endpoint not found.");
+  const updated = { ...existing, ...body, id: existing.id, organizationId: existing.organizationId };
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    await getDb().$executeRawUnsafe(
+      `UPDATE "webhook_endpoints" SET "enabled"=$2,"last_delivery_status"=$3,"last_delivery_at"=$4 WHERE "id"=$1`,
+      updated.id,
+      updated.enabled,
+      updated.lastDeliveryStatus ?? null,
+      updated.lastDeliveryAt ?? null
+    );
+  } else {
+    const store = getFallbackStore();
+    const idx = store.webhooks.findIndex((w) => w.id === updated.id);
+    if (idx !== -1) store.webhooks[idx] = updated;
+    commitFallbackStore();
+  }
+  return updated;
+}
+async function deleteWebhook(orgId, webhookId) {
+  if (!(await listWebhooks(orgId)).some((w) => w.id === webhookId)) {
+    throw new AppError(404, "Webhook endpoint not found.");
+  }
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    await getDb().$executeRawUnsafe(`DELETE FROM "webhook_endpoints" WHERE "id" = $1`, webhookId);
+  }
+  const store = getFallbackStore();
+  store.webhooks = store.webhooks.filter((w) => w.id !== webhookId);
+  commitFallbackStore();
+}
+async function testWebhook(actor, webhookId) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const wh = (await listWebhooks(orgId)).find((w) => w.id === webhookId);
+  if (!wh) throw new AppError(404, "Webhook endpoint not found.");
+  const nowIso2 = (/* @__PURE__ */ new Date()).toISOString();
+  const status = "200 OK (Simulated Sandbox Ping)";
+  const updated = await updateWebhook(actor, webhookId, { lastDeliveryStatus: status, lastDeliveryAt: nowIso2 });
+  return { webhook: updated, status };
+}
+function mapKnowledgeRow(r) {
+  return {
+    id: r.id,
+    organizationId: r.organization_id ?? r.organizationId,
+    title: r.title,
+    category: r.category,
+    content: r.content,
+    tags: parseJsonField(r.tags, []),
+    status: r.status === "Draft" ? "Draft" : "Published",
+    authorName: r.author_name ?? r.authorName,
+    views: Number(r.views || 0),
+    createdAt: new Date(r.created_at ?? r.createdAt ?? Date.now()).toISOString(),
+    updatedAt: new Date(r.updated_at ?? r.updatedAt ?? Date.now()).toISOString()
+  };
+}
+async function listKnowledgeArticles(orgId, search, category) {
+  const effectiveOrg = orgId || "org_inbox_01";
+  const cacheKey = `ent:${normalizeOrgKey(effectiveOrg)}:kb`;
+  let articles = performanceCache.get(cacheKey);
+  if (!articles) {
+    if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+      const dbRows = await getDb().$queryRawUnsafe(
+        `SELECT * FROM "knowledge_articles" WHERE "organization_id" = ANY($1::text[]) ORDER BY "updated_at" DESC`,
+        getOrgIds(effectiveOrg)
+      );
+      articles = dbRows.length > 0 ? dbRows.map(mapKnowledgeRow) : filterByOrg(getFallbackStore().knowledge, effectiveOrg);
+    } else {
+      articles = filterByOrg(getFallbackStore().knowledge, effectiveOrg);
+    }
+    performanceCache.set(cacheKey, articles, CACHE_TTL_MS);
+  }
+  const q = String(search || "").trim().toLowerCase();
+  const cat = String(category || "").trim();
+  return articles.filter((a) => {
+    if (cat && cat !== "All" && a.category !== cat) return false;
+    if (q) {
+      const hay = `${a.title} ${a.category} ${a.content} ${a.tags.join(" ")}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+async function createKnowledgeArticle(actor, body) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const now = /* @__PURE__ */ new Date();
+  const article = {
+    id: `kb_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    organizationId: orgId,
+    title: String(body.title).trim(),
+    category: String(body.category || "General").trim(),
+    content: String(body.content).trim(),
+    tags: Array.isArray(body.tags) ? body.tags.map((t) => String(t).trim()).filter(Boolean) : String(body.tags || "").split(",").map((t) => t.trim()).filter(Boolean),
+    status: body.status === "Draft" ? "Draft" : "Published",
+    authorName: actor?.name || "Knowledge Editor",
+    views: 0,
+    createdAt: now.toISOString(),
+    updatedAt: now.toISOString()
+  };
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    await getDb().$executeRawUnsafe(
+      `INSERT INTO "knowledge_articles" ("id","organization_id","title","category","content","tags","status","author_name","views","created_at","updated_at")
+       VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11)`,
+      article.id,
+      article.organizationId,
+      article.title,
+      article.category,
+      article.content,
+      JSON.stringify(article.tags),
+      article.status,
+      article.authorName,
+      article.views,
+      now,
+      now
+    );
+  } else {
+    getFallbackStore().knowledge.unshift(article);
+    commitFallbackStore();
+  }
+  invalidateEnterpriseCache(orgId);
+  if (article.status === "Published") {
+    void recordNotification({
+      organizationId: orgId,
+      title: `KB Published: ${article.title}`,
+      detail: article.category,
+      meta: `By ${article.authorName}`,
+      to: `/knowledge?open=${encodeURIComponent(article.id)}`,
+      severity: "info"
+    });
+  }
+  return article;
+}
+async function updateKnowledgeArticle(actor, articleId, body) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  const existing = (await listKnowledgeArticles(orgId)).find((a) => a.id === articleId);
+  if (!existing) throw new AppError(404, "Knowledge article not found.");
+  const updated = {
+    ...existing,
+    title: body.title !== void 0 ? String(body.title).trim() : existing.title,
+    category: body.category !== void 0 ? String(body.category).trim() : existing.category,
+    content: body.content !== void 0 ? String(body.content).trim() : existing.content,
+    tags: Array.isArray(body.tags) ? body.tags : existing.tags,
+    status: body.status || existing.status,
+    views: body.incrementView ? existing.views + 1 : existing.views,
+    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    await getDb().$executeRawUnsafe(
+      `UPDATE "knowledge_articles" SET "title"=$2,"category"=$3,"content"=$4,"tags"=$5::jsonb,"status"=$6,"views"=$7,"updated_at"=$8 WHERE "id"=$1`,
+      updated.id,
+      updated.title,
+      updated.category,
+      updated.content,
+      JSON.stringify(updated.tags),
+      updated.status,
+      updated.views,
+      new Date(updated.updatedAt)
+    );
+  } else {
+    const store = getFallbackStore();
+    const idx = store.knowledge.findIndex((a) => a.id === updated.id);
+    if (idx !== -1) store.knowledge[idx] = updated;
+    commitFallbackStore();
+  }
+  invalidateEnterpriseCache(orgId);
+  return updated;
+}
+async function deleteKnowledgeArticle(orgId, articleId) {
+  if (!(await listKnowledgeArticles(orgId)).some((a) => a.id === articleId)) {
+    throw new AppError(404, "Knowledge article not found.");
+  }
+  if (isDbConnected() && await ensureEnterpriseTablesReady()) {
+    await getDb().$executeRawUnsafe(`DELETE FROM "knowledge_articles" WHERE "id" = $1`, articleId);
+  }
+  const store = getFallbackStore();
+  store.knowledge = store.knowledge.filter((a) => a.id !== articleId);
+  commitFallbackStore();
+  invalidateEnterpriseCache(orgId);
+}
+async function executeBulkImport(actor, entity, records) {
+  const orgId = actor?.organizationId || "org_inbox_01";
+  if (!Array.isArray(records) || records.length === 0) {
+    throw new AppError(400, "No records provided for bulk import.");
+  }
+  const bounded = records.slice(0, 500);
+  const errors = [];
+  const createdIds = [];
+  for (let i = 0; i < bounded.length; i++) {
+    const row = bounded[i] || {};
+    const name = String(row.name || "").trim();
+    if (name.length < 2) {
+      errors.push({ row: i + 1, reason: "Missing or invalid name" });
+      continue;
+    }
+    if (entity === "Lead") {
+      const email = String(row.email || "").trim().toLowerCase();
+      const companyName = String(row.companyName || row.company || "Inbound Account").trim();
+      const phone = String(row.phone || "0000000000").trim();
+      if (!email.includes("@")) {
+        errors.push({ row: i + 1, reason: "Invalid email address" });
+        continue;
+      }
+      const id = `ld_imp_${Date.now()}_${i}`;
+      if (isDbConnected()) {
+        await getDb().lead.create({
+          data: {
+            id,
+            organizationId: orgId,
+            name,
+            companyName,
+            email,
+            phone: phone.length >= 7 ? phone : "0000000000",
+            source: String(row.source || "Other"),
+            status: String(row.status || "New"),
+            leadScore: Math.min(100, Math.max(0, Number(row.leadScore || 55))),
+            estimatedValue: Math.max(0, Number(row.estimatedValue || 0)),
+            ownerId: actor?.id || "usr_1",
+            ownerName: actor?.name || "Bulk Importer"
+          }
+        });
+      }
+      createdIds.push(id);
+    } else if (entity === "Contact") {
+      const email = String(row.email || "").trim().toLowerCase();
+      if (!email.includes("@")) {
+        errors.push({ row: i + 1, reason: "Invalid contact email" });
+        continue;
+      }
+      const id = `cnt_imp_${Date.now()}_${i}`;
+      const companyName = String(row.companyName || row.company || "General Account").trim();
+      let companyId = String(row.companyId || "").trim();
+      if (!companyId && isDbConnected()) {
+        const matchedCompany = await getDb().company.findFirst({
+          where: { organizationId: getOrgWhere(orgId), name: { equals: companyName, mode: "insensitive" } },
+          select: { id: true }
+        });
+        companyId = matchedCompany?.id || `cmp_auto_${i}`;
+      }
+      if (!companyId) companyId = `cmp_auto_${i}`;
+      if (isDbConnected()) {
+        await getDb().contact.create({
+          data: {
+            id,
+            organizationId: orgId,
+            name,
+            email,
+            phone: String(row.phone || ""),
+            companyId,
+            companyName,
+            jobTitle: String(row.jobTitle || row.title || ""),
+            status: "Active",
+            ownerId: actor?.id || "usr_1",
+            ownerName: actor?.name || "Bulk Importer"
+          }
+        });
+      }
+      createdIds.push(id);
+    } else if (entity === "Company") {
+      const id = `cmp_imp_${Date.now()}_${i}`;
+      if (isDbConnected()) {
+        await getDb().company.create({
+          data: {
+            id,
+            organizationId: orgId,
+            name,
+            industry: String(row.industry || "Technology"),
+            website: String(row.website || ""),
+            phone: String(row.phone || ""),
+            email: String(row.email || ""),
+            location: String(row.location || ""),
+            status: String(row.status || "Prospect"),
+            ownerId: actor?.id || "usr_1",
+            ownerName: actor?.name || "Bulk Importer"
+          }
+        });
+      }
+      createdIds.push(id);
+    }
+  }
+  invalidateEnterpriseCache(orgId);
+  void recordAuditLog({
+    organizationId: orgId,
+    action: `Bulk Imported ${createdIds.length} ${entity} Records`,
+    actorName: actor?.name || "Importer",
+    actorEmail: actor?.email,
+    target: `${createdIds.length} imported, ${errors.length} skipped`,
+    status: errors.length > 0 ? "WARN" : "SUCCESS"
+  });
+  return {
+    entity,
+    importedCount: createdIds.length,
+    skippedCount: errors.length,
+    createdIds,
+    errors: errors.slice(0, 20)
+  };
+}
+
+// server/middleware/auth.ts
+var BUILTIN_TENANT_IDS = /* @__PURE__ */ new Set([
+  "org_inbox_01",
+  "org_apex_02",
+  "org_starlight_03"
+]);
+function mapLeanSafeUser(raw) {
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  return {
+    id: raw.id,
+    organizationId: raw.organizationId,
+    name: raw.name,
+    email: raw.email,
+    role: raw.role,
+    department: raw.department,
+    phone: raw.phone,
+    avatarUrl: raw.avatarUrl,
+    status: raw.status,
+    createdAt: raw.createdAt ? new Date(raw.createdAt).toISOString() : now,
+    updatedAt: raw.updatedAt ? new Date(raw.updatedAt).toISOString() : now
+  };
+}
+async function authenticateToken(req, res, next) {
+  const authHeader = req.headers["authorization"];
+  const token = authHeader && authHeader.startsWith("Bearer ") ? authHeader.substring(7) : null;
+  const apiKeyHeader = typeof req.headers["x-api-key"] === "string" ? req.headers["x-api-key"].trim() : "";
+  if (!token && apiKeyHeader) {
+    const matchedKey = await verifyApiKeyToken(apiKeyHeader);
+    if (matchedKey) {
+      req.user = {
+        id: `apikey:${matchedKey.name}`,
+        organizationId: matchedKey.organizationId,
+        name: `API Key (${matchedKey.name})`,
+        email: "api-integration@inboxinfotech.com",
+        role: "Admin",
+        status: "Active",
+        createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+        updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+      };
+      next();
+      return;
+    }
+  }
+  if (!token) {
+    res.status(401).json({
+      success: false,
+      message: "Access denied: No authentication token provided."
+    });
+    return;
+  }
+  try {
+    const decoded = jwt.verify(token, config.jwtSecret);
+    const userCacheKey = `auth:user:id:${decoded.id}`;
+    let safeUser = performanceCache.get(userCacheKey) || null;
+    if (!safeUser && isDbConnected()) {
+      const dbUser = await getDb().user.findUnique({
+        where: { id: decoded.id },
+        select: safeUserSelect
+      });
+      if (dbUser && dbUser.status === "Active") {
+        safeUser = mapLeanSafeUser(dbUser);
+        performanceCache.set(userCacheKey, safeUser, 6e4);
+      }
+    }
+    if (!safeUser) {
+      const userRecord = usersDb.findById(decoded.id);
+      if (userRecord && userRecord.status === "Active") {
+        safeUser = usersDb.toSafeUser(userRecord);
+        performanceCache.set(userCacheKey, safeUser, 6e4);
+      }
+    }
+    if (!safeUser) {
+      res.status(401).json({
+        success: false,
+        message: "Invalid session: User account is inactive or not found."
+      });
+      return;
+    }
+    safeUser = {
+      ...safeUser,
+      role: resolveEffectiveRole(safeUser.email, safeUser.role)
+    };
+    const requestedOrgHeader = req.headers["x-organization-id"];
+    const requestedOrgId = typeof requestedOrgHeader === "string" && requestedOrgHeader.trim() ? requestedOrgHeader.trim() : void 0;
+    if (requestedOrgId && requestedOrgId !== safeUser.organizationId && safeUser.role === "Super Admin") {
+      let allowed = BUILTIN_TENANT_IDS.has(requestedOrgId);
+      if (!allowed && isDbConnected()) {
+        const orgCacheKey = `auth:org:exists:${requestedOrgId}`;
+        const cachedExists = performanceCache.get(orgCacheKey);
+        if (cachedExists !== void 0) {
+          allowed = cachedExists;
+        } else {
+          const orgRow = await getDb().organization.findUnique({
+            where: { id: requestedOrgId },
+            select: { id: true }
+          });
+          allowed = Boolean(orgRow);
+          performanceCache.set(orgCacheKey, allowed, 12e4);
+        }
+      }
+      if (allowed) {
+        safeUser = { ...safeUser, organizationId: requestedOrgId };
+      }
+    }
+    req.user = safeUser;
+    req.tokenPayload = decoded;
+    next();
+  } catch (err) {
+    if (err.name === "TokenExpiredError") {
+      res.status(401).json({
+        success: false,
+        message: "Authentication token has expired. Please log in again."
+      });
+      return;
+    }
+    res.status(401).json({
+      success: false,
+      message: "Invalid authentication token."
+    });
+  }
+}
+function requireRole(...allowedRoles) {
+  return (req, res, next) => {
+    if (!req.user) {
+      res.status(401).json({
+        success: false,
+        message: "Authentication required."
+      });
+      return;
+    }
+    if (!allowedRoles.includes(req.user.role)) {
+      res.status(403).json({
+        success: false,
+        message: `Forbidden: Your role (${req.user.role}) does not have permission to access this resource.`
+      });
+      return;
+    }
+    next();
+  };
+}
+function enforceMethodRbac(options = {}) {
+  const createRoles = options.createRoles ?? ["Super Admin", "Admin", "Manager", "Sales"];
+  const updateRoles = options.updateRoles ?? ["Super Admin", "Admin"];
+  const deleteRoles = options.deleteRoles ?? ["Super Admin", "Admin"];
+  return (req, res, next) => {
+    const method = req.method.toUpperCase();
+    if (method === "GET" || method === "HEAD" || method === "OPTIONS") {
+      next();
+      return;
+    }
+    const allowed = method === "DELETE" ? deleteRoles : method === "POST" ? createRoles : updateRoles;
+    requireRole(...allowed)(req, res, next);
+  };
+}
+
+// server/middleware/rateLimit.ts
+function createLoginRateLimiter(options = {}) {
+  const windowMs = options.windowMs ?? 5 * 6e4;
+  const maxAttemptsPerAccount = options.maxAttemptsPerAccount ?? 5;
+  const maxAttemptsPerIp = options.maxAttemptsPerIp ?? 25;
+  const accountBuckets = /* @__PURE__ */ new Map();
+  const ipBuckets = /* @__PURE__ */ new Map();
+  function pruneAndCount(bucket, now) {
+    if (!bucket) return [];
+    const cutoff = now - windowMs;
+    const valid = bucket.timestamps.filter((ts) => ts > cutoff);
+    bucket.timestamps = valid;
+    return valid;
+  }
+  return (req, res, next) => {
+    const now = Date.now();
+    const clientIp = typeof req.ip === "string" && req.ip || req.socket?.remoteAddress || "unknown";
+    const rawEmail = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const accountKey = rawEmail ? `${clientIp}:${rawEmail}` : `${clientIp}:anon`;
+    const ipTimes = pruneAndCount(ipBuckets.get(clientIp), now);
+    const accountTimes = pruneAndCount(accountBuckets.get(accountKey), now);
+    const ipExceeded = ipTimes.length >= maxAttemptsPerIp;
+    const accountExceeded = accountTimes.length >= maxAttemptsPerAccount;
+    if (ipExceeded || accountExceeded) {
+      const blockingList = ipExceeded ? ipTimes : accountTimes;
+      const oldestTs = blockingList[0] || now;
+      const retryAfterSec = Math.max(1, Math.ceil((oldestTs + windowMs - now) / 1e3));
+      const limit = ipExceeded ? maxAttemptsPerIp : maxAttemptsPerAccount;
+      res.setHeader("Retry-After", String(retryAfterSec));
+      res.setHeader("X-RateLimit-Limit", String(limit));
+      res.setHeader("X-RateLimit-Remaining", "0");
+      res.setHeader("X-RateLimit-Reset", String(Math.ceil((oldestTs + windowMs) / 1e3)));
+      res.status(429).json({
+        success: false,
+        message: `Too many login attempts. Please wait ${retryAfterSec} seconds before trying again.`
+      });
+      return;
+    }
+    accountTimes.push(now);
+    accountBuckets.set(accountKey, { timestamps: accountTimes });
+    const remaining = Math.max(0, maxAttemptsPerAccount - accountTimes.length);
+    res.setHeader("X-RateLimit-Limit", String(maxAttemptsPerAccount));
+    res.setHeader("X-RateLimit-Remaining", String(remaining));
+    res.on("finish", () => {
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        accountBuckets.delete(accountKey);
+      } else if (res.statusCode === 401 || res.statusCode === 403) {
+        const currentIpTimes = pruneAndCount(ipBuckets.get(clientIp), Date.now());
+        currentIpTimes.push(Date.now());
+        ipBuckets.set(clientIp, { timestamps: currentIpTimes });
+      }
+    });
+    next();
+  };
+}
+var loginRateLimiter = createLoginRateLimiter();
+
+// server/validators/validate.ts
+import { ZodError } from "zod";
+function validateBody(schema) {
+  return (req, res, next) => {
+    try {
+      req.body = schema.parse(req.body);
+      next();
+    } catch (err) {
+      if (err instanceof ZodError) {
+        const issues = err.issues || err.errors || [];
+        const formattedErrors = issues.map((e) => ({
+          field: Array.isArray(e.path) ? e.path.join(".") : String(e.path || ""),
+          message: e.message
+        }));
+        res.status(400).json({
+          success: false,
+          message: `Validation failed: ${formattedErrors.length} constraint violation(s) detected.`,
+          errors: formattedErrors
+        });
+        return;
+      }
+      res.status(400).json({
+        success: false,
+        message: "Invalid request body format."
+      });
+    }
+  };
+}
+
+// server/validators/authValidators.ts
+import { z } from "zod";
+var STRONG_PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/;
+var noSpacesEmail = z.string().refine((v) => !/\s/.test(v), "Email address cannot contain spaces").transform((v) => v.toLowerCase()).pipe(
+  z.string().min(1, "Work email address is required").email("Please enter a valid work email address")
+);
+var noMultipleSpacesName = (label = "Name", max = 100) => z.string().refine((v) => !/\s{2,}/.test(v), `${label} cannot contain multiple consecutive spaces`).transform((v) => v.trim()).pipe(
+  z.string().min(2, `${label} must be at least 2 characters long`).max(max, `${label} cannot exceed ${max} characters`)
+);
+var ROLE_VALUES = [
+  "Super Admin",
+  "Admin",
+  "Manager",
+  "Sales",
+  "Support Executive",
+  "Marketing Executive",
+  "Viewer"
+];
+var loginSchema = z.object({
+  email: noSpacesEmail,
+  password: z.string().min(1, "Password cannot be empty").refine((v) => !/\s/.test(v), "Password cannot contain spaces"),
+  targetRole: z.enum(["admin", "user", ...ROLE_VALUES]).optional()
+});
+var registerSchema = z.object({
+  name: noMultipleSpacesName("Name", 100),
+  email: noSpacesEmail,
+  password: z.string().min(8, "Password must be at least 8 characters long").refine((v) => !/\s/.test(v), "Password cannot contain spaces").regex(
+    STRONG_PASSWORD_REGEX,
+    "Password must contain at least 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special symbol"
+  ),
+  role: z.enum(ROLE_VALUES).default("Sales"),
+  department: z.string().refine((v) => !/\s{2,}/.test(v), "Department cannot contain multiple consecutive spaces").transform((v) => v.trim()).optional(),
+  phone: z.string().trim().optional(),
+  organizationId: z.string().trim().default("org_inbox_01")
+});
+var updateUserAccessSchema = z.object({
+  role: z.enum(ROLE_VALUES).optional(),
+  status: z.enum(["Active", "Inactive"]).optional()
+});
+
+// server/services/authService.ts
+import jwt2 from "jsonwebtoken";
 
 // server/utils/queryHelpers.ts
 async function cleanupEntityActivities(orgWhere, relationColumn, entityId) {
@@ -5735,7 +9704,15 @@ async function updateUserAccess(req, actor, targetUserIdRaw, body) {
   const targetUserId = String(targetUserIdRaw || "").trim();
   const { role: requestedRole, status: requestedStatus } = body || {};
   if (!targetUserId) throw new AppError(400, "User ID is required.");
-  const validRoles = /* @__PURE__ */ new Set(["Super Admin", "Admin", "Manager", "Sales", "Viewer"]);
+  const validRoles = /* @__PURE__ */ new Set([
+    "Super Admin",
+    "Admin",
+    "Manager",
+    "Sales",
+    "Support Executive",
+    "Marketing Executive",
+    "Viewer"
+  ]);
   if (requestedRole !== void 0 && !validRoles.has(requestedRole)) {
     throw new AppError(400, `Invalid role "${requestedRole}".`);
   }
@@ -5803,7 +9780,7 @@ async function updateUserAccess(req, actor, targetUserIdRaw, body) {
 function localUserOrFallback(user) {
   return user;
 }
-async function deleteUserAccount(actor, targetUserIdRaw) {
+async function deleteUserAccount(actor, targetUserIdRaw, req) {
   const targetUserId = String(targetUserIdRaw || "").trim();
   if (!targetUserId) throw new AppError(400, "User ID is required.");
   if (targetUserId === actor?.id) {
@@ -5826,6 +9803,15 @@ async function deleteUserAccount(actor, targetUserIdRaw) {
   }
   usersDb.remove(targetUserId);
   clearUserAuthCaches(targetUserId, existingUser.email, existingUser.organizationId);
+  void recordAuditLog({
+    organizationId: existingUser.organizationId,
+    action: `Deleted User Account (${effectiveRole})`,
+    actorName: actor?.name || "Administrator",
+    actorEmail: actor?.email,
+    target: `${existingUser.name} (${existingUser.email})`,
+    ip: extractClientIp(req),
+    status: "WARN"
+  });
   return existingUser;
 }
 
@@ -5907,7 +9893,7 @@ router.delete(
   authenticateToken,
   requireRole("Super Admin", "Admin"),
   asyncHandler(async (req, res) => {
-    const existingUser = await deleteUserAccount(req.user, req.params.id);
+    const existingUser = await deleteUserAccount(req.user, req.params.id, req);
     res.json({
       success: true,
       data: { id: existingUser.id },
@@ -5918,22 +9904,22 @@ router.delete(
 var auth_default = router;
 
 // server/middleware/latencyLogger.ts
-import fs3 from "fs";
-import os3 from "os";
-import path3 from "path";
-import { fileURLToPath as fileURLToPath3 } from "url";
+import fs5 from "fs";
+import os5 from "os";
+import path5 from "path";
+import { fileURLToPath as fileURLToPath5 } from "url";
 import jwt3 from "jsonwebtoken";
 var BUILTIN_TENANT_IDS2 = /* @__PURE__ */ new Set([
   "org_inbox_01",
   "org_apex_02",
   "org_starlight_03"
 ]);
-var __dirname3 = typeof import.meta?.url === "string" ? path3.dirname(fileURLToPath3(import.meta.url)) : path3.resolve(process.cwd(), "server/middleware");
-var IS_SERVERLESS2 = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
-var LOG_DIR = IS_SERVERLESS2 ? path3.join(os3.tmpdir(), "inbox-crm-logs") : path3.resolve(__dirname3, "../../logs");
-var HISTORY_FILE = path3.join(LOG_DIR, "api-latency-history.ndjson");
-var REPORT_MD_FILE = path3.join(LOG_DIR, "api-latency-report.md");
-var REPORT_JSON_FILE = path3.join(LOG_DIR, "api-latency-report.json");
+var __dirname5 = typeof import.meta?.url === "string" ? path5.dirname(fileURLToPath5(import.meta.url)) : path5.resolve(process.cwd(), "server/middleware");
+var IS_SERVERLESS4 = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
+var LOG_DIR = IS_SERVERLESS4 ? path5.join(os5.tmpdir(), "inbox-crm-logs") : path5.resolve(__dirname5, "../../logs");
+var HISTORY_FILE = path5.join(LOG_DIR, "api-latency-history.ndjson");
+var REPORT_MD_FILE = path5.join(LOG_DIR, "api-latency-report.md");
+var REPORT_JSON_FILE = path5.join(LOG_DIR, "api-latency-report.json");
 var LATENCY_TARGET_MS = 300;
 var statsByRoute = /* @__PURE__ */ new Map();
 var pendingHistoryLines = [];
@@ -5941,15 +9927,18 @@ var flushTimer = null;
 var dirReady = false;
 function ensureLogsDir() {
   if (dirReady) return;
-  fs3.mkdirSync(LOG_DIR, { recursive: true });
+  fs5.mkdirSync(LOG_DIR, { recursive: true });
   dirReady = true;
 }
 function normalizeEndpointPath(url) {
   const cleanUrl = (url || "/").split("?")[0];
-  return cleanUrl.replace(/\/[a-f0-9]{24}(?=\/|$)/gi, "/:id").replace(/\/(lead|deal|cnt|comp|tsk|act|usr)_[a-zA-Z0-9_]+(?=\/|$)/g, "/:id");
+  return cleanUrl.replace(/\/[a-f0-9]{24}(?=\/|$)/gi, "/:id").replace(
+    /\/(lead|ld|deal|dl|cnt|comp|cmp|tsk|act|usr|tkt|seg|wf|key|wh|kb)_[a-zA-Z0-9_]+(?=\/|$)/g,
+    "/:id"
+  );
 }
 function scheduleFlush() {
-  if (IS_SERVERLESS2 || flushTimer) return;
+  if (IS_SERVERLESS4 || flushTimer) return;
   flushTimer = setTimeout(() => {
     flushTimer = null;
     void flushLatencyFiles();
@@ -5959,7 +9948,7 @@ function scheduleFlush() {
   }
 }
 async function flushLatencyFiles() {
-  if (IS_SERVERLESS2) return;
+  if (IS_SERVERLESS4) return;
   if (flushTimer) {
     clearTimeout(flushTimer);
     flushTimer = null;
@@ -5968,7 +9957,7 @@ async function flushLatencyFiles() {
     ensureLogsDir();
     if (pendingHistoryLines.length > 0) {
       const batch = pendingHistoryLines.splice(0, pendingHistoryLines.length).join("\n") + "\n";
-      await fs3.promises.appendFile(HISTORY_FILE, batch, "utf8");
+      await fs5.promises.appendFile(HISTORY_FILE, batch, "utf8");
     }
     const entries = Array.from(statsByRoute.values()).sort(
       (a, b) => a.endpoint.localeCompare(b.endpoint)
@@ -5994,8 +9983,8 @@ ${rows || "| - | - | 0 | - | - | - | - | - |"}
 > Live history log: \`logs/api-latency-history.ndjson\`
 `;
     await Promise.all([
-      fs3.promises.writeFile(REPORT_MD_FILE, markdown, "utf8"),
-      fs3.promises.writeFile(
+      fs5.promises.writeFile(REPORT_MD_FILE, markdown, "utf8"),
+      fs5.promises.writeFile(
         REPORT_JSON_FILE,
         JSON.stringify(
           {
@@ -6159,6 +10148,34 @@ function getAffectedCachePrefixes(urlPath) {
   if (urlPath.startsWith("/api/activities")) {
     return ["/api/activities", "/api/leads", "/api/deals", "/api/contacts", "/api/reports"];
   }
+  if (urlPath.startsWith("/api/tickets")) {
+    return ["/api/tickets", "/api/notifications", "/api/reports"];
+  }
+  if (urlPath.startsWith("/api/marketing")) {
+    return ["/api/marketing", "/api/notifications", "/api/reports"];
+  }
+  if (urlPath.startsWith("/api/enterprise/workflows")) {
+    return ["/api/enterprise/workflows", "/api/notifications", "/api/reports"];
+  }
+  if (urlPath.startsWith("/api/enterprise/knowledge")) {
+    return ["/api/enterprise/knowledge", "/api/notifications", "/api/reports"];
+  }
+  if (urlPath.startsWith("/api/enterprise/api-keys")) {
+    return ["/api/enterprise/api-keys"];
+  }
+  if (urlPath.startsWith("/api/enterprise/webhooks")) {
+    return ["/api/enterprise/webhooks"];
+  }
+  if (urlPath.startsWith("/api/enterprise/import")) {
+    return [
+      "/api/leads",
+      "/api/contacts",
+      "/api/companies",
+      "/api/marketing",
+      "/api/notifications",
+      "/api/reports"
+    ];
+  }
   return null;
 }
 function apiResponseCache(req, res, next) {
@@ -6291,437 +10308,6 @@ function apiResponseCache(req, res, next) {
     });
   }
   next();
-}
-
-// server/utils/notificationLogger.ts
-import fs4 from "fs";
-import os4 from "os";
-import path4 from "path";
-import { fileURLToPath as fileURLToPath4 } from "url";
-var __dirname4 = typeof import.meta?.url === "string" ? path4.dirname(fileURLToPath4(import.meta.url)) : path4.resolve(process.cwd(), "server/utils");
-var IS_SERVERLESS3 = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
-var DATA_DIR3 = process.env.NODE_ENV === "test" || IS_SERVERLESS3 ? path4.join(os4.tmpdir(), "inbox-crm-data") : path4.resolve(__dirname4, "../data");
-var NOTIF_FALLBACK_FILE = path4.join(DATA_DIR3, "notifications.json");
-var memoryNotifStore = loadFallbackNotifications();
-var notifTableReadyPromise = null;
-function loadFallbackNotifications() {
-  try {
-    if (fs4.existsSync(NOTIF_FALLBACK_FILE)) {
-      const parsed = JSON.parse(fs4.readFileSync(NOTIF_FALLBACK_FILE, "utf-8"));
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch {
-  }
-  return [];
-}
-function persistFallbackNotifications(rows) {
-  try {
-    if (!fs4.existsSync(DATA_DIR3)) {
-      fs4.mkdirSync(DATA_DIR3, { recursive: true });
-    }
-    void fs4.promises.writeFile(NOTIF_FALLBACK_FILE, JSON.stringify(rows.slice(0, 200), null, 2), "utf-8").catch(() => {
-    });
-  } catch {
-  }
-}
-function isTableMissingError(err) {
-  const msg = String(err?.message || "").toLowerCase();
-  return err?.code === "P2021" || err?.code === "42P01" || msg.includes("does not exist");
-}
-async function createNotificationsTableIfMissing() {
-  if (!isDbConnected()) return false;
-  if (!notifTableReadyPromise) {
-    notifTableReadyPromise = (async () => {
-      try {
-        const prisma = getDb();
-        await prisma.$executeRawUnsafe(`
-          CREATE TABLE IF NOT EXISTS "notifications" (
-            "id" TEXT NOT NULL,
-            "organization_id" TEXT NOT NULL,
-            "user_id" TEXT,
-            "title" VARCHAR(180) NOT NULL,
-            "detail" VARCHAR(350) NOT NULL,
-            "meta" VARCHAR(120) NOT NULL,
-            "to" VARCHAR(180) NOT NULL DEFAULT '/dashboard',
-            "severity" VARCHAR(16) NOT NULL DEFAULT 'info',
-            "is_read" BOOLEAN NOT NULL DEFAULT false,
-            "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            CONSTRAINT "notifications_pkey" PRIMARY KEY ("id")
-          )
-        `);
-        await prisma.$executeRawUnsafe(`
-          CREATE INDEX IF NOT EXISTS "notifications_org_read_idx"
-          ON "notifications"("organization_id", "is_read", "created_at")
-        `);
-        return true;
-      } catch {
-        notifTableReadyPromise = null;
-        return false;
-      }
-    })();
-  }
-  return notifTableReadyPromise;
-}
-function mapNotificationRow(row) {
-  return {
-    id: row.id,
-    organizationId: row.organizationId ?? row.organization_id,
-    userId: row.userId ?? row.user_id ?? null,
-    title: row.title,
-    detail: row.detail,
-    meta: row.meta,
-    to: row.to || "/dashboard",
-    severity: row.severity === "high" || row.severity === "medium" ? row.severity : "info",
-    isRead: Boolean(row.isRead ?? row.is_read),
-    createdAt: (row.createdAt ?? row.created_at) instanceof Date ? (row.createdAt ?? row.created_at).toISOString() : String(row.createdAt ?? row.created_at ?? (/* @__PURE__ */ new Date()).toISOString())
-  };
-}
-async function recordNotification(input) {
-  const organizationId = input.organizationId || "org_inbox_01";
-  const entry = {
-    id: `ntf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-    organizationId,
-    userId: input.userId ?? null,
-    title: input.title.slice(0, 180),
-    detail: input.detail.slice(0, 350),
-    meta: input.meta.slice(0, 120),
-    to: (input.to || "/dashboard").slice(0, 180),
-    severity: input.severity || "info",
-    isRead: false,
-    createdAt: (/* @__PURE__ */ new Date()).toISOString()
-  };
-  memoryNotifStore = [entry, ...memoryNotifStore].slice(0, 200);
-  if (!isDbConnected()) {
-    persistFallbackNotifications(memoryNotifStore);
-  }
-  if (isDbConnected()) {
-    const insertNotif = async () => {
-      const prisma = getDb();
-      const delegate = prisma.notification;
-      if (delegate) {
-        await delegate.create({
-          data: {
-            id: entry.id,
-            organizationId: entry.organizationId,
-            userId: entry.userId,
-            title: entry.title,
-            detail: entry.detail,
-            meta: entry.meta,
-            to: entry.to,
-            severity: entry.severity,
-            isRead: false
-          }
-        });
-      } else {
-        await prisma.$executeRawUnsafe(
-          `INSERT INTO "notifications" ("id", "organization_id", "user_id", "title", "detail", "meta", "to", "severity", "is_read")
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, false)
-           ON CONFLICT ("id") DO NOTHING`,
-          entry.id,
-          entry.organizationId,
-          entry.userId,
-          entry.title,
-          entry.detail,
-          entry.meta,
-          entry.to,
-          entry.severity
-        );
-      }
-    };
-    try {
-      await insertNotif();
-    } catch (err) {
-      if (isTableMissingError(err) && await createNotificationsTableIfMissing()) {
-        await insertNotif().catch(() => {
-        });
-      }
-    }
-  }
-  performanceCache.invalidateOrgPath(organizationId, "/api/notifications");
-  performanceCache.invalidateOrgPath(organizationId, ":notifications:");
-  return entry;
-}
-async function seedInitialWorkspaceNotifications(orgId) {
-  const orgWhere = getOrgWhere(orgId);
-  const items = [];
-  if (isDbConnected()) {
-    try {
-      const prisma = getDb();
-      const [deals, tasks] = await Promise.all([
-        prisma.deal.findMany({
-          where: { organizationId: orgWhere, stage: { notIn: ["Won", "Lost"] } },
-          select: { id: true, name: true, companyName: true, value: true, stage: true, probability: true },
-          orderBy: { value: "desc" },
-          take: 3
-        }),
-        prisma.task.findMany({
-          where: { organizationId: orgWhere, status: { not: "Completed" } },
-          select: { id: true, title: true, relatedEntityName: true, assignedToName: true, dueDate: true, priority: true },
-          orderBy: { dueDate: "asc" },
-          take: 2
-        })
-      ]);
-      for (const d of deals) {
-        const lakhs = (Number(d.value || 0) / 1e5).toFixed(1);
-        items.push({
-          title: `Active Deal: ${d.name}`,
-          detail: `${d.companyName} \u2022 \u20B9${lakhs}L`,
-          meta: `${d.stage} (${d.probability}%)`,
-          to: `/deals?open=${encodeURIComponent(d.id)}`,
-          severity: d.stage === "Negotiation" ? "high" : "medium"
-        });
-      }
-      for (const t of tasks) {
-        items.push({
-          title: t.title,
-          detail: `${t.relatedEntityName || t.assignedToName} \u2022 Due ${String(t.dueDate).split("T")[0]}`,
-          meta: `${t.priority} Priority Task`,
-          to: `/tasks?open=${encodeURIComponent(t.id)}`,
-          severity: t.priority === "Urgent" || t.priority === "High" ? "medium" : "info"
-        });
-      }
-    } catch {
-    }
-  }
-  if (items.length === 0) {
-    items.push({
-      title: "Workspace Notifications Active",
-      detail: "Pipeline moves, high-intent leads, and tasks sync to PostgreSQL.",
-      meta: "Inbox Sales CRM",
-      to: "/dashboard",
-      severity: "info"
-    });
-  }
-  const nowIso2 = (/* @__PURE__ */ new Date()).toISOString();
-  const baseTs = Date.now();
-  const entries = items.slice(0, 5).map((item, idx) => ({
-    id: `ntf_${baseTs}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
-    organizationId: orgId,
-    userId: null,
-    title: item.title.slice(0, 180),
-    detail: item.detail.slice(0, 350),
-    meta: item.meta.slice(0, 120),
-    to: (item.to || "/dashboard").slice(0, 180),
-    severity: item.severity || "info",
-    isRead: false,
-    createdAt: nowIso2
-  }));
-  memoryNotifStore = [...entries, ...memoryNotifStore].slice(0, 200);
-  if (!isDbConnected()) {
-    persistFallbackNotifications(memoryNotifStore);
-    return entries;
-  }
-  const persistSeed = async () => {
-    const prisma = getDb();
-    const delegate = prisma.notification;
-    if (delegate) {
-      await delegate.createMany({
-        data: entries.map((e) => ({
-          id: e.id,
-          organizationId: e.organizationId,
-          userId: e.userId,
-          title: e.title,
-          detail: e.detail,
-          meta: e.meta,
-          to: e.to,
-          severity: e.severity,
-          isRead: false
-        })),
-        skipDuplicates: true
-      });
-    } else {
-      const valueClauses = entries.map(
-        (_, idx) => `($${idx * 8 + 1}, $${idx * 8 + 2}, $${idx * 8 + 3}, $${idx * 8 + 4}, $${idx * 8 + 5}, $${idx * 8 + 6}, $${idx * 8 + 7}, $${idx * 8 + 8}, false)`
-      ).join(", ");
-      const flatParams = entries.flatMap((e) => [
-        e.id,
-        e.organizationId,
-        e.userId,
-        e.title,
-        e.detail,
-        e.meta,
-        e.to,
-        e.severity
-      ]);
-      await prisma.$executeRawUnsafe(
-        `INSERT INTO "notifications" ("id", "organization_id", "user_id", "title", "detail", "meta", "to", "severity", "is_read")
-         VALUES ${valueClauses}
-         ON CONFLICT ("id") DO NOTHING`,
-        ...flatParams
-      );
-    }
-  };
-  try {
-    await persistSeed();
-  } catch (err) {
-    if (isTableMissingError(err) && await createNotificationsTableIfMissing()) {
-      await persistSeed().catch(() => {
-      });
-    }
-  }
-  return entries;
-}
-async function getNotifications(options) {
-  const orgId = options.organizationId || "org_inbox_01";
-  const orgIds = new Set(getOrgIds(orgId));
-  const limit = options.limit ?? 25;
-  const cacheKey = `ctx:${orgId}:notifications:${options.userId || "all"}:${limit}`;
-  const cachedNotifs = performanceCache.get(cacheKey);
-  if (cachedNotifs) {
-    return cachedNotifs;
-  }
-  if (isDbConnected()) {
-    const runFetch = async () => {
-      const prisma = getDb();
-      const delegate = prisma.notification;
-      if (delegate) {
-        const orgWhere = getOrgWhere(orgId);
-        const rows2 = await delegate.findMany({
-          where: {
-            organizationId: orgWhere,
-            ...options.userId ? { OR: [{ userId: null }, { userId: options.userId }] } : {}
-          },
-          orderBy: { createdAt: "desc" },
-          take: limit
-        });
-        if (rows2.length === 0) {
-          const seeded = await seedInitialWorkspaceNotifications(orgId);
-          return seeded.slice(0, limit);
-        }
-        return rows2.map(mapNotificationRow);
-      }
-      const orgList = Array.from(orgIds);
-      const rows = await prisma.$queryRawUnsafe(
-        `SELECT * FROM "notifications"
-         WHERE "organization_id" = ANY($1::text[])
-           AND ($2::text IS NULL OR "user_id" IS NULL OR "user_id" = $2)
-         ORDER BY "created_at" DESC
-         LIMIT $3`,
-        orgList,
-        options.userId ?? null,
-        limit
-      );
-      if (rows.length === 0) {
-        const seeded = await seedInitialWorkspaceNotifications(orgId);
-        return seeded.slice(0, limit);
-      }
-      return rows.map(mapNotificationRow);
-    };
-    try {
-      const result = await runFetch();
-      performanceCache.set(cacheKey, result, 3e5);
-      return result;
-    } catch (err) {
-      if (isTableMissingError(err) && await createNotificationsTableIfMissing()) {
-        try {
-          const result = await runFetch();
-          performanceCache.set(cacheKey, result, 3e5);
-          return result;
-        } catch {
-        }
-      }
-    }
-  }
-  let local = memoryNotifStore.filter((n) => orgIds.has(n.organizationId));
-  if (local.length === 0) {
-    await seedInitialWorkspaceNotifications(orgId);
-    local = memoryNotifStore.filter((n) => orgIds.has(n.organizationId));
-  }
-  return local.slice(0, limit);
-}
-async function markNotificationRead(id, organizationId) {
-  const orgId = organizationId || "org_inbox_01";
-  const orgIds = new Set(getOrgIds(orgId));
-  memoryNotifStore = memoryNotifStore.map(
-    (n) => n.id === id && orgIds.has(n.organizationId) ? { ...n, isRead: true } : n
-  );
-  persistFallbackNotifications(memoryNotifStore);
-  performanceCache.invalidateOrgPath(orgId, "/api/notifications");
-  performanceCache.invalidateOrgPath(orgId, ":notifications:");
-  if (isDbConnected()) {
-    try {
-      const prisma = getDb();
-      const delegate = prisma.notification;
-      if (delegate) {
-        const result = await delegate.updateMany({
-          where: { id, organizationId: getOrgWhere(orgId) },
-          data: { isRead: true }
-        });
-        return result.count > 0;
-      }
-      const updated = await prisma.$executeRawUnsafe(
-        `UPDATE "notifications" SET "is_read" = true WHERE "id" = $1 AND "organization_id" = ANY($2::text[])`,
-        id,
-        Array.from(orgIds)
-      );
-      return updated > 0;
-    } catch {
-    }
-  }
-  return true;
-}
-async function markAllNotificationsRead(organizationId, userId) {
-  const orgId = organizationId || "org_inbox_01";
-  const orgIds = new Set(getOrgIds(orgId));
-  memoryNotifStore = memoryNotifStore.map(
-    (n) => orgIds.has(n.organizationId) && (!userId || !n.userId || n.userId === userId) ? { ...n, isRead: true } : n
-  );
-  persistFallbackNotifications(memoryNotifStore);
-  performanceCache.invalidateOrgPath(orgId, "/api/notifications");
-  performanceCache.invalidateOrgPath(orgId, ":notifications:");
-  if (isDbConnected()) {
-    try {
-      const prisma = getDb();
-      const delegate = prisma.notification;
-      if (delegate) {
-        await delegate.updateMany({
-          where: {
-            organizationId: getOrgWhere(orgId),
-            isRead: false,
-            ...userId ? { OR: [{ userId: null }, { userId }] } : {}
-          },
-          data: { isRead: true }
-        });
-      } else {
-        await prisma.$executeRawUnsafe(
-          `UPDATE "notifications"
-           SET "is_read" = true
-           WHERE "organization_id" = ANY($1::text[])
-             AND "is_read" = false
-             AND ($2::text IS NULL OR "user_id" IS NULL OR "user_id" = $2)`,
-          Array.from(orgIds),
-          userId ?? null
-        );
-      }
-    } catch {
-    }
-  }
-}
-async function deleteNotification(id, organizationId) {
-  const orgId = organizationId || "org_inbox_01";
-  const orgIds = new Set(getOrgIds(orgId));
-  memoryNotifStore = memoryNotifStore.filter((n) => !(n.id === id && orgIds.has(n.organizationId)));
-  persistFallbackNotifications(memoryNotifStore);
-  performanceCache.invalidateOrgPath(orgId, "/api/notifications");
-  performanceCache.invalidateOrgPath(orgId, ":notifications:");
-  if (isDbConnected()) {
-    try {
-      const prisma = getDb();
-      const delegate = prisma.notification;
-      if (delegate) {
-        await delegate.deleteMany({
-          where: { id, organizationId: getOrgWhere(orgId) }
-        });
-      } else {
-        await prisma.$executeRawUnsafe(
-          `DELETE FROM "notifications" WHERE "id" = $1 AND "organization_id" = ANY($2::text[])`,
-          id,
-          Array.from(orgIds)
-        );
-      }
-    } catch {
-    }
-  }
 }
 
 // server/services/dealPipelineService.ts
@@ -7014,6 +10600,7 @@ async function transitionDealStage(user, dealId, body) {
     to: `/deals?open=${encodeURIComponent(updated.id)}`,
     severity: stage === "Won" || stage === "Negotiation" ? "high" : "info"
   });
+  void triggerMatchingWorkflows(updated.organizationId, "deal.stage_changed", updated, user?.name);
   return updated;
 }
 async function markDealLost(user, dealId, body) {
@@ -7100,7 +10687,7 @@ async function deleteDeal(orgId, dealId) {
 }
 
 // server/services/leadLifecycleService.ts
-import crypto2 from "crypto";
+import crypto3 from "crypto";
 
 // src/utils/leadScoring.ts
 function calculatePredictiveLeadScore(input) {
@@ -7401,6 +10988,10 @@ async function createLead(user, body) {
     to: `/leads?open=${encodeURIComponent(newLead.id)}`,
     severity: aiInsight.score >= 75 ? "high" : "info"
   });
+  void triggerMatchingWorkflows(orgId, "lead.created", newLead, user?.name);
+  if (aiInsight.score >= 75) {
+    void triggerMatchingWorkflows(orgId, "lead.high_score", newLead, user?.name);
+  }
   return newLead;
 }
 async function updateLead(orgId, leadId, body) {
@@ -7558,9 +11149,9 @@ async function convertLead(user, leadId, body) {
   const shouldCreateDeal = createDeal2 !== false;
   const stageProb = dealStage === "Won" ? 100 : dealStage === "Negotiation" ? 75 : dealStage === "Proposal" ? 60 : dealStage === "Qualified" ? 30 : dealStage === "Lost" ? 0 : 10;
   const nowMs = Date.now();
-  const newCompId = `comp_${nowMs}_${crypto2.randomUUID().slice(0, 8)}`;
-  const newContactId = `cnt_${nowMs}_${crypto2.randomUUID().slice(0, 8)}`;
-  const newDealId = `deal_${nowMs}_${crypto2.randomUUID().slice(0, 8)}`;
+  const newCompId = `comp_${nowMs}_${crypto3.randomUUID().slice(0, 8)}`;
+  const newContactId = `cnt_${nowMs}_${crypto3.randomUUID().slice(0, 8)}`;
+  const newDealId = `deal_${nowMs}_${crypto3.randomUUID().slice(0, 8)}`;
   const fallbackOwnerId = user?.id || "usr_1";
   const fallbackOwnerName = user?.name || "Account Executive";
   const defaultCloseDate = closeDate || new Date(nowMs + 30 * 864e5).toISOString().split("T")[0];
@@ -7990,22 +11581,33 @@ function getPeriodBoundParams(periodCfg) {
 }
 async function getNavCounts(orgId) {
   const orgIds = getOrgIds(orgId);
-  const rows = await getDb().$queryRawUnsafe(
-    `SELECT
-       (SELECT COUNT(*)::int FROM leads WHERE organization_id = ANY($1::text[]) AND is_deleted = false) AS leads,
-       (SELECT COUNT(*)::int FROM contacts WHERE organization_id = ANY($1::text[])) AS contacts,
-       (SELECT COUNT(*)::int FROM companies WHERE organization_id = ANY($1::text[])) AS companies,
-       (SELECT COUNT(*)::int FROM deals WHERE organization_id = ANY($1::text[])) AS deals,
-       (SELECT COUNT(*)::int FROM tasks WHERE organization_id = ANY($1::text[])) AS tasks`,
-    orgIds
-  );
+  const [rows, entSummary, kbRows, wfRows] = await Promise.all([
+    getDb().$queryRawUnsafe(
+      `SELECT
+         (SELECT COUNT(*)::int FROM leads WHERE organization_id = ANY($1::text[]) AND is_deleted = false) AS leads,
+         (SELECT COUNT(*)::int FROM contacts WHERE organization_id = ANY($1::text[])) AS contacts,
+         (SELECT COUNT(*)::int FROM companies WHERE organization_id = ANY($1::text[])) AS companies,
+         (SELECT COUNT(*)::int FROM deals WHERE organization_id = ANY($1::text[])) AS deals,
+         (SELECT COUNT(*)::int FROM tasks WHERE organization_id = ANY($1::text[])) AS tasks,
+         (SELECT COUNT(*)::int FROM activities WHERE organization_id = ANY($1::text[])) AS activities`,
+      orgIds
+    ),
+    getSupportAndMarketingSummary(orgId).catch(() => null),
+    listKnowledgeArticles(orgId).catch(() => []),
+    listWorkflows(orgId).catch(() => [])
+  ]);
   const row = rows[0];
   return {
     leads: Number(row?.leads) || 0,
     contacts: Number(row?.contacts) || 0,
     companies: Number(row?.companies) || 0,
     deals: Number(row?.deals) || 0,
-    tasks: Number(row?.tasks) || 0
+    tasks: Number(row?.tasks) || 0,
+    activities: Number(row?.activities) || 0,
+    tickets: Number(entSummary?.support?.totalTickets) || 0,
+    marketing: Number(entSummary?.marketing?.totalCampaigns) || 0,
+    knowledge: kbRows.length,
+    workflows: wfRows.length
   };
 }
 function buildSummaryFromAggregates(dealStageRows, leadAgg, periodCfg) {
@@ -8526,13 +12128,15 @@ async function getReportsOverview(orgId, periodParam) {
       qualified: Math.round(totalQualified * weights[idx])
     }));
   }
+  const enterpriseMetrics = await getSupportAndMarketingSummary(orgId).catch(() => null);
   return {
     summary: buildSummaryFromAggregates(dealStageRows, leadAgg, periodCfg),
     revenueData,
     leadSources,
     repPerformance,
     leadGrowth,
-    salesFunnel: buildSalesFunnelFromAggregates(dealStageRows, leadAgg)
+    salesFunnel: buildSalesFunnelFromAggregates(dealStageRows, leadAgg),
+    ...enterpriseMetrics ? { supportMetrics: enterpriseMetrics.support, marketingMetrics: enterpriseMetrics.marketing } : {}
   };
 }
 async function buildExecutiveReportCsv(orgId, periodParam) {
@@ -8576,7 +12180,7 @@ async function buildExecutiveReportCsv(orgId, periodParam) {
 }
 
 // server/services/settingsGovernanceService.ts
-import crypto3 from "crypto";
+import crypto4 from "crypto";
 var inflightExports = /* @__PURE__ */ new Map();
 var PRIMARY_ORG_DEFAULT = {
   id: "org_inbox_01",
@@ -8668,7 +12272,7 @@ async function createTenantOrganization(req, actor, body) {
   const validPlans = /* @__PURE__ */ new Set(["Starter", "Professional", "Enterprise"]);
   const plan = typeof body?.plan === "string" && validPlans.has(body.plan) ? body.plan : "Enterprise";
   const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 20) || "tenant";
-  const id = `org_${slug}_${crypto3.randomUUID().replace(/-/g, "").slice(0, 8)}`;
+  const id = `org_${slug}_${crypto4.randomUUID().replace(/-/g, "").slice(0, 8)}`;
   const created = await getDb().organization.create({
     data: {
       id,
@@ -9118,7 +12722,14 @@ async function resetDemoDatabase() {
 
 // server/utils/cacheWarmer.ts
 var WARM_TTL_MS = 3e5;
-var WARM_ROLES = ["Super Admin", "Admin", "Manager", "Sales"];
+var WARM_ROLES = [
+  "Super Admin",
+  "Admin",
+  "Manager",
+  "Sales",
+  "Support Executive",
+  "Marketing Executive"
+];
 function cacheRoleEndpoints(orgId, fullUrls, payload) {
   for (const role of WARM_ROLES) {
     for (const fullUrl of fullUrls) {
@@ -9271,6 +12882,48 @@ async function warmWorkspaceReadCaches(orgId = "org_inbox_01") {
         );
         performanceCache.set(`ctx:${orgId}:notifications:${user.id}:25`, orgNotifications, WARM_TTL_MS);
       }
+    }
+    const [ticketsList, segmentsList, campaignsList, kbList, workflowsList, entSummary] = await Promise.all([
+      listTickets(orgId, {}),
+      listSegments(orgId),
+      listCampaigns(orgId),
+      listKnowledgeArticles(orgId),
+      listWorkflows(orgId),
+      getSupportAndMarketingSummary(orgId)
+    ]);
+    cacheRoleEndpoints(orgId, ["/api/tickets"], {
+      success: true,
+      data: ticketsList,
+      meta: { total: ticketsList.length }
+    });
+    cacheRoleEndpoints(orgId, ["/api/tickets/summary"], {
+      success: true,
+      data: entSummary.support
+    });
+    cacheRoleEndpoints(orgId, ["/api/marketing/segments"], {
+      success: true,
+      data: segmentsList,
+      meta: { total: segmentsList.length }
+    });
+    cacheRoleEndpoints(orgId, ["/api/marketing/campaigns"], {
+      success: true,
+      data: campaignsList,
+      meta: { total: campaignsList.length }
+    });
+    cacheRoleEndpoints(orgId, ["/api/marketing/summary"], {
+      success: true,
+      data: entSummary.marketing
+    });
+    cacheRoleEndpoints(orgId, ["/api/enterprise/knowledge"], {
+      success: true,
+      data: kbList
+    });
+    for (const role of ["Super Admin", "Admin", "Manager"]) {
+      performanceCache.set(
+        buildAuthenticatedCacheKey("/api/enterprise/workflows", "/api/enterprise/workflows", orgId, role, "warmup"),
+        { statusCode: 200, payload: { success: true, data: workflowsList } },
+        WARM_TTL_MS
+      );
     }
   } catch {
   }
@@ -10994,7 +14647,7 @@ function buildBasicInteractionReply(prompt, organizationName, language, userName
   }
   return null;
 }
-var CRM_DOMAIN_TERM_PATTERN = /(?:^|[^\p{L}\p{N}_])(crm|inboxcrm|inboxai|inbox\s+sales\s+crm|lead|leads|deal|deals|pipeline|funnel|contact|contacts|company|companies|account|accounts|prospect|prospects|opportunity|opportunities|task|tasks|activity|activities|touchpoint|touchpoints|stage|stages|negotiation|proposal|qualified|unqualified|converted|won|lost|stalled|overdue|forecast|weighted|revenue|quota|win\s*rate|conversion|convert|retention|churn|upsell|cross-sell|renewal|onboarding|follow-up|follow\s+up|outreach|cold\s+email|sales\s+email|draft\s+email|email\s+template|pitch|objection|pricing|discount|procurement|sla|roi|bant|meddic|ai\s+score|lead\s+score|recalculate|intent|high\s+intent|medium\s+intent|low\s+intent|swot|kpi|kpis|report|reports|dashboard|analytics|export|csv|tenant|organization|workspace|role|roles|permission|permissions|rbac|admin|super\s+admin|manager|sales\s+rep|viewer|owner|stakeholder|decision\s+maker|close\s+date|expected\s+close|meeting|call\s+log|demo|briefing|audit|risk\s+analysis|hot\s+leads?|vertrieb|verkauf|geschäft|geschäfte|angebot|angebote|kunde|kunden|kontakt|kontakte|unternehmen|aufgabe|aufgaben|bericht|berichte|umsatz|prognose|pijplijn|omzet|klant|klanten|bedrijf|bedrijven|taak|taken|kansen|opvolgen|rapport|ventas|cliente|clientes|empresa|empresas|tarea|tareas|informe|negocio|seguimiento|pronóstico|ventes|tâche|tâches|devis|entreprise|relance|grahak|bikri|sauda|saude|karya|khata|kamai|kam|kaam|bakaya|hisab|munafa|nuksan)(?=$|[^\p{L}\p{N}_])/iu;
+var CRM_DOMAIN_TERM_PATTERN = /(?:^|[^\p{L}\p{N}_])(crm|inboxcrm|inboxai|inbox\s+sales\s+crm|lead|leads|deal|deals|pipeline|funnel|contact|contacts|company|companies|account|accounts|prospect|prospects|opportunity|opportunities|task|tasks|activity|activities|touchpoint|touchpoints|ticket|tickets|campaign|campaigns|segment|segments|workflow|workflows|knowledge|webhook|webhooks|api\s*keys?|stage|stages|negotiation|proposal|qualified|unqualified|converted|won|lost|stalled|overdue|forecast|weighted|revenue|quota|win\s*rate|conversion|convert|retention|churn|upsell|cross-sell|renewal|onboarding|follow-up|follow\s+up|outreach|cold\s+email|sales\s+email|draft\s+email|email\s+template|pitch|objection|pricing|discount|procurement|sla|roi|bant|meddic|ai\s+score|lead\s+score|recalculate|intent|high\s+intent|medium\s+intent|low\s+intent|swot|kpi|kpis|report|reports|dashboard|analytics|export|csv|tenant|organization|workspace|user|users|role|roles|permission|permissions|rbac|admin|super\s+admin|manager|sales\s+rep|sales\s+executive|support\s+executive|marketing\s+executive|viewer|owner|stakeholder|decision\s+maker|close\s+date|expected\s+close|meeting|call\s+log|demo|briefing|audit|risk\s+analysis|hot\s+leads?|vertrieb|verkauf|geschäft|geschäfte|angebot|angebote|kunde|kunden|kontakt|kontakte|unternehmen|aufgabe|aufgaben|bericht|berichte|umsatz|prognose|pijplijn|omzet|klant|klanten|bedrijf|bedrijven|taak|taken|kansen|opvolgen|rapport|ventas|cliente|clientes|empresa|empresas|tarea|tareas|informe|negocio|seguimiento|pronóstico|ventes|tâche|tâches|devis|entreprise|relance|grahak|bikri|sauda|saude|karya|khata|kamai|kam|kaam|bakaya|hisab|munafa|nuksan)(?=$|[^\p{L}\p{N}_])/iu;
 var HINDI_CRM_STEM_PATTERN = /(लीड|डील|सौद|ग्राहक|कस्टमर|क्लाइंट|कंपन|संपर्क|कॉन्टैक्ट|पाइपलाइन|बिक्री|सेल्स|राजस्व|रेवेन्यू|कमाई|कार्य|टास्क|रिपोर्ट|फ़ॉलो|फॉलो|ईमेल|मीटिंग|डेमो|स्कोर|ऑडिट|जोखिम|रिस्क|प्रस्ताव|प्रपोज़ल|बातचीत|पूर्वानुमान|डैशबोर्ड|खाता|अकाउंट|टारगेट|लक्ष्य|स्टेटस|स्थिति|सारांश|प्रदर्शन|परफॉर्मेंस|लंबित|पेंडिंग|नेगोशिएशन)/;
 var HINDI_CRM_WHOLE_WORD_PATTERN = /(?:^|[\s,.;:!?()'"/-])(काम|मेल|कॉल|जीत|हार|टीम|यूज़र|ब्यौरा)(?=$|[\s,.;:!?()'"/-।])/;
 var CRM_METRIC_QUESTION_PATTERN = /(?:^|[^\p{L}\p{N}_])(lakhs?|crores?|inr|usd|eur|total\s+value|how\s+many\s+(leads|deals|contacts|companies|tasks|activities)|top\s+\d+\s+(leads|deals|accounts|contacts)|next\s+best\s+action|summarize|कितने|कितनी|कुल|लाख|करोड़|kitne|kitni|kul)(?=$|[^\p{L}\p{N}_])/iu;
@@ -11125,7 +14778,7 @@ function evaluateCrmPromptScope(prompt, options = {}) {
   const matchedEntity = (options.entityNames || []).some(
     (entity) => entity.length >= 3 && lower.includes(entity.toLowerCase())
   );
-  const hasCrmSignal = CRM_DOMAIN_TERM_PATTERN.test(clean) || HINDI_CRM_STEM_PATTERN.test(clean) || HINDI_CRM_WHOLE_WORD_PATTERN.test(clean) || CRM_METRIC_QUESTION_PATTERN.test(clean) || matchedEntity;
+  const hasCrmSignal = CRM_DOMAIN_TERM_PATTERN.test(clean) || HINDI_CRM_STEM_PATTERN.test(clean) || HINDI_CRM_WHOLE_WORD_PATTERN.test(clean) || CRM_METRIC_QUESTION_PATTERN.test(clean) || /\b(?:fill(?:\s+(?:out|in|up))?|autofill|auto-fill|prefill|pre-fill|populate)\b.*\bform\b|\bform\b.*(?:name|email|phone|company|title|value|subject)/i.test(clean) || matchedEntity;
   if (NON_CRM_QUESTION_HINT_PATTERN.test(clean) && !hasCrmSignal) {
     return {
       action: "refuse",
@@ -11165,6 +14818,572 @@ function evaluateCrmPromptScope(prompt, options = {}) {
     message: refusalMessage,
     isHardBlock: false
   };
+}
+var QUESTION_ONLY_PREFIX_RE = /^(?:what|which|who|where|when|why|how\s+(?:many|much|do\s+i|to|can\s+a)|explain|describe|list|show|summarize|summarise|tell\s+me\s+(?:about|who|what)|can\s+a\s+(?:viewer|manager|sales|admin|support|marketing))\b/i;
+var ACTION_VERB_RE = /\b(?:create|add|new|insert|make|update|edit|modify|change|move|advance|progress|shift|set|mark|close|win|lose|convert|complete|finish|delete|remove|drop|assign|reassign|escalate|resolve|reopen|promote|demote|grant|revoke|launch|pause|activate|publish|execute|run|trigger|generate|import|fill|autofill|auto-fill|populate|prefill|pre-fill)\b/i;
+var ACTION_INTENT_RULES = [
+  {
+    pattern: /\b(?:user|users|role|roles|permission|permissions|rbac|admin|promote|demote|staff|member)\b/i,
+    permission: "users.manage",
+    actionLabel: "create, delete, or change users and roles",
+    allowedRolesHint: "Super Admin or Admin"
+  },
+  {
+    pattern: /\b(?:deal|deals|pipeline|stage|stages|won|lost|negotiation|proposal|close\s+date)\b/i,
+    permission: "deals.update",
+    actionLabel: "create, update, or progress deal pipeline stages",
+    allowedRolesHint: "Super Admin, Admin (full edit), or Manager / Sales (stage progression)"
+  },
+  {
+    pattern: /\b(?:lead|leads|prospect|convert)\b/i,
+    permission: "leads.create",
+    actionLabel: "create, modify, or convert leads",
+    allowedRolesHint: "Super Admin, Admin, Manager, Sales, or Marketing Executive (create)"
+  },
+  {
+    pattern: /\b(?:ticket|tickets|sla|escalate|resolve)\b/i,
+    permission: "tickets.update",
+    actionLabel: "create, escalate, resolve, or modify support tickets",
+    allowedRolesHint: "Super Admin, Admin, Manager, or Support Executive"
+  },
+  {
+    pattern: /\b(?:task|tasks|todo|reminder|complete\s+task|follow-?up)\b/i,
+    permission: "tasks.update",
+    actionLabel: "create, complete, or modify tasks",
+    allowedRolesHint: "Super Admin, Admin, Manager, Sales, Support Executive, or Marketing Executive"
+  },
+  {
+    pattern: /\b(?:campaign|campaigns|segment|segments)\b/i,
+    permission: "campaigns.update",
+    actionLabel: "create, launch, pause, or delete campaigns and segments",
+    allowedRolesHint: "Super Admin, Admin, Manager, or Marketing Executive"
+  },
+  {
+    pattern: /\b(?:workflow|workflows|automation|api\s*key|webhook|webhooks)\b/i,
+    permission: "workflows.manage",
+    actionLabel: "create, run, or revoke workflows, API keys, or webhooks",
+    allowedRolesHint: "Super Admin, Admin, or Manager (workflows)"
+  },
+  {
+    pattern: /\b(?:knowledge|article|kb|sop)\b/i,
+    permission: "kb.manage",
+    actionLabel: "publish or delete Knowledge Base articles",
+    allowedRolesHint: "Super Admin, Admin, Manager, Support Executive, or Marketing Executive"
+  },
+  {
+    pattern: /\b(?:contact|contacts|company|companies|account|accounts)\b/i,
+    permission: "contacts.create",
+    actionLabel: "create or modify contacts and companies",
+    allowedRolesHint: "Super Admin, Admin, Manager, Sales, or Marketing Executive"
+  },
+  {
+    pattern: /\b(?:setting|settings|organization|workspace)\b/i,
+    permission: "settings.manage",
+    actionLabel: "modify workspace or organization settings",
+    allowedRolesHint: "Super Admin or Admin"
+  }
+];
+function hasRoleCapability(userRole, perm) {
+  const normalizedRole = userRole || "Viewer";
+  const perms = ROLE_PERMISSIONS[normalizedRole] || [];
+  if (perms.includes(perm)) return true;
+  if (perm === "deals.update" && (normalizedRole === "Manager" || normalizedRole === "Sales")) {
+    return perms.includes("deals.create");
+  }
+  return false;
+}
+function evaluateRoleMutationIntent(prompt, userRole) {
+  const clean = prompt.trim();
+  if (!clean) return { blocked: false };
+  if (QUESTION_ONLY_PREFIX_RE.test(clean) && !/\b(?:please|can\s+you|could\s+you)\s+(?:create|add|delete|remove|change|move|update|mark|promote|demote|assign|escalate|resolve|convert|complete)\b/i.test(clean)) {
+    return { blocked: false };
+  }
+  if (/^\s*draft\b/i.test(clean) && userRole !== "Viewer") {
+    return { blocked: false };
+  }
+  const hasVerb = ACTION_VERB_RE.test(clean);
+  if (!hasVerb) {
+    return { blocked: false };
+  }
+  const normalizedRole = userRole || "Viewer";
+  const matchedRule = ACTION_INTENT_RULES.find((rule) => rule.pattern.test(clean));
+  if (normalizedRole === "Viewer") {
+    if (matchedRule || /\b(?:save|change|move|progress|create|update|delete|edit|mark|convert|assign|draft|fill|autofill|auto-fill|populate|prefill|pre-fill|form)\b/i.test(
+      clean
+    )) {
+      return {
+        blocked: true,
+        requiredPermission: matchedRule?.permission,
+        message: `### Action Blocked \u2014 Read-Only Role (${normalizedRole})
+
+No changes, form auto-fill, or pipeline progress were made. Your signed-in role (**${normalizedRole}**) has strictly **read-only** access across Inbox Sales CRM, so **InboxAI Copilot** cannot ${matchedRule ? matchedRule.actionLabel : "fill forms, create, update, progress, or delete CRM records"}.
+
+- **Allowed for ${normalizedRole}:** Viewing dashboards, pipeline forecasts, reports, and read-only CRM insights.
+- **Required role for this action:** ${matchedRule?.allowedRolesHint || "Authorized operational roles (Super Admin, Admin, Manager, Sales, Support Executive, or Marketing Executive)"}.`
+      };
+    }
+    return { blocked: false };
+  }
+  if (/\b(?:fill(?:\s+(?:out|in|up))?|autofill|auto-fill|populate|prefill|pre-fill)\b/i.test(clean)) {
+    if (matchedRule && !hasRoleCapability(normalizedRole, matchedRule.permission)) {
+      return {
+        blocked: true,
+        requiredPermission: matchedRule.permission,
+        message: `### Permission Denied \u2014 Role Restricted (${normalizedRole})
+
+Form auto-fill was blocked. Your current role (**${normalizedRole}**) does not have permission to **${matchedRule.actionLabel}**.
+
+- **Your Role:** ${normalizedRole}
+- **Required Role:** ${matchedRule.allowedRolesHint}
+- Contact a workspace **Super Admin** or **Admin** if your role requires elevated access.`
+      };
+    }
+    return { blocked: false };
+  }
+  if (matchedRule && !hasRoleCapability(normalizedRole, matchedRule.permission)) {
+    return {
+      blocked: true,
+      requiredPermission: matchedRule.permission,
+      message: `### Permission Denied \u2014 Role Restricted (${normalizedRole})
+
+No changes or progress were made. Your current role (**${normalizedRole}**) does not have permission to **${matchedRule.actionLabel}**.
+
+- **Your Role:** ${normalizedRole}
+- **Required Role:** ${matchedRule.allowedRolesHint}
+- Contact a workspace **Super Admin** or **Admin** if your role requires elevated access.`
+    };
+  }
+  if (matchedRule && /\b(?:change|move|advance|progress|mark|delete|remove|promote|demote|assign|reassign|escalate|resolve|update|create|add)\b/i.test(clean) && /\b(?:please|now|it|this|to\s+(?:won|lost|negotiation|proposal|qualified|admin|manager|sales|viewer|super\s+admin|completed|resolved))\b/i.test(clean)) {
+    return {
+      blocked: true,
+      requiredPermission: matchedRule.permission,
+      message: `### Direct Chat Edits Disabled \u2014 Use CRM Controls (${normalizedRole})
+
+No changes or progress were executed from chat text. **InboxAI Copilot** does not directly modify database records, pipeline stages, or user roles from conversational commands.
+
+- Your role (**${normalizedRole}**) is verified, so please use the corresponding CRM screen (**Deals**, **Leads**, **Tickets**, **Tasks**, or **Settings \u2192 User Management & RBAC**) to apply the update safely with audit logging.`
+    };
+  }
+  return { blocked: false };
+}
+
+// src/utils/crmFormFillExtractor.ts
+var CRM_FORM_SCHEMAS = {
+  lead: {
+    formType: "lead",
+    label: "Inbound Lead Form",
+    route: "/leads",
+    permission: "leads.create",
+    fields: [
+      { key: "name", label: "Full Name", required: true, type: "string", aliases: ["name", "full name", "lead name", "contact", "person"] },
+      { key: "companyName", label: "Company", required: true, type: "string", aliases: ["company", "company name", "organization", "org", "firm", "account"] },
+      { key: "email", label: "Work Email", required: true, type: "string", aliases: ["email", "work email", "mail", "e-mail"] },
+      { key: "phone", label: "Phone", required: true, type: "string", aliases: ["phone", "mobile", "tel", "telephone", "contact number"] },
+      { key: "title", label: "Job Title", required: false, type: "string", aliases: ["title", "job title", "role", "designation", "position"] },
+      { key: "companySize", label: "Company Size", required: false, type: "enum", options: ["500+", "100-499", "10-99", "1-9"], aliases: ["company size", "size", "employees", "headcount"] },
+      { key: "location", label: "Location", required: false, type: "string", aliases: ["location", "city", "address", "region"] },
+      { key: "source", label: "Source", required: false, type: "enum", options: ["Website", "Referral", "LinkedIn", "Advertisement", "Cold Call", "Email", "Event", "Other"], aliases: ["source", "channel", "lead source"] },
+      { key: "status", label: "Status", required: false, type: "enum", options: ["New", "Contacted", "Qualified", "Unqualified", "Converted"], aliases: ["status", "lead status"] },
+      { key: "estimatedValue", label: "Estimated Value", required: false, type: "number", aliases: ["estimated value", "value", "budget", "deal size", "amount"] },
+      { key: "notes", label: "Notes", required: false, type: "string", aliases: ["notes", "note", "remarks", "details", "summary", "description"] }
+    ]
+  },
+  contact: {
+    formType: "contact",
+    label: "Customer Contact Form",
+    route: "/contacts",
+    permission: "contacts.create",
+    fields: [
+      { key: "name", label: "Full Name", required: true, type: "string", aliases: ["name", "full name", "contact name", "person"] },
+      { key: "email", label: "Email", required: true, type: "string", aliases: ["email", "work email", "mail"] },
+      { key: "companyName", label: "Company Account", required: true, type: "string", aliases: ["company", "company name", "account", "organization", "org"] },
+      { key: "phone", label: "Phone", required: false, type: "string", aliases: ["phone", "mobile", "tel", "contact number"] },
+      { key: "jobTitle", label: "Job Title", required: false, type: "string", aliases: ["job title", "title", "role", "designation", "position"] },
+      { key: "location", label: "Location", required: false, type: "string", aliases: ["location", "city", "region", "address"] },
+      { key: "linkedin", label: "LinkedIn", required: false, type: "string", aliases: ["linkedin", "linkedin url"] },
+      { key: "twitter", label: "Twitter / X", required: false, type: "string", aliases: ["twitter", "x handle"] },
+      { key: "status", label: "Status", required: false, type: "enum", options: ["Active", "Prospect", "Inactive"], aliases: ["status"] },
+      { key: "notes", label: "Notes", required: false, type: "string", aliases: ["notes", "note", "remarks", "details"] }
+    ]
+  },
+  company: {
+    formType: "company",
+    label: "Enterprise Company Form",
+    route: "/companies",
+    permission: "companies.create",
+    fields: [
+      {
+        key: "name",
+        label: "Company Name",
+        required: true,
+        type: "string",
+        aliases: ["company name", "name", "company", "organization", "org", "account"]
+      },
+      {
+        key: "industry",
+        label: "Industry",
+        required: true,
+        type: "enum",
+        options: [
+          "Enterprise Software & Cloud",
+          "Financial & Banking Infrastructure",
+          "Healthcare & Life Sciences",
+          "Manufacturing & Industrial Dynamics",
+          "Logistics & Supply Chain Networks",
+          "Retail & Consumer Goods",
+          "Energy & Utilities"
+        ],
+        aliases: ["industry", "vertical", "sector"]
+      },
+      { key: "status", label: "Relationship Status", required: false, type: "enum", options: ["Prospect", "Customer", "Partner", "Churned"], aliases: ["status", "relationship"] },
+      { key: "employees", label: "Headcount Tier", required: false, type: "enum", options: ["1-50", "51-250", "251-1000", "1000+"], aliases: ["employees", "headcount", "size", "team size"] },
+      { key: "annualRevenue", label: "Annual Revenue", required: false, type: "string", aliases: ["annual revenue", "revenue", "turnover", "arr"] },
+      { key: "website", label: "Website URL", required: false, type: "string", aliases: ["website", "url", "site", "domain"] },
+      { key: "location", label: "Location", required: false, type: "string", aliases: ["location", "city", "hq", "address", "headquarters"] },
+      { key: "phone", label: "Phone", required: false, type: "string", aliases: ["phone", "tel", "contact number"] },
+      { key: "email", label: "Primary Email", required: false, type: "string", aliases: ["email", "contact email", "mail"] },
+      { key: "notes", label: "Notes", required: false, type: "string", aliases: ["notes", "note", "description", "remarks"] }
+    ]
+  },
+  deal: {
+    formType: "deal",
+    label: "Sales Deal Form",
+    route: "/deals",
+    permission: "deals.create",
+    fields: [
+      { key: "name", label: "Deal Title", required: true, type: "string", aliases: ["deal title", "deal name", "title", "opportunity", "deal", "name"] },
+      { key: "companyName", label: "Company Account", required: true, type: "string", aliases: ["company", "company name", "account", "client"] },
+      { key: "value", label: "Deal Value", required: true, type: "number", aliases: ["value", "deal value", "amount", "budget", "price"] },
+      { key: "expectedCloseDate", label: "Expected Close Date", required: true, type: "date", aliases: ["expected close date", "close date", "closing date", "target date", "date"] },
+      { key: "contactName", label: "Primary Contact", required: false, type: "string", aliases: ["contact", "contact name", "stakeholder"] },
+      { key: "stage", label: "Pipeline Stage", required: false, type: "enum", options: ["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"], aliases: ["stage", "pipeline stage"] },
+      { key: "notes", label: "Notes", required: false, type: "string", aliases: ["notes", "note", "description", "details"] }
+    ]
+  },
+  task: {
+    formType: "task",
+    label: "Task Form",
+    route: "/tasks",
+    permission: "tasks.create",
+    fields: [
+      { key: "title", label: "Task Title", required: true, type: "string", aliases: ["task title", "title", "task", "subject", "name", "action"] },
+      { key: "dueDate", label: "Due Date", required: true, type: "date", aliases: ["due date", "due", "date", "deadline"] },
+      { key: "dueTime", label: "Due Time", required: false, type: "string", aliases: ["due time", "time"] },
+      { key: "priority", label: "Priority", required: false, type: "enum", options: ["Low", "Medium", "High", "Urgent"], aliases: ["priority", "urgency"] },
+      { key: "status", label: "Status", required: false, type: "enum", options: ["Pending", "In Progress", "Completed", "Overdue"], aliases: ["status"] },
+      { key: "relatedEntityType", label: "Related Type", required: false, type: "enum", options: ["Lead", "Contact", "Company", "Deal"], aliases: ["related type", "entity type"] },
+      { key: "relatedEntityName", label: "Related Record", required: false, type: "string", aliases: ["related to", "related record", "company", "lead", "contact", "deal", "for"] },
+      { key: "description", label: "Description", required: false, type: "string", aliases: ["description", "notes", "details"] }
+    ]
+  },
+  ticket: {
+    formType: "ticket",
+    label: "Support Ticket Form",
+    route: "/tickets",
+    permission: "tickets.create",
+    fields: [
+      { key: "subject", label: "Subject", required: true, type: "string", aliases: ["subject", "title", "issue", "ticket", "problem"] },
+      { key: "description", label: "Description", required: false, type: "string", aliases: ["description", "details", "notes", "body"] },
+      { key: "category", label: "Category", required: false, type: "enum", options: ["General Inquiry", "Technical Bug", "API & Integrations", "Billing & Licensing", "Authentication & SSO"], aliases: ["category", "type"] },
+      { key: "priority", label: "Priority", required: false, type: "enum", options: ["Low", "Medium", "High", "Urgent"], aliases: ["priority", "severity", "urgency"] },
+      { key: "relatedCompanyName", label: "Company", required: false, type: "string", aliases: ["company", "company name", "account"] },
+      { key: "relatedContactName", label: "Contact", required: false, type: "string", aliases: ["contact", "contact name", "requester"] }
+    ]
+  },
+  knowledge: {
+    formType: "knowledge",
+    label: "Knowledge Base Article Form",
+    route: "/knowledge",
+    permission: "kb.manage",
+    fields: [
+      { key: "title", label: "Article Title", required: true, type: "string", aliases: ["title", "article title", "heading", "topic", "subject"] },
+      { key: "content", label: "Article Content", required: true, type: "string", aliases: ["content", "body", "description", "details", "text"] },
+      { key: "category", label: "Category", required: false, type: "enum", options: ["Support SOP", "Sales Playbook", "Product Docs", "Security & Compliance"], aliases: ["category", "section"] },
+      { key: "tags", label: "Tags", required: false, type: "string", aliases: ["tags", "tag", "keywords"] }
+    ]
+  }
+};
+var ROUTE_TO_FORM_TYPE = [
+  [/^\/leads\b/i, "lead"],
+  [/^\/contacts\b/i, "contact"],
+  [/^\/companies\b/i, "company"],
+  [/^\/deals\b/i, "deal"],
+  [/^\/tasks\b/i, "task"],
+  [/^\/tickets\b/i, "ticket"],
+  [/^\/knowledge\b/i, "knowledge"]
+];
+var FORM_EXPLICIT_VERBS = /\b(?:fill(?:\s+out|\s+in|\s+up)?|autofill|auto-fill|populate|prefill|pre-fill|complete\s+(?:this|the)\s+form|put\s+(?:this\s+)?in(?:to)?\s+(?:the\s+)?form|enter\s+(?:this\s+)?in(?:to)?\s+(?:the\s+)?form)\b/i;
+var ENTITY_FORM_KEYWORDS = [
+  [/\b(?:lead|leads)\b/i, "lead"],
+  [/\b(?:contact|contacts|stakeholder)\b/i, "contact"],
+  [/\b(?:company|companies|enterprise\s+account)\b/i, "company"],
+  [/\b(?:deal|deals|opportunity|opportunities)\b/i, "deal"],
+  [/\b(?:task|tasks|todo|to-do|reminder)\b/i, "task"],
+  [/\b(?:ticket|tickets|support\s+case)\b/i, "ticket"],
+  [/\b(?:knowledge\s*(?:base)?|article|kb\s*(?:article)?|sop\s*article)\b/i, "knowledge"]
+];
+function inferFormTypeFromRoute(route) {
+  if (!route) return void 0;
+  for (const [pattern, formType] of ROUTE_TO_FORM_TYPE) {
+    if (pattern.test(route)) return formType;
+  }
+  return void 0;
+}
+function detectFormFillIntent(prompt, activeFormType, activeRoute) {
+  const clean = (prompt || "").trim();
+  if (!clean) return { isFormFill: false, autoApply: false };
+  const hasExplicitFormVerb = FORM_EXPLICIT_VERBS.test(clean);
+  const mentionsFormWord = /\bform\b/i.test(clean);
+  const hasCreateWithDataVerb = /\b(?:create|add|new|raise|log|publish|open)\b/i.test(clean) && (/(?:email|phone|company|title|name|value|due|subject|content|industry)\s*[:=-]/i.test(clean) || /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(clean) || /\bwith\b/i.test(clean));
+  const matchedEntity = ENTITY_FORM_KEYWORDS.find(([re]) => re.test(clean))?.[1];
+  const resolvedType = matchedEntity || activeFormType || inferFormTypeFromRoute(activeRoute);
+  if (hasExplicitFormVerb || mentionsFormWord && resolvedType || hasCreateWithDataVerb && matchedEntity) {
+    if (!resolvedType) {
+      return { isFormFill: true, formType: "lead", autoApply: hasExplicitFormVerb };
+    }
+    return {
+      isFormFill: true,
+      formType: resolvedType,
+      autoApply: hasExplicitFormVerb || Boolean(activeFormType && activeFormType === resolvedType)
+    };
+  }
+  return { isFormFill: false, autoApply: false };
+}
+function collapseSpaces(val) {
+  return (val || "").replace(/\s+/g, " ").trim();
+}
+function normalizeNullishText(val) {
+  if (val === null || val === void 0) return null;
+  const s = collapseSpaces(String(val));
+  if (!s || /^(?:null|none|n\/a|na|nil|undefined|-|—)$/i.test(s)) return null;
+  return s;
+}
+function parseMoneyNumber(raw) {
+  const lakh = raw.match(/(?:₹|INR|Rs\.?)?\s*(\d+(?:\.\d+)?)\s*(?:lakhs?|lacs?|L)\b/i);
+  if (lakh) {
+    const n = Number.parseFloat(lakh[1]);
+    return Number.isFinite(n) && n >= 0 ? Math.round(n * 1e5) : null;
+  }
+  const crore = raw.match(/(?:₹|INR|Rs\.?)?\s*(\d+(?:\.\d+)?)\s*(?:crores?|cr)\b/i);
+  if (crore) {
+    const n = Number.parseFloat(crore[1]);
+    return Number.isFinite(n) && n >= 0 ? Math.round(n * 1e7) : null;
+  }
+  const currency = raw.match(/(?:₹|INR|Rs\.?|\$|USD|EUR|€|£|GBP)\s*([\d,]+(?:\.\d+)?)\s*([kKmM])?/i);
+  if (currency) {
+    const base = Number.parseFloat(currency[1].replace(/,/g, ""));
+    if (Number.isFinite(base) && base >= 0) {
+      const mult = currency[2]?.toLowerCase() === "k" ? 1e3 : currency[2]?.toLowerCase() === "m" ? 1e6 : 1;
+      return Math.round(base * mult);
+    }
+  }
+  const plain = raw.replace(/,/g, "").match(/\b(\d+(?:\.\d+)?)\b/);
+  if (plain) {
+    const n = Number.parseFloat(plain[1]);
+    return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
+  }
+  return null;
+}
+function parseDateIso(raw) {
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const slashMatch = trimmed.match(/\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b/);
+  if (slashMatch) {
+    const [, a, b, year] = slashMatch;
+    const p1 = Number(a);
+    const p2 = Number(b);
+    const month = p1 > 12 ? p2 : p1;
+    const day = p1 > 12 ? p1 : p2;
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    }
+  }
+  const lower = trimmed.toLowerCase();
+  if (lower.includes("today")) return (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
+  if (lower.includes("tomorrow")) return new Date(Date.now() + 864e5).toISOString().split("T")[0];
+  if (lower.includes("next week")) return new Date(Date.now() + 7 * 864e5).toISOString().split("T")[0];
+  const parsed = Date.parse(trimmed);
+  if (!Number.isNaN(parsed)) {
+    return new Date(parsed).toISOString().split("T")[0];
+  }
+  return null;
+}
+function matchEnumOption(raw, options) {
+  if (!raw || !options || options.length === 0) return null;
+  const lower = raw.toLowerCase().trim();
+  const exact = options.find((opt) => opt.toLowerCase() === lower);
+  if (exact) return exact;
+  const contains = options.find(
+    (opt) => opt.toLowerCase().includes(lower) || lower.includes(opt.toLowerCase())
+  );
+  return contains || null;
+}
+function extractLabeledFieldValues(prompt, schema) {
+  const result = {};
+  const aliasToFieldKey = /* @__PURE__ */ new Map();
+  const allAliases = [];
+  for (const field of schema.fields) {
+    for (const alias of field.aliases) {
+      const lowerAlias = alias.toLowerCase();
+      if (!aliasToFieldKey.has(lowerAlias)) {
+        aliasToFieldKey.set(lowerAlias, field.key);
+        allAliases.push(alias);
+      }
+    }
+  }
+  const aliasPattern = allAliases.map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).sort((a, b) => b.length - a.length).join("|");
+  if (!aliasPattern) return result;
+  const labelRe = new RegExp(
+    `(?:^|[\\s,;\u2022|:]|\\band\\b)(${aliasPattern})\\s*(?:is\\b|=|:)\\s*`,
+    "gi"
+  );
+  const hits = [];
+  let m;
+  while ((m = labelRe.exec(prompt)) !== null) {
+    const matchedAlias = m[1].toLowerCase();
+    const key = aliasToFieldKey.get(matchedAlias);
+    if (key) {
+      hits.push({
+        key,
+        valueStart: m.index + m[0].length,
+        matchStart: m.index
+      });
+    }
+  }
+  for (let i = 0; i < hits.length; i += 1) {
+    const current = hits[i];
+    const nextStart = i + 1 < hits.length ? hits[i + 1].matchStart : prompt.length;
+    const rawSlice = prompt.slice(current.valueStart, nextStart).replace(/[,;\n|•]+\s*$/, "");
+    const cleaned = normalizeNullishText(rawSlice.replace(/^["']|["']$/g, ""));
+    if (cleaned && !Object.prototype.hasOwnProperty.call(result, current.key)) {
+      result[current.key] = cleaned;
+    }
+  }
+  return result;
+}
+function extractFormFillFromPrompt(prompt, formType, overrides, autoApply = true) {
+  const schema = CRM_FORM_SCHEMAS[formType];
+  const labeled = extractLabeledFieldValues(prompt, schema);
+  const emailMatch = prompt.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+  const phoneMatch = prompt.match(/(?:\+?\d[\d\s().-]{6,}\d)/);
+  const urlMatch = prompt.match(/https?:\/\/[^\s,;]+/i);
+  const linkedinMatch = prompt.match(/https?:\/\/(?:www\.)?linkedin\.com\/[^\s,;]+/i);
+  const dateMatch = prompt.match(/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[/-]\d{1,2}[/-]\d{4}\b|\b(?:today|tomorrow|next week)\b/i);
+  const fromCompanyMatch = prompt.match(/\b(?:from|at|company)\s+([A-Z][A-Za-z0-9&.,' -]{1,50}?)(?=\s*(?:,|;|\bemail\b|\bphone\b|\bwith\b|\bfor\b|\bvalue\b|\bdue\b|$))/);
+  const forCompanyMatch = prompt.match(/\bfor\s+([A-Z][A-Za-z0-9&.,' -]{1,50}?)(?=\s*(?:,|;|\bwith\b|\bvalue\b|\bdue\b|\bcontact\b|\bpriority\b|:|$))/);
+  const fields = {};
+  for (const def of schema.fields) {
+    let rawVal = overrides && Object.prototype.hasOwnProperty.call(overrides, def.key) ? overrides[def.key] : labeled[def.key];
+    if (rawVal === void 0) {
+      if (def.key === "email" && emailMatch) {
+        rawVal = emailMatch[0].toLowerCase();
+      } else if (def.key === "phone" && phoneMatch) {
+        rawVal = phoneMatch[0].trim();
+      } else if (def.key === "linkedin" && linkedinMatch) {
+        rawVal = linkedinMatch[0].trim();
+      } else if (def.key === "website" && urlMatch && !urlMatch[0].toLowerCase().includes("linkedin.com")) {
+        rawVal = urlMatch[0].trim();
+      } else if (def.key === "companyName" && (fromCompanyMatch?.[1] || forCompanyMatch?.[1])) {
+        rawVal = collapseSpaces(fromCompanyMatch?.[1] || forCompanyMatch?.[1]);
+      } else if (def.key === "relatedCompanyName" && (fromCompanyMatch?.[1] || forCompanyMatch?.[1])) {
+        rawVal = collapseSpaces(fromCompanyMatch?.[1] || forCompanyMatch?.[1]);
+      } else if ((def.key === "expectedCloseDate" || def.key === "dueDate") && dateMatch) {
+        rawVal = dateMatch[0];
+      } else if ((def.key === "value" || def.key === "estimatedValue") && /(?:₹|INR|\$|USD|EUR|€|lakhs?|crores?|cr)\s*[\d,.]+/i.test(prompt)) {
+        const moneyHit = prompt.match(/(?:₹|INR|Rs\.?|\$|USD|EUR|€|£|GBP)?\s*[\d,]+(?:\.\d+)?\s*(?:lakhs?|lacs?|crores?|cr|k|m)?/i);
+        if (moneyHit && /\d/.test(moneyHit[0])) rawVal = moneyHit[0];
+      } else if (def.type === "enum" && def.options) {
+        const cleanedForEnum = prompt.replace(/\b[a-z]+\s*(?:is\b|=|:)/gi, " ");
+        const optionHit = def.options.find((opt) => {
+          const lowerOpt = opt.toLowerCase();
+          if (lowerOpt === "other" || lowerOpt === "new") return false;
+          if (lowerOpt === "email") {
+            return /\b(?:via|from|by)\s+email\b/i.test(cleanedForEnum);
+          }
+          return new RegExp(`\\b${opt.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(
+            cleanedForEnum
+          );
+        });
+        if (optionHit) rawVal = optionHit;
+      }
+    }
+    if (def.type === "number") {
+      if (typeof rawVal === "number" && Number.isFinite(rawVal) && rawVal >= 0) {
+        fields[def.key] = rawVal;
+      } else if (typeof rawVal === "string") {
+        fields[def.key] = parseMoneyNumber(rawVal);
+      } else {
+        fields[def.key] = null;
+      }
+    } else if (def.type === "date") {
+      const normalized = normalizeNullishText(rawVal);
+      fields[def.key] = normalized ? parseDateIso(normalized) : null;
+    } else if (def.type === "enum") {
+      const normalized = normalizeNullishText(rawVal);
+      const matched = matchEnumOption(normalized, def.options);
+      fields[def.key] = matched;
+    } else {
+      const normalized = normalizeNullishText(rawVal);
+      fields[def.key] = def.key === "email" && normalized ? normalized.toLowerCase() : normalized;
+    }
+  }
+  const missingRequiredFields = [];
+  for (const def of schema.fields) {
+    const val = fields[def.key];
+    const isMissing = val === null || val === void 0 || String(val).trim() === "";
+    if (!def.required && isMissing) {
+      fields[def.key] = null;
+    } else if (def.required && isMissing) {
+      missingRequiredFields.push(def.label);
+    }
+  }
+  return {
+    formType,
+    route: schema.route,
+    formLabel: schema.label,
+    autoApply,
+    missingRequiredFields,
+    fields
+  };
+}
+function buildFormFillMarkdown(payload, language = "en") {
+  const schema = CRM_FORM_SCHEMAS[payload.formType];
+  const rows = schema.fields.map((def) => {
+    const val = payload.fields[def.key];
+    const reqBadge = def.required ? "Required" : "Optional";
+    const displayVal = val === null || val === void 0 || String(val).trim() === "" ? "`null`" : String(val).replace(/\|/g, "\\|");
+    return `| **${def.label}** | ${reqBadge} | ${displayVal} |`;
+  });
+  const missingNote = payload.missingRequiredFields.length > 0 ? `
+
+> **Missing required fields:** ${payload.missingRequiredFields.join(", ")}. Fill these in before saving.` : "";
+  const intro = language === "hinglish" ? `**${payload.formLabel}** ke liye details extract karke taiyaar kar di gayi hain. Jo non-required fields nahi diye gaye unhe \`null\` set kiya gaya hai.` : `Prepared **${payload.formLabel}** using your provided data. Unprovided non-required fields are set to \`null\`.`;
+  return [
+    `### ${payload.formLabel} \u2014 Auto-Fill Ready`,
+    "",
+    intro,
+    "",
+    "| Field | Requirement | Value |",
+    "| :--- | :--- | :--- |",
+    ...rows,
+    missingNote
+  ].filter(Boolean).join("\n");
+}
+function buildAiFormExtractionPrompt(userPrompt, formType, language) {
+  const schema = CRM_FORM_SCHEMAS[formType];
+  const fieldList = schema.fields.map((f) => `- ${f.key} (${f.label}, ${f.required ? "REQUIRED" : "optional -> null if omitted"}${f.options ? `, options: ${f.options.join(" | ")}` : ""})`).join("\n");
+  return `You are InboxAI Form Assistant inside Inbox Sales CRM.
+The user wants to fill the "${schema.label}" (${formType}).
+Extract ONLY values explicitly provided in the user message. For ANY field NOT provided, return null (strict JSON null). Never invent fake emails, phones, URLs, or dates.
+
+Schema fields:
+${fieldList}
+
+Language preference: ${language || "auto"}.
+Return ONLY a single valid JSON object with a top-level "fields" key mapping each field key to the extracted value or null. Example: {"fields":{"name":"Priya Sharma","phone":null}}
+
+User message:
+${userPrompt}`;
 }
 
 // src/utils/crmAiResponseFormatter.ts
@@ -11523,6 +15742,19 @@ function buildContextualEntityCards(ctx, queryText = "", mode = "chat") {
   for (const card of orderedPool) {
     pushCard(card);
   }
+  const activeRole = ctx.userRole || "";
+  if (activeRole && ROLE_PERMISSIONS[activeRole]) {
+    const allowedPerms = ROLE_PERMISSIONS[activeRole];
+    const permByCardType = {
+      deal: "deals.read",
+      lead: "leads.read",
+      contact: "contacts.read",
+      company: "companies.read",
+      task: "tasks.read",
+      stats: "reports.read"
+    };
+    return selected.filter((card) => allowedPerms.includes(permByCardType[card.type]));
+  }
   return selected;
 }
 function buildStageTable(ctx) {
@@ -11839,6 +16071,39 @@ ${logRows}`);
 }
 function buildSmartCrmFallback(prompt, ctx) {
   const q = prompt.toLowerCase();
+  if (/\b(user|users|role|roles|permission|permissions|rbac|team\s*members?|staff|access\s+level)\b/.test(q) && !/\b(deal|deals|pipeline|revenue|stalled|lead\s+score|overdue\s+task)\b/.test(q)) {
+    const activeRole = ctx.userRole || "Viewer";
+    const activePerms = ROLE_PERMISSIONS[activeRole] || [];
+    const directory = (ctx.workspaceUsers && ctx.workspaceUsers.length > 0 ? ctx.workspaceUsers : ctx.matchedTeamMembers) || [];
+    const usersRows = directory.slice(0, 12).map(
+      (u) => `| **${escapeMarkdownCell(u.name)}** | ${escapeMarkdownCell(u.role || "Viewer")} | ${escapeMarkdownCell(
+        u.department || "\u2014"
+      )} | ${escapeMarkdownCell(u.status || "Active")} |`
+    ).join("\n");
+    const roleMatrixRows = Object.keys(ROLE_PERMISSIONS).map((r) => {
+      const perms = ROLE_PERMISSIONS[r];
+      const summary = r === "Super Admin" ? "Full system, multi-org switching, RBAC user management & delete" : r === "Admin" ? "Full workspace CRUD, RBAC users, settings, workflows & API keys" : r === "Manager" ? "Team pipeline oversight, workflows, KB, bulk import & reports export" : r === "Sales" ? "Leads, deals (stage moves), contacts, companies, tasks & ticket create" : r === "Support Executive" ? "Tickets (create/update/escalate), Knowledge Base & read-only accounts" : r === "Marketing Executive" ? "Campaigns, segments, leads, contacts, KB & read-only reports" : "Strictly read-only access across permitted dashboards & reports (no edits)";
+      return `| **${escapeMarkdownCell(r)}** | ${perms.length} | ${summary} |`;
+    }).join("\n");
+    return `### Workspace Users, Roles & RBAC Permissions (${escapeMarkdownCell(ctx.organizationName)})
+You are signed in as **${escapeMarkdownCell(ctx.userName || "CRM User")}** with role **${escapeMarkdownCell(
+      activeRole
+    )}** (${activePerms.length} granted permissions).
+
+${usersRows ? `#### Active Team Directory
+| User | Role | Department | Status |
+| :--- | :--- | :--- | :---: |
+${usersRows}
+
+` : ""}#### Inbox Sales CRM Role Matrix
+| Role | Permissions | Access Scope |
+| :--- | :---: | :--- |
+${roleMatrixRows}
+
+**Access Guardrail:** InboxAI Copilot respects your **${escapeMarkdownCell(
+      activeRole
+    )}** permissions and never modifies users, roles, or CRM progress via chat.`;
+  }
   if (/\b(email|draft|write an email|follow-?up message|outreach|e-mail)\b/.test(q) || /(ईमेल|फ़ॉलो|फॉलो|मेल\s+लिख)/.test(q)) {
     return buildDraftEmailMarkdown(ctx);
   }
@@ -11930,7 +16195,7 @@ ${leadsTable}
 // src/utils/crmDocumentExtractor.ts
 var VALID_STAGES = /* @__PURE__ */ new Set(["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]);
 var VALID_PRIORITIES = /* @__PURE__ */ new Set(["Low", "Medium", "High", "Urgent"]);
-function collapseSpaces(val) {
+function collapseSpaces2(val) {
   return (val || "").replace(/\s+/g, " ").trim();
 }
 function escapeCell(val) {
@@ -12003,13 +16268,13 @@ function splitCsvLine(line, delimiter) {
         inQuotes = !inQuotes;
       }
     } else if (ch === delimiter && !inQuotes) {
-      cells.push(collapseSpaces(current));
+      cells.push(collapseSpaces2(current));
       current = "";
     } else {
       current += ch;
     }
   }
-  cells.push(collapseSpaces(current));
+  cells.push(collapseSpaces2(current));
   return cells;
 }
 function tryParseStructuredRows(text, fileName) {
@@ -12020,12 +16285,12 @@ function tryParseStructuredRows(text, fileName) {
       const parsed = JSON.parse(trimmed);
       const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.leads) ? parsed.leads : [parsed];
       const normalized = list.filter((item) => item && typeof item === "object" && (item.name || item.fullName || item.email)).slice(0, 25).map((item) => ({
-        name: collapseSpaces(String(item.name || item.fullName || item.contact || "Prospect")),
-        email: item.email ? collapseSpaces(String(item.email)).toLowerCase() : void 0,
-        phone: item.phone || item.mobile ? collapseSpaces(String(item.phone || item.mobile)) : void 0,
-        companyName: collapseSpaces(String(item.companyName || item.company || item.organization || "")) || void 0,
-        title: collapseSpaces(String(item.title || item.jobTitle || item.role || "")) || void 0,
-        source: collapseSpaces(String(item.source || "")) || inferLeadSource(trimmed, fileName),
+        name: collapseSpaces2(String(item.name || item.fullName || item.contact || "Prospect")),
+        email: item.email ? collapseSpaces2(String(item.email)).toLowerCase() : void 0,
+        phone: item.phone || item.mobile ? collapseSpaces2(String(item.phone || item.mobile)) : void 0,
+        companyName: collapseSpaces2(String(item.companyName || item.company || item.organization || "")) || void 0,
+        title: collapseSpaces2(String(item.title || item.jobTitle || item.role || "")) || void 0,
+        source: collapseSpaces2(String(item.source || "")) || inferLeadSource(trimmed, fileName),
         estimatedValue: Number(item.estimatedValue || item.value || item.budget || 0) || void 0
       }));
       if (normalized.length > 0) return normalized;
@@ -12059,10 +16324,10 @@ function tryParseStructuredRows(text, fileName) {
         const rawVal = iValue >= 0 ? cols[iValue] : "";
         const numVal = rawVal ? parseMoneyAmount(rawVal) ?? (Number(rawVal.replace(/[^\d.]/g, "")) || void 0) : void 0;
         rows.push({
-          name: collapseSpaces(name) || "Prospect",
+          name: collapseSpaces2(name) || "Prospect",
           email: email || void 0,
           phone: iPhone >= 0 && cols[iPhone] ? cols[iPhone] : void 0,
-          companyName: companyName ? collapseSpaces(companyName) : void 0,
+          companyName: companyName ? collapseSpaces2(companyName) : void 0,
           title: iTitle >= 0 && cols[iTitle] ? cols[iTitle] : void 0,
           source: iSource >= 0 && cols[iSource] ? cols[iSource] : inferLeadSource(trimmed, fileName),
           estimatedValue: numVal
@@ -12088,7 +16353,7 @@ ${fileName}`.toLowerCase();
 }
 function extractCrmDataFromText(rawText, fileName = "upload.txt", promptHint = "", kind = "document") {
   const combined = [rawText, promptHint].filter(Boolean).join("\n").trim();
-  const lines = combined.split(/\r?\n/).map((l) => collapseSpaces(l)).filter(Boolean);
+  const lines = combined.split(/\r?\n/).map((l) => collapseSpaces2(l)).filter(Boolean);
   const batch = tryParseStructuredRows(rawText, fileName);
   if (batch.length > 0) {
     const primary = batch[0];
@@ -12126,13 +16391,13 @@ function extractCrmDataFromText(rawText, fileName = "upload.txt", promptHint = "
   const emailMatch = combined.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
   const email = emailMatch ? emailMatch[0].toLowerCase() : void 0;
   const phoneMatch = combined.match(/(?:tel|phone|mobile|ph|cell|mob)?\s*[:=-]?\s*(\+?\d[\d\s\-()]{7,16}\d)/i);
-  const phone = phoneMatch ? collapseSpaces(phoneMatch[1]) : void 0;
+  const phone = phoneMatch ? collapseSpaces2(phoneMatch[1]) : void 0;
   const extractLabeled = (labels) => {
     for (const line of lines) {
       for (const lbl of labels) {
         const re = new RegExp(`^(?:[-*\u2022\u25AA\u25AB]\\s*|\\d+[.)]\\s*)?${lbl}\\s*[:=-]\\s*(.+)$`, "i");
         const m = line.match(re);
-        if (m && m[1]) return collapseSpaces(m[1]);
+        if (m && m[1]) return collapseSpaces2(m[1]);
       }
     }
     return void 0;
@@ -12140,7 +16405,7 @@ function extractCrmDataFromText(rawText, fileName = "upload.txt", promptHint = "
   let name = extractLabeled(["fn", "name", "full name", "contact", "sender", "prospect"]);
   if (!name) {
     const fromMatch = combined.match(/From:\s*([^<\n@]+?)(?:\s*<[^>]+>)?$/im);
-    if (fromMatch?.[1]) name = collapseSpaces(fromMatch[1]);
+    if (fromMatch?.[1]) name = collapseSpaces2(fromMatch[1]);
   }
   if (!name) {
     const nameLine = lines.find(
@@ -12164,7 +16429,7 @@ function extractCrmDataFromText(rawText, fileName = "upload.txt", promptHint = "
   let title = extractLabeled(["title", "job title", "role", "designation", "position"]);
   if (!title) {
     const roleMatch = combined.match(/\b(CEO|CTO|CFO|COO|CMO|VP|Vice President|Director|Head of [A-Za-z]+|Manager|Founder|Co-Founder|Lead Engineer)\b/i);
-    if (roleMatch) title = collapseSpaces(roleMatch[0]);
+    if (roleMatch) title = collapseSpaces2(roleMatch[0]);
   }
   const estimatedValue = parseMoneyAmount(combined);
   const subjectHint = extractLabeled(["subject", "deal", "opportunity", "project", "re"]);
@@ -12178,8 +16443,8 @@ function extractCrmDataFromText(rawText, fileName = "upload.txt", promptHint = "
     (l) => /\b(follow[\s-]?up|call|demo|schedule|send|review|approve|action\s*item)\b/i.test(l)
   );
   const hasUsefulSignal = Boolean(name || email || phone || companyName || estimatedValue || subjectHint);
-  const cleanName = collapseSpaces(name) || (companyName ? `${companyName} Contact` : void 0);
-  const cleanCompany = collapseSpaces(companyName) || (cleanName ? `${cleanName} Organization` : void 0);
+  const cleanName = collapseSpaces2(name) || (companyName ? `${companyName} Contact` : void 0);
+  const cleanCompany = collapseSpaces2(companyName) || (cleanName ? `${cleanName} Organization` : void 0);
   const docType = detectDocumentType(combined, fileName, kind, 0);
   if (!hasUsefulSignal) {
     return {
@@ -12211,7 +16476,7 @@ function extractCrmDataFromText(rawText, fileName = "upload.txt", promptHint = "
       title
     } : void 0,
     deal: cleanCompany ? {
-      name: collapseSpaces(dealTitle).slice(0, 140),
+      name: collapseSpaces2(dealTitle).slice(0, 140),
       companyName: cleanCompany,
       value: estimatedValue || 25e4,
       stage,
@@ -12220,7 +16485,7 @@ function extractCrmDataFromText(rawText, fileName = "upload.txt", promptHint = "
       notes: `Extracted from ${fileName}.`
     } : void 0,
     task: {
-      title: collapseSpaces(
+      title: collapseSpaces2(
         actionLine ? actionLine.replace(/^[-*•\d.)\s]+/, "").slice(0, 120) : `Follow up on ${cleanName || cleanCompany || fileName}`
       ),
       priority: estimatedValue && estimatedValue >= 5e5 ? "Urgent" : "High",
@@ -12232,23 +16497,23 @@ function extractCrmDataFromText(rawText, fileName = "upload.txt", promptHint = "
 function mergeExtractedCrmData(aiData, fallback) {
   if (!aiData) return fallback;
   const mergedLead = aiData.lead || fallback.lead ? {
-    name: collapseSpaces(aiData.lead?.name || fallback.lead?.name || "Prospect"),
+    name: collapseSpaces2(aiData.lead?.name || fallback.lead?.name || "Prospect"),
     email: aiData.lead?.email || fallback.lead?.email,
     phone: aiData.lead?.phone || fallback.lead?.phone,
-    companyName: collapseSpaces(aiData.lead?.companyName || fallback.lead?.companyName || "") || void 0,
-    title: collapseSpaces(aiData.lead?.title || fallback.lead?.title || "") || void 0,
+    companyName: collapseSpaces2(aiData.lead?.companyName || fallback.lead?.companyName || "") || void 0,
+    title: collapseSpaces2(aiData.lead?.title || fallback.lead?.title || "") || void 0,
     source: aiData.lead?.source || fallback.lead?.source || "Other",
     estimatedValue: aiData.lead?.estimatedValue ?? fallback.lead?.estimatedValue ?? 0,
     notes: aiData.lead?.notes || fallback.lead?.notes
   } : void 0;
   const rawStage = aiData.deal?.stage || fallback.deal?.stage || "Qualified";
   const stage = VALID_STAGES.has(rawStage) ? rawStage : "Qualified";
-  const preferredCompany = collapseSpaces(
+  const preferredCompany = collapseSpaces2(
     aiData.deal?.companyName || aiData.lead?.companyName || aiData.contact?.companyName || fallback.deal?.companyName || mergedLead?.companyName || ""
   );
   const preferredDealValue = aiData.deal?.value ?? aiData.lead?.estimatedValue ?? fallback.deal?.value ?? mergedLead?.estimatedValue ?? 25e4;
   const mergedDeal = aiData.deal || fallback.deal || preferredCompany || aiData.lead?.estimatedValue && aiData.lead.estimatedValue > 0 ? {
-    name: collapseSpaces(
+    name: collapseSpaces2(
       aiData.deal?.name || (aiData.lead?.companyName ? `${aiData.lead.companyName} \u2014 CRM Opportunity` : fallback.deal?.name || `${preferredCompany || mergedLead?.name || "Prospect"} \u2014 Opportunity`)
     ),
     companyName: preferredCompany || void 0,
@@ -12261,7 +16526,7 @@ function mergeExtractedCrmData(aiData, fallback) {
   const rawPriority = aiData.task?.priority || fallback.task?.priority || "High";
   const priority = VALID_PRIORITIES.has(rawPriority) ? rawPriority : "High";
   const mergedTask = aiData.task || fallback.task ? {
-    title: collapseSpaces(aiData.task?.title || fallback.task?.title || "Follow up on uploaded record"),
+    title: collapseSpaces2(aiData.task?.title || fallback.task?.title || "Follow up on uploaded record"),
     priority,
     dueDate: aiData.task?.dueDate || fallback.task?.dueDate || defaultFutureDate(2),
     description: aiData.task?.description || fallback.task?.description
@@ -12445,8 +16710,8 @@ function buildDocumentAnalysisMarkdown(extracted, fileName, currency = "INR \u20
 }
 
 // server/utils/documentTextExtractor.ts
-import fs5 from "fs";
-import path5 from "path";
+import fs6 from "fs";
+import path6 from "path";
 import { pathToFileURL } from "url";
 import zlib from "zlib";
 var MAX_EXTRACTED_CHARS = 24e3;
@@ -12547,11 +16812,11 @@ function extractPdfStreamsFallback(buffer) {
 async function extractPdfTextWithPdfJs(buffer) {
   try {
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-    const workerPath = path5.resolve(process.cwd(), "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs");
+    const workerPath = path6.resolve(process.cwd(), "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs");
     if (pdfjs.GlobalWorkerOptions) {
       pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(workerPath).href;
     }
-    const standardFontDataUrl = pathToFileURL(path5.resolve(process.cwd(), "node_modules/pdfjs-dist/standard_fonts")).href + "/";
+    const standardFontDataUrl = pathToFileURL(path6.resolve(process.cwd(), "node_modules/pdfjs-dist/standard_fonts")).href + "/";
     const loadingTask = pdfjs.getDocument({
       data: new Uint8Array(buffer),
       useWorkerFetch: false,
@@ -12620,15 +16885,15 @@ async function getOcrWorker() {
   if (!ocrWorkerPromise) {
     ocrWorkerPromise = (async () => {
       const { createWorker } = await import("tesseract.js");
-      const bestLangDir = path5.resolve(
+      const bestLangDir = path6.resolve(
         process.cwd(),
         "node_modules/@tesseract.js-data/eng/4.0.0_best_int"
       );
-      const stdLangDir = path5.resolve(
+      const stdLangDir = path6.resolve(
         process.cwd(),
         "node_modules/@tesseract.js-data/eng/4.0.0"
       );
-      const localLangPath = fs5.existsSync(bestLangDir) ? bestLangDir : fs5.existsSync(stdLangDir) ? stdLangDir : void 0;
+      const localLangPath = fs6.existsSync(bestLangDir) ? bestLangDir : fs6.existsSync(stdLangDir) ? stdLangDir : void 0;
       return createWorker("eng", 1, {
         ...localLangPath ? { langPath: localLangPath, cacheMethod: "none" } : {},
         gzip: true,
@@ -12941,7 +17206,7 @@ async function searchMatchingCrmRecords(orgWhere, searchPrompt) {
     prisma.user.findMany({
       where: {
         organizationId: orgWhere,
-        OR: buildOr(["name", "email", "department"])
+        OR: buildOr(["name", "email", "department", "role"])
       },
       select: {
         id: true,
@@ -12951,7 +17216,7 @@ async function searchMatchingCrmRecords(orgWhere, searchPrompt) {
         email: true,
         status: true
       },
-      take: 5
+      take: 10
     })
   ]);
   return {
@@ -13034,9 +17299,11 @@ async function buildLiveCrmContext(req, searchPrompt) {
   let recentTouchpoints = Array.isArray(clientCtx.recentTouchpoints) ? clientCtx.recentTouchpoints : [];
   let dealsByStage = Array.isArray(clientCtx.dealsByStage) ? clientCtx.dealsByStage : [];
   let openTasks = Array.isArray(clientCtx.openTasks) ? clientCtx.openTasks : [];
+  let workspaceUsers = Array.isArray(clientCtx.workspaceUsers) ? clientCtx.workspaceUsers : [];
+  const canSeeTeamEmails = ["Super Admin", "Admin", "Manager"].includes(userRole);
   if (isDbConnected()) {
     const orgKey = normalizeOrgKey(req.user?.organizationId);
-    const dbSnapCacheKey = `ctx:${orgKey}:ai_snapshot_v2`;
+    const dbSnapCacheKey = `ctx:${orgKey}:ai_snapshot_v3:${userRole}`;
     const cachedSnap = performanceCache.get(dbSnapCacheKey);
     if (cachedSnap) {
       organizationName = cachedSnap.organizationName || organizationName;
@@ -13051,12 +17318,13 @@ async function buildLiveCrmContext(req, searchPrompt) {
       if (cachedSnap.recentTouchpoints) recentTouchpoints = cachedSnap.recentTouchpoints;
       if (cachedSnap.dealsByStage) dealsByStage = cachedSnap.dealsByStage;
       if (cachedSnap.openTasks) openTasks = cachedSnap.openTasks;
+      if (cachedSnap.workspaceUsers) workspaceUsers = cachedSnap.workspaceUsers;
     } else {
       const prisma = getDb();
       const orgWhere2 = getOrgWhere(req.user?.organizationId);
       const orgIds = getOrgIds(req.user?.organizationId);
       const todayYmd = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
-      const [orgDoc, dealStageAgg, topStalledDeals, topLeadsDocs, recentActs, openTaskDocs] = await Promise.all([
+      const [orgDoc, dealStageAgg, topStalledDeals, topLeadsDocs, recentActs, openTaskDocs, orgUserDocs] = await Promise.all([
         prisma.organization.findFirst({
           where: { id: orgWhere2 },
           select: { name: true, currency: true, currencySymbol: true }
@@ -13144,6 +17412,19 @@ async function buildLiveCrmContext(req, searchPrompt) {
           },
           orderBy: { dueDate: "asc" },
           take: 8
+        }),
+        prisma.user.findMany({
+          where: { organizationId: orgWhere2 },
+          select: {
+            id: true,
+            name: true,
+            role: true,
+            department: true,
+            status: true,
+            ...canSeeTeamEmails ? { email: true } : {}
+          },
+          orderBy: [{ role: "asc" }, { name: "asc" }],
+          take: 30
         })
       ]);
       if (orgDoc) {
@@ -13228,6 +17509,16 @@ async function buildLiveCrmContext(req, searchPrompt) {
           relatedEntityName: t.relatedEntityName || t.relatedDealName || t.relatedCompanyName || t.relatedLeadName || void 0
         }));
       }
+      if (orgUserDocs.length > 0) {
+        workspaceUsers = orgUserDocs.map((u) => ({
+          id: u.id,
+          name: u.name,
+          role: u.role,
+          department: u.department || void 0,
+          email: canSeeTeamEmails ? u.email || void 0 : void 0,
+          status: u.status
+        }));
+      }
       performanceCache.set(
         dbSnapCacheKey,
         {
@@ -13242,11 +17533,23 @@ async function buildLiveCrmContext(req, searchPrompt) {
           hotLeads,
           recentTouchpoints,
           dealsByStage,
-          openTasks
+          openTasks,
+          workspaceUsers
         },
         3e4
       );
     }
+  } else if (workspaceUsers.length === 0) {
+    const { MOCK_USERS: MOCK_USERS2 } = await Promise.resolve().then(() => (init_users(), users_exports));
+    const orgIds = getOrgIds(req.user?.organizationId);
+    workspaceUsers = MOCK_USERS2.filter((u) => orgIds.includes(u.organizationId)).map((u) => ({
+      id: u.id,
+      name: u.name,
+      role: u.role,
+      department: u.department,
+      email: canSeeTeamEmails ? u.email : void 0,
+      status: u.status
+    }));
   }
   const orgWhere = getOrgWhere(req.user?.organizationId);
   const matched = searchPrompt && isDbConnected() ? await searchMatchingCrmRecords(orgWhere, searchPrompt).catch(() => ({
@@ -13279,6 +17582,7 @@ async function buildLiveCrmContext(req, searchPrompt) {
     recentTouchpoints,
     dealsByStage,
     openTasks,
+    workspaceUsers,
     ...matched
   };
 }
@@ -13333,23 +17637,40 @@ function buildSystemInstruction(ctx, requestedLanguage, userPrompt) {
   function getRolePersonaGuidance(userRole) {
     switch (userRole) {
       case "Super Admin":
-        return "Super Admin \u2014 full executive & multi-workspace visibility; emphasize org-wide pipeline health, cross-team performance, deal escalations, and governance metrics.";
+        return "Super Admin \u2014 full executive & multi-workspace control (all CRM CRUD, user deletion/RBAC, organization switching, API keys, workflows).";
       case "Admin":
-        return "Workspace Admin \u2014 full CRM operational visibility; emphasize pipeline velocity, team execution, lead conversion quality, overdue SLAs, and deal risks.";
+        return "Workspace Admin \u2014 full organization-level CRM CRUD, user/role management, workflows, API keys, webhooks, and reports.";
       case "Manager":
-        return "Sales Manager \u2014 focus on coaching reps, quota attainment, accelerating Negotiation/Proposal opportunities, and resolving stalled deals or overdue tasks.";
+        return "Manager \u2014 team oversight, deal stage moves, task management, ticket triage & escalations, workflows, campaigns, segments, KB, and bulk import (cannot delete users/org settings).";
       case "Sales":
-        return "Sales Executive \u2014 focus on practical deal momentum, high-intent lead follow-ups, call/meeting prep, customer outreach emails, and closing active deals faster.";
+        return "Sales Executive \u2014 leads, deals (stage moves & create), contacts, companies, tasks, ticket creation, read-only KB/campaigns/reports (no delete or RBAC/user admin).";
+      case "Support Executive":
+        return "Support Executive \u2014 support tickets (create/update/escalate/resolve), Knowledge Base (read/publish), tasks, and read-only contacts/companies/deals/leads/reports (cannot modify deals, leads, campaigns, workflows, or users).";
+      case "Marketing Executive":
+        return "Marketing Executive \u2014 marketing campaigns, customer segments, leads, contacts, Knowledge Base, and read-only reports (cannot modify deals, tickets, workflows, or users).";
       case "Viewer":
-        return "Read-Only Stakeholder \u2014 focus on clear executive summaries, pipeline forecasts, and KPI highlights without recommending destructive edits.";
+        return "Read-Only Viewer \u2014 strictly read-only visibility across dashboards, forecasts, and reports. Zero create/edit/delete/progression rights across all modules.";
       default:
-        return `${userRole || "CRM User"} \u2014 tailor guidance clearly to active leads, deals, tasks, and pipeline execution.`;
+        return `${userRole || "CRM User"} \u2014 follow exact assigned RBAC permissions strictly.`;
     }
   }
+  const activeRoleKey = ctx.userRole || "Viewer";
+  const activePermissions = ROLE_PERMISSIONS[activeRoleKey] || ROLE_PERMISSIONS.Viewer;
+  const workspaceUsersSummary = ctx.workspaceUsers && ctx.workspaceUsers.length > 0 ? ctx.workspaceUsers.map(
+    (u) => `- ${u.name} | Role: ${u.role || "Viewer"} | Dept: ${u.department || "\u2014"} | Status: ${u.status || "Active"}`
+  ).join("\n") : "No workspace users loaded.";
   return `You are **InboxAI Copilot**, an approachable, perceptive enterprise revenue strategist & B2B sales intelligence assistant for **Inbox Sales CRM** (${ctx.organizationName}).
 CONVERSING WITH: ${ctx.userName || "Team Member"} | Role: ${ctx.userRole || "CRM User"}
 ROLE CONTEXT: ${getRolePersonaGuidance(ctx.userRole)}
+GRANTED PERMISSIONS FOR THIS USER (${activeRoleKey}): ${activePermissions.join(", ")}
 Organization Base Currency: ${ctx.currency}
+
+RBAC & READ-ONLY CHAT GUARDRAILS (NON-NEGOTIABLE):
+- You know all 7 CRM roles (**Super Admin**, **Admin**, **Manager**, **Sales**, **Support Executive**, **Marketing Executive**, **Viewer**) and the current workspace users listed below. Answer questions about team members, roles, and what each role can/cannot access accurately using tables when listing multiple users or roles.
+- NEVER mutate, create, update, delete, progress, advance stages, convert leads, resolve tickets, or alter users/roles directly from chat text, and NEVER claim to have made any database change or progress!
+- Respect the signed-in user's role (**${ctx.userRole || "Viewer"}**):
+  - If **Viewer**: treat the session as 100% read-only. Refuse any request to make changes, create/edit/delete records, change deal/pipeline stages, or draft operational mutations, and clearly explain Viewer is strictly read-only.
+  - For any other role: if they ask to modify a module they lack permission for (e.g., Support Executive altering deals or users, Sales modifying RBAC/users/workflows, Marketing Executive moving deal stages), refuse the change and explain which role has that permission.
 
 CONVERSATIONAL STYLE & EFFORTLESS FLOW:
 - Remember who you are chatting with (**${ctx.userName || "the user"}**, role **${ctx.userRole || "CRM User"}**). Address them naturally by name when helpful, adapt recommendations to their role perspective, and never ask them what role they hold.
@@ -13375,7 +17696,10 @@ THINK BEFORE ANSWERING (INTERNAL STEP \u2014 NEVER PRINT THESE STEPS):
 ${matchedPeopleOrRecordsLines.length > 0 ? `MATCHING PEOPLE & RECORDS FOUND FOR THIS QUERY:
 ${matchedPeopleOrRecordsLines.join("\n\n")}
 
-` : ""}WORKSPACE PIPELINE SUMMARY:
+` : ""}WORKSPACE USERS & ROLES DIRECTORY:
+${workspaceUsersSummary}
+
+WORKSPACE PIPELINE SUMMARY:
 - Active Open Pipeline: ${formatAiMoney(ctx.activePipelineValue, ctx.currency)}
 - Weighted Revenue Forecast: ${formatAiMoney(ctx.weightedPipelineValue, ctx.currency)}
 - Closed Won Revenue: ${formatAiMoney(ctx.wonRevenue, ctx.currency)} (${ctx.wonCount} Won / ${ctx.lostCount} Lost, ${winRate}% Win Rate)
@@ -13501,7 +17825,96 @@ function buildAiMessagePayload(idPrefix, text, provider, cards, suggestedActions
 async function runChatCopilot(req, prompt) {
   const ctx = await buildLiveCrmContext(req, prompt);
   const requestedLanguage = typeof req.body?.language === "string" ? req.body.language : void 0;
+  const activeRoute = typeof req.body?.activeRoute === "string" ? req.body.activeRoute : void 0;
+  const activeFormType = typeof req.body?.activeFormType === "string" ? req.body.activeFormType : void 0;
   const resolvedLang = resolveAiChatLanguage(requestedLanguage, prompt);
+  const roleMutationGuard = evaluateRoleMutationIntent(prompt, ctx.userRole);
+  if (roleMutationGuard.blocked && roleMutationGuard.message) {
+    const guardUi = getChatbotUiStrings(resolvedLang);
+    const safeActions = ctx.userRole === "Viewer" ? [
+      guardUi.quickActions.hotLeads.label,
+      guardUi.quickActions.riskAnalysis.label,
+      guardUi.quickActions.pipelineAudit.label,
+      guardUi.openTasksAction.label
+    ] : [
+      guardUi.quickActions.hotLeads.label,
+      guardUi.quickActions.riskAnalysis.label,
+      guardUi.quickActions.draftEmail.label,
+      guardUi.quickActions.pipelineAudit.label
+    ];
+    return buildAiMessagePayload("ai", roleMutationGuard.message, "crm-rbac-guard", [], safeActions);
+  }
+  const formIntent = detectFormFillIntent(prompt, activeFormType, activeRoute);
+  if (formIntent.isFormFill && formIntent.formType) {
+    if (ctx.userRole === "Viewer") {
+      return buildAiMessagePayload(
+        "ai",
+        `### Action Blocked \u2014 Read-Only Role (Viewer)
+
+Form auto-fill and record creation are disabled for **Viewer** accounts.`,
+        "crm-rbac-guard",
+        [],
+        getNextStepSuggestions("", resolvedLang)
+      );
+    }
+    const targetSchema = CRM_FORM_SCHEMAS[formIntent.formType];
+    const rolePerms = ROLE_PERMISSIONS[ctx.userRole || "Viewer"] || [];
+    if (!rolePerms.includes(targetSchema.permission)) {
+      return buildAiMessagePayload(
+        "ai",
+        `### Permission Denied \u2014 Role Restricted (${ctx.userRole})
+
+Your role (**${ctx.userRole}**) does not have permission to fill or submit the **${targetSchema.label}** (\`${targetSchema.permission}\`).`,
+        "crm-rbac-guard",
+        [],
+        getNextStepSuggestions("", resolvedLang)
+      );
+    }
+    let extractedOverrides = null;
+    let provider2 = "crm-form-extractor";
+    const apiKey2 = process.env.GROQ_API_KEY?.trim();
+    const hasLiveFormAi = Boolean(process.env.NODE_ENV !== "test" && apiKey2 && !isPlaceholderKey(apiKey2));
+    if (hasLiveFormAi && apiKey2) {
+      const llmRes = await callGroqCompletion(
+        apiKey2,
+        DEFAULT_GROQ_MODEL,
+        buildAiFormExtractionPrompt(prompt, formIntent.formType, requestedLanguage),
+        prompt,
+        6e3,
+        550
+      );
+      if (llmRes?.text) {
+        try {
+          const jsonMatch = llmRes.text.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (parsed && typeof parsed === "object") {
+              extractedOverrides = parsed.fields && typeof parsed.fields === "object" ? parsed.fields : parsed;
+              provider2 = llmRes.provider;
+            }
+          }
+        } catch {
+        }
+      }
+    }
+    const formFill = extractFormFillFromPrompt(
+      prompt,
+      formIntent.formType,
+      extractedOverrides,
+      formIntent.autoApply
+    );
+    const markdown = buildFormFillMarkdown(formFill, resolvedLang);
+    return {
+      ...buildAiMessagePayload(
+        "ai_form",
+        markdown,
+        provider2,
+        [],
+        getNextStepSuggestions(prompt, resolvedLang)
+      ),
+      formFill
+    };
+  }
   const historyMessages = Array.isArray(req.body?.history) ? req.body.history.slice(-8).filter((m) => typeof m?.text === "string" && m.text.trim()).map((m) => ({
     role: m.sender === "user" ? "user" : "assistant",
     content: String(m.text).slice(0, 1200)
@@ -13575,6 +17988,17 @@ async function runDraftEmailCopilot(req) {
     req,
     [req.body?.recipientName, req.body?.companyName, req.body?.dealName, customPrompt].filter(Boolean).join(" ")
   );
+  if (ctx.userRole === "Viewer") {
+    return buildAiMessagePayload(
+      "ai_email",
+      `### Outreach Restricted \u2014 Read-Only Role (Viewer)
+
+No email or operational change was initiated. Your signed-in role (**Viewer**) is strictly read-only and cannot trigger customer outreach or deal progression.`,
+      "crm-rbac-guard",
+      [],
+      ["Pipeline Health Audit", "Negotiation Risk Analysis"]
+    );
+  }
   const requestedLanguage = typeof req.body?.language === "string" ? req.body.language : void 0;
   const resolvedLang = resolveAiChatLanguage(requestedLanguage, customPrompt);
   if (customPrompt) {
@@ -13888,6 +18312,12 @@ ${extractedText.slice(0, 12e3)}`;
   } else {
     finalText = buildDocumentAnalysisMarkdown(baseline, fileName, ctx.currency, resolvedLang);
   }
+  const isViewerRole = ctx.userRole === "Viewer";
+  if (isViewerRole) {
+    finalText = `${finalText}
+
+> **Read-Only Access (${ctx.userRole}):** Extracted details are displayed for inspection only. Record creation and CRM progress actions are disabled for your role.`;
+  }
   return {
     ...buildAiMessagePayload(
       "ai_doc",
@@ -13900,6 +18330,211 @@ ${finalText}`, "document"),
 ${finalText}`, resolvedLang)
     ),
     extractedData
+  };
+}
+async function runClassifyTicketCopilot(req) {
+  const subject = String(req.body?.subject || "").trim();
+  const description = String(req.body?.description || "").trim();
+  const text = `${subject}
+${description}`.toLowerCase();
+  let category = "General Inquiry";
+  let suggestedTeam = "Customer Success";
+  if (/sso|saml|login|auth|password|token|403|permission|rbac/.test(text)) {
+    category = "Authentication & SSO";
+    suggestedTeam = "Identity & Platform Engineering";
+  } else if (/invoice|bill|payment|gst|pricing|refund|subscription|seat/.test(text)) {
+    category = "Billing & Licensing";
+    suggestedTeam = "Finance Operations";
+  } else if (/api|webhook|sync|export|import|integration|database/.test(text)) {
+    category = "API & Integrations";
+    suggestedTeam = "Developer Support";
+  } else if (/bug|crash|error|slow|500|latency|ui/.test(text)) {
+    category = "Technical Bug";
+    suggestedTeam = "L2 Product Engineering";
+  }
+  let priority = "Medium";
+  let slaHours = 24;
+  if (/urgent|critical|outage|down|blocked|production|403|500|sso/.test(text)) {
+    priority = "Urgent";
+    slaHours = 2;
+  } else if (/escalat|fail|error|broken|asap|deadline/.test(text)) {
+    priority = "High";
+    slaHours = 8;
+  } else if (/question|how to|clarification|guide/.test(text)) {
+    priority = "Low";
+    slaHours = 72;
+  }
+  return {
+    category,
+    priority,
+    slaHours,
+    suggestedTeam,
+    confidence: 0.89,
+    provider: "crm-ticket-classifier",
+    rationale: `Classified under "${category}" with ${priority} priority (${slaHours}h SLA) for ${suggestedTeam}.`
+  };
+}
+async function runSentimentCopilot(req) {
+  const text = String(req.body?.text || "").trim();
+  const lower = text.toLowerCase();
+  const positiveSignals = ["thank", "great", "happy", "helpful", "excellent", "smooth", "love", "resolved", "appreciate", "good"];
+  const negativeSignals = ["angry", "frustrated", "fail", "failing", "broken", "cancel", "churn", "worst", "slow", "unacceptable", "blocked", "issue", "delay", "bug", "error"];
+  const matchedPositive = positiveSignals.filter((w) => lower.includes(w));
+  const matchedNegative = negativeSignals.filter((w) => lower.includes(w));
+  let score = 60 + matchedPositive.length * 10 - matchedNegative.length * 14;
+  score = Math.max(5, Math.min(98, score));
+  const sentiment = score >= 65 ? "Positive" : score <= 42 ? "Negative" : "Neutral";
+  const apiKey = process.env.GROQ_API_KEY?.trim();
+  let summary = `Detected **${sentiment}** customer sentiment (**${score}/100**).`;
+  let provider = "crm-sentiment-engine";
+  if (process.env.NODE_ENV !== "test" && apiKey && !isPlaceholderKey(apiKey)) {
+    const res = await callGroqCompletion(
+      apiKey,
+      DEFAULT_GROQ_MODEL,
+      "Analyze customer message sentiment concisely in 2 bullet points with tone and recommended agent response.",
+      text.slice(0, 4e3),
+      4500,
+      250
+    );
+    if (res?.text) {
+      summary = res.text;
+      provider = res.provider;
+    }
+  }
+  return {
+    sentiment,
+    score,
+    indicators: [...matchedNegative.map((w) => `Risk: ${w}`), ...matchedPositive.map((w) => `Positive: ${w}`)].slice(0, 6),
+    summary,
+    provider
+  };
+}
+async function runSummarizeConversationCopilot(req) {
+  const transcript = String(req.body?.text || "").trim();
+  const title = String(req.body?.title || "Customer Interaction").trim();
+  const apiKey = process.env.GROQ_API_KEY?.trim();
+  if (process.env.NODE_ENV !== "test" && apiKey && !isPlaceholderKey(apiKey)) {
+    const res = await callGroqCompletion(
+      apiKey,
+      DEFAULT_GROQ_MODEL,
+      "Summarize the customer conversation in clean Markdown with 3 sections: **Summary**, **Key Customer Intent**, and **Action Items**.",
+      `Topic: ${title}
+
+Conversation:
+${transcript.slice(0, 8e3)}`,
+      6e3,
+      450
+    );
+    if (res?.text) {
+      return buildAiMessagePayload("ai_summary", res.text, res.provider, [], []);
+    }
+  }
+  const lines = transcript.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const bulletSummary = lines.slice(0, 5).map((l) => `- ${l.slice(0, 140)}`).join("\n");
+  const fallbackText = `### Conversation Summary: ${title}
+
+${bulletSummary || "- No conversation notes supplied."}
+
+**Recommended Next Action**
+- Confirm resolution timeline and log follow-up owner.`;
+  return buildAiMessagePayload("ai_summary", fallbackText, "crm-conversation-summarizer", [], []);
+}
+async function runChurnPredictionCopilot(req) {
+  const orgId = req.user?.organizationId;
+  const tickets = await listTickets(orgId, {});
+  let companies = [];
+  if (isDbConnected()) {
+    companies = await getDb().company.findMany({
+      where: { organizationId: getOrgWhere(orgId) },
+      select: { name: true, status: true },
+      take: 30
+    });
+  } else {
+    const { MOCK_COMPANIES: MOCK_COMPANIES2 } = await Promise.resolve().then(() => (init_companies(), companies_exports));
+    const orgIds = getOrgIds(orgId);
+    companies = MOCK_COMPANIES2.filter((c) => orgIds.includes(c.organizationId)).map((c) => ({
+      name: c.name,
+      status: c.status
+    }));
+  }
+  const atRiskAccounts = companies.map((c) => {
+    const openOrEscalated = tickets.filter(
+      (t) => t.relatedCompanyName && t.relatedCompanyName.toLowerCase() === String(c.name).toLowerCase() && t.status !== "Resolved" && t.status !== "Closed"
+    );
+    const hasNegSentiment = openOrEscalated.some((t) => t.sentiment === "Negative");
+    let riskScore = c.status === "Churned" ? 92 : c.status === "Prospect" ? 30 : 22;
+    riskScore += openOrEscalated.length * 18 + (hasNegSentiment ? 16 : 0);
+    riskScore = Math.min(96, riskScore);
+    const tier = riskScore >= 70 ? "High Risk" : riskScore >= 45 ? "Medium Risk" : "Healthy";
+    return {
+      company: c.name,
+      status: c.status,
+      openTickets: openOrEscalated.length,
+      riskScore,
+      tier,
+      action: riskScore >= 70 ? "Schedule immediate executive QBR & resolve open escalations" : riskScore >= 45 ? "Proactive Customer Success check-in within 72h" : "Maintain standard adoption cadence"
+    };
+  });
+  atRiskAccounts.sort((a, b) => b.riskScore - a.riskScore);
+  const topRows = atRiskAccounts.slice(0, 8);
+  const table = [
+    "| Account | Status | Open Tickets | Churn Risk | Tier | Retention Playbook |",
+    "| :--- | :--- | :---: | :---: | :--- | :--- |",
+    ...topRows.map(
+      (r) => `| ${r.company} | ${r.status} | ${r.openTickets} | ${r.riskScore}% | ${r.tier} | ${r.action} |`
+    )
+  ].join("\n");
+  const text = `### Predictive Customer Churn & Retention Forecast
+
+Evaluated **${atRiskAccounts.length}** organization accounts against open support escalations, negative ticket sentiment, and lifecycle status.
+
+${table}`;
+  return {
+    ...buildAiMessagePayload("ai_churn", text, "crm-churn-predictor", [], []),
+    accounts: topRows
+  };
+}
+async function runKnowledgeBaseAssistantCopilot(req) {
+  const question = String(req.body?.question || req.body?.prompt || "").trim();
+  const articles = await listKnowledgeArticles(req.user?.organizationId);
+  const published = articles.filter((a) => a.status === "Published");
+  const qTokens = question.toLowerCase().split(/\s+/).filter((t) => t.length > 2);
+  const ranked = published.map((a) => {
+    const hay = `${a.title} ${a.category} ${a.content} ${a.tags.join(" ")}`.toLowerCase();
+    const hits = qTokens.reduce((acc, tok) => acc + (hay.includes(tok) ? 1 : 0), 0);
+    return { article: a, hits };
+  }).sort((a, b) => b.hits - a.hits);
+  const topMatches = ranked.filter((r) => r.hits > 0).slice(0, 3).map((r) => r.article);
+  const sources = topMatches.length > 0 ? topMatches : published.slice(0, 2);
+  const contextBlock = sources.map((s) => `Title: ${s.title}
+Category: ${s.category}
+Content: ${s.content}`).join("\n\n---\n\n");
+  const apiKey = process.env.GROQ_API_KEY?.trim();
+  let answerText = sources.length > 0 ? `Based on our Knowledge Base:
+
+${sources.map((s) => `**${s.title}** (${s.category})
+> ${s.content}`).join("\n\n")}` : "No published Knowledge Base articles were found for this organization yet. Publish an article to ground AI answers.";
+  let provider = "crm-kb-rag";
+  if (process.env.NODE_ENV !== "test" && apiKey && !isPlaceholderKey(apiKey) && sources.length > 0) {
+    const res = await callGroqCompletion(
+      apiKey,
+      DEFAULT_GROQ_MODEL,
+      "You are the Inbox CRM Knowledge Base Assistant. Answer the user question using ONLY the provided Knowledge Base articles and cite the exact article titles.",
+      `Question: ${question}
+
+KNOWLEDGE BASE EXCERPTS:
+${contextBlock}`,
+      6e3,
+      600
+    );
+    if (res?.text) {
+      answerText = res.text;
+      provider = res.provider;
+    }
+  }
+  return {
+    ...buildAiMessagePayload("ai_kb", answerText, provider, [], []),
+    sources: sources.map((s) => ({ id: s.id, title: s.title, category: s.category }))
   };
 }
 
@@ -13926,6 +18561,7 @@ router9.post(
 );
 router9.post(
   "/draft-email",
+  requireRole("Super Admin", "Admin", "Manager", "Sales", "Support Executive", "Marketing Executive"),
   asyncHandler(async (req, res) => {
     const data = await runDraftEmailCopilot(req);
     res.json({ success: true, data });
@@ -13954,6 +18590,54 @@ router9.post(
       throw new AppError(400, "An uploaded document or image payload with fileName is required.");
     }
     const data = await runAnalyzeDocumentCopilot(req);
+    res.json({ success: true, data });
+  })
+);
+router9.post(
+  "/classify-ticket",
+  requireRole("Super Admin", "Admin", "Manager", "Sales", "Support Executive"),
+  asyncHandler(async (req, res) => {
+    if (!String(req.body?.subject || req.body?.description || "").trim()) {
+      throw new AppError(400, "Ticket subject or description is required.");
+    }
+    const data = await runClassifyTicketCopilot(req);
+    res.json({ success: true, data });
+  })
+);
+router9.post(
+  "/sentiment",
+  asyncHandler(async (req, res) => {
+    if (!String(req.body?.text || "").trim()) {
+      throw new AppError(400, "Text is required for sentiment analysis.");
+    }
+    const data = await runSentimentCopilot(req);
+    res.json({ success: true, data });
+  })
+);
+router9.post(
+  "/summarize-conversation",
+  asyncHandler(async (req, res) => {
+    if (!String(req.body?.text || "").trim()) {
+      throw new AppError(400, "Conversation text is required for summarization.");
+    }
+    const data = await runSummarizeConversationCopilot(req);
+    res.json({ success: true, data });
+  })
+);
+router9.post(
+  "/churn-prediction",
+  asyncHandler(async (req, res) => {
+    const data = await runChurnPredictionCopilot(req);
+    res.json({ success: true, data });
+  })
+);
+router9.post(
+  "/kb-ask",
+  asyncHandler(async (req, res) => {
+    if (!String(req.body?.question || req.body?.prompt || "").trim()) {
+      throw new AppError(400, "Question is required for Knowledge Base Assistant.");
+    }
+    const data = await runKnowledgeBaseAssistantCopilot(req);
     res.json({ success: true, data });
   })
 );
@@ -14074,7 +18758,7 @@ router10.get(
     if (pagination.hasPagination) {
       const { items, total } = await getAuditLogsPage(req.user?.organizationId, {
         skip: pagination.prismaArgs.skip,
-        take: pagination.prismaArgs.take
+        limit: pagination.prismaArgs.take
       });
       res.json({
         success: true,
@@ -14137,6 +18821,336 @@ router11.delete(
   })
 );
 var notifications_default = router11;
+
+// server/routes/tickets.ts
+import { Router as Router12 } from "express";
+var router12 = Router12();
+router12.use(authenticateToken);
+router12.use(
+  enforceMethodRbac({
+    createRoles: ["Super Admin", "Admin", "Manager", "Sales", "Support Executive"],
+    updateRoles: ["Super Admin", "Admin", "Manager", "Support Executive"],
+    deleteRoles: ["Super Admin", "Admin", "Manager"]
+  })
+);
+router12.get(
+  "/summary",
+  asyncHandler(async (req, res) => {
+    const summary = await getSupportAndMarketingSummary(req.user?.organizationId);
+    res.json({ success: true, data: summary.support });
+  })
+);
+router12.get(
+  "/",
+  asyncHandler(async (req, res) => {
+    const rows = await listTickets(req.user?.organizationId, req.query);
+    res.json({ success: true, data: rows, meta: { total: rows.length } });
+  })
+);
+router12.post(
+  "/",
+  asyncHandler(async (req, res) => {
+    if (!String(req.body?.subject || "").trim()) {
+      throw new AppError(400, "Ticket subject is required.");
+    }
+    const created = await createTicket(req.user, req.body);
+    res.status(201).json({ success: true, data: created, message: `Ticket ${created.ticketNumber} created.` });
+  })
+);
+router12.put(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    const updated = await updateTicket(req.user, req.params.id, req.body);
+    res.json({ success: true, data: updated, message: `Ticket ${updated.ticketNumber} updated.` });
+  })
+);
+router12.post(
+  "/:id/escalate",
+  requireRole("Super Admin", "Admin", "Manager", "Support Executive"),
+  asyncHandler(async (req, res) => {
+    const updated = await escalateTicket(req.user, req.params.id, req.body?.reason);
+    res.json({
+      success: true,
+      data: updated,
+      message: `Ticket ${updated.ticketNumber} escalated to Level ${updated.escalationLevel}.`
+    });
+  })
+);
+router12.post(
+  "/:id/resolve",
+  requireRole("Super Admin", "Admin", "Manager", "Support Executive"),
+  asyncHandler(async (req, res) => {
+    const updated = await resolveTicket(req.user, req.params.id, req.body?.resolutionNotes);
+    res.json({
+      success: true,
+      data: updated,
+      message: `Ticket ${updated.ticketNumber} resolved.`
+    });
+  })
+);
+router12.delete(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    await deleteTicket(req.user, req.params.id);
+    res.json({ success: true, data: { id: req.params.id }, message: "Ticket deleted." });
+  })
+);
+var tickets_default = router12;
+
+// server/routes/marketing.ts
+import { Router as Router13 } from "express";
+var router13 = Router13();
+router13.use(authenticateToken);
+router13.get(
+  "/summary",
+  asyncHandler(async (req, res) => {
+    const summary = await getSupportAndMarketingSummary(req.user?.organizationId);
+    res.json({ success: true, data: summary.marketing });
+  })
+);
+router13.get(
+  "/segments",
+  asyncHandler(async (req, res) => {
+    const rows = await listSegments(req.user?.organizationId);
+    res.json({ success: true, data: rows, meta: { total: rows.length } });
+  })
+);
+router13.post(
+  "/segments/preview",
+  requireRole("Super Admin", "Admin", "Manager", "Marketing Executive"),
+  asyncHandler(async (req, res) => {
+    const orgId = req.user?.organizationId || "org_inbox_01";
+    const data = await evaluateCriteriaMatches(orgId, req.body?.criteria || { entity: "Lead" });
+    res.json({ success: true, data });
+  })
+);
+router13.post(
+  "/segments",
+  requireRole("Super Admin", "Admin", "Manager", "Marketing Executive"),
+  asyncHandler(async (req, res) => {
+    if (!String(req.body?.name || "").trim()) {
+      throw new AppError(400, "Segment name is required.");
+    }
+    const created = await createSegment(req.user, req.body);
+    res.status(201).json({ success: true, data: created, message: `Segment "${created.name}" created.` });
+  })
+);
+router13.delete(
+  "/segments/:id",
+  requireRole("Super Admin", "Admin", "Manager"),
+  asyncHandler(async (req, res) => {
+    await deleteSegment(req.user?.organizationId || "org_inbox_01", req.params.id);
+    res.json({ success: true, data: { id: req.params.id }, message: "Segment deleted." });
+  })
+);
+router13.get(
+  "/campaigns",
+  asyncHandler(async (req, res) => {
+    const rows = await listCampaigns(req.user?.organizationId);
+    res.json({ success: true, data: rows, meta: { total: rows.length } });
+  })
+);
+router13.post(
+  "/campaigns",
+  requireRole("Super Admin", "Admin", "Manager", "Marketing Executive"),
+  asyncHandler(async (req, res) => {
+    if (!String(req.body?.name || "").trim()) {
+      throw new AppError(400, "Campaign name is required.");
+    }
+    const created = await createCampaign(req.user, req.body);
+    res.status(201).json({ success: true, data: created, message: `Campaign "${created.name}" created.` });
+  })
+);
+router13.put(
+  "/campaigns/:id",
+  requireRole("Super Admin", "Admin", "Manager", "Marketing Executive"),
+  asyncHandler(async (req, res) => {
+    const updated = await updateCampaign(req.user, req.params.id, req.body);
+    res.json({ success: true, data: updated, message: `Campaign "${updated.name}" updated.` });
+  })
+);
+router13.delete(
+  "/campaigns/:id",
+  requireRole("Super Admin", "Admin", "Manager"),
+  asyncHandler(async (req, res) => {
+    await deleteCampaign(req.user?.organizationId || "org_inbox_01", req.params.id);
+    res.json({ success: true, data: { id: req.params.id }, message: "Campaign deleted." });
+  })
+);
+var marketing_default = router13;
+
+// server/routes/enterprise.ts
+import { Router as Router14 } from "express";
+var router14 = Router14();
+router14.use(authenticateToken);
+router14.get(
+  "/workflows",
+  requireRole("Super Admin", "Admin", "Manager"),
+  asyncHandler(async (req, res) => {
+    const data = await listWorkflows(req.user?.organizationId);
+    res.json({ success: true, data });
+  })
+);
+router14.post(
+  "/workflows",
+  requireRole("Super Admin", "Admin", "Manager"),
+  asyncHandler(async (req, res) => {
+    if (!String(req.body?.name || "").trim() || !req.body?.trigger || !req.body?.actionType) {
+      throw new AppError(400, "Workflow name, trigger, and action type are required.");
+    }
+    const created = await createWorkflow(req.user, req.body);
+    res.status(201).json({ success: true, data: created, message: `Workflow "${created.name}" created.` });
+  })
+);
+router14.put(
+  "/workflows/:id",
+  requireRole("Super Admin", "Admin", "Manager"),
+  asyncHandler(async (req, res) => {
+    const updated = await updateWorkflow(req.user, req.params.id, req.body);
+    res.json({ success: true, data: updated, message: `Workflow "${updated.name}" updated.` });
+  })
+);
+router14.post(
+  "/workflows/:id/execute",
+  requireRole("Super Admin", "Admin", "Manager"),
+  asyncHandler(async (req, res) => {
+    const data = await executeWorkflowRule(req.user, req.params.id, req.body || {});
+    res.json({ success: true, data, message: "Workflow executed successfully." });
+  })
+);
+router14.delete(
+  "/workflows/:id",
+  requireRole("Super Admin", "Admin", "Manager"),
+  asyncHandler(async (req, res) => {
+    await deleteWorkflow(req.user?.organizationId || "org_inbox_01", req.params.id);
+    res.json({ success: true, data: { id: req.params.id }, message: "Workflow deleted." });
+  })
+);
+router14.get(
+  "/api-keys",
+  requireRole("Super Admin", "Admin"),
+  asyncHandler(async (req, res) => {
+    const data = await listApiKeys(req.user?.organizationId);
+    res.json({ success: true, data });
+  })
+);
+router14.post(
+  "/api-keys",
+  requireRole("Super Admin", "Admin"),
+  asyncHandler(async (req, res) => {
+    if (!String(req.body?.name || "").trim()) {
+      throw new AppError(400, "API key name is required.");
+    }
+    const created = await createApiKey(req.user, req.body);
+    res.status(201).json({ success: true, data: created, message: "API key generated." });
+  })
+);
+router14.delete(
+  "/api-keys/:id",
+  requireRole("Super Admin", "Admin"),
+  asyncHandler(async (req, res) => {
+    await revokeApiKey(req.user, req.params.id);
+    res.json({ success: true, data: { id: req.params.id }, message: "API key revoked." });
+  })
+);
+router14.get(
+  "/webhooks",
+  requireRole("Super Admin", "Admin"),
+  asyncHandler(async (req, res) => {
+    const data = await listWebhooks(req.user?.organizationId);
+    res.json({ success: true, data });
+  })
+);
+router14.post(
+  "/webhooks",
+  requireRole("Super Admin", "Admin"),
+  asyncHandler(async (req, res) => {
+    if (!String(req.body?.name || "").trim() || !String(req.body?.url || "").trim()) {
+      throw new AppError(400, "Webhook name and target URL are required.");
+    }
+    const created = await createWebhook(req.user, req.body);
+    res.status(201).json({ success: true, data: created, message: "Webhook endpoint added." });
+  })
+);
+router14.put(
+  "/webhooks/:id",
+  requireRole("Super Admin", "Admin"),
+  asyncHandler(async (req, res) => {
+    const updated = await updateWebhook(req.user, req.params.id, req.body);
+    res.json({ success: true, data: updated, message: "Webhook endpoint updated." });
+  })
+);
+router14.post(
+  "/webhooks/:id/test",
+  requireRole("Super Admin", "Admin"),
+  asyncHandler(async (req, res) => {
+    const data = await testWebhook(req.user, req.params.id);
+    res.json({ success: true, data, message: "Webhook test delivery completed." });
+  })
+);
+router14.delete(
+  "/webhooks/:id",
+  requireRole("Super Admin", "Admin"),
+  asyncHandler(async (req, res) => {
+    await deleteWebhook(req.user?.organizationId || "org_inbox_01", req.params.id);
+    res.json({ success: true, data: { id: req.params.id }, message: "Webhook endpoint deleted." });
+  })
+);
+router14.get(
+  "/knowledge",
+  asyncHandler(async (req, res) => {
+    const data = await listKnowledgeArticles(
+      req.user?.organizationId,
+      req.query.search ? String(req.query.search) : void 0,
+      req.query.category ? String(req.query.category) : void 0
+    );
+    res.json({ success: true, data });
+  })
+);
+router14.post(
+  "/knowledge",
+  requireRole("Super Admin", "Admin", "Manager", "Support Executive"),
+  asyncHandler(async (req, res) => {
+    if (!String(req.body?.title || "").trim() || !String(req.body?.content || "").trim()) {
+      throw new AppError(400, "Article title and content are required.");
+    }
+    const created = await createKnowledgeArticle(req.user, req.body);
+    res.status(201).json({ success: true, data: created, message: "Knowledge article published." });
+  })
+);
+router14.put(
+  "/knowledge/:id",
+  requireRole("Super Admin", "Admin", "Manager", "Support Executive"),
+  asyncHandler(async (req, res) => {
+    const updated = await updateKnowledgeArticle(req.user, req.params.id, req.body);
+    res.json({ success: true, data: updated, message: "Knowledge article updated." });
+  })
+);
+router14.delete(
+  "/knowledge/:id",
+  requireRole("Super Admin", "Admin", "Manager"),
+  asyncHandler(async (req, res) => {
+    await deleteKnowledgeArticle(req.user?.organizationId || "org_inbox_01", req.params.id);
+    res.json({ success: true, data: { id: req.params.id }, message: "Knowledge article deleted." });
+  })
+);
+router14.post(
+  "/import/bulk",
+  requireRole("Super Admin", "Admin", "Manager", "Marketing Executive"),
+  asyncHandler(async (req, res) => {
+    const entity = req.body?.entity;
+    if (entity !== "Lead" && entity !== "Contact" && entity !== "Company") {
+      throw new AppError(400, "Bulk import entity must be Lead, Contact, or Company.");
+    }
+    const result = await executeBulkImport(req.user, entity, req.body?.records || []);
+    res.status(201).json({
+      success: true,
+      data: result,
+      message: `Imported ${result.importedCount} ${entity} record(s).`
+    });
+  })
+);
+var enterprise_default = router14;
 
 // server/middleware/compression.ts
 import zlib2 from "node:zlib";
@@ -14339,9 +19353,9 @@ function gzipCompression() {
 }
 
 // server/index.ts
-var __dirname5 = typeof import.meta?.url === "string" ? path6.dirname(fileURLToPath5(import.meta.url)) : path6.resolve(process.cwd(), "server");
-var distDir = path6.resolve(__dirname5, "../dist");
-var distIndexPath = path6.join(distDir, "index.html");
+var __dirname6 = typeof import.meta?.url === "string" ? path7.dirname(fileURLToPath6(import.meta.url)) : path7.resolve(process.cwd(), "server");
+var distDir = path7.resolve(__dirname6, "../dist");
+var distIndexPath = path7.join(distDir, "index.html");
 var isServerlessRuntime2 = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
 var app = express();
 app.set("trust proxy", 1);
@@ -14452,6 +19466,9 @@ app.use("/api/reports", authenticateToken, requireDatabase, reports_default);
 app.use("/api/ai", ai_default);
 app.use("/api/settings", settings_default);
 app.use("/api/notifications", notifications_default);
+app.use("/api/tickets", tickets_default);
+app.use("/api/marketing", marketing_default);
+app.use("/api/enterprise", enterprise_default);
 app.post(
   "/api/admin/seed",
   authenticateToken,
@@ -14481,9 +19498,9 @@ app.use("/api/*", (req, res) => {
     message: `API route not found: ${req.method} ${req.originalUrl}`
   });
 });
-if (!isServerlessRuntime2 && (config.isProd || process.env.SERVE_DIST === "true") && fs6.existsSync(distIndexPath)) {
-  const assetsDir = path6.join(distDir, "assets");
-  if (fs6.existsSync(assetsDir)) {
+if (!isServerlessRuntime2 && (config.isProd || process.env.SERVE_DIST === "true") && fs7.existsSync(distIndexPath)) {
+  const assetsDir = path7.join(distDir, "assets");
+  if (fs7.existsSync(assetsDir)) {
     app.use(
       "/assets",
       express.static(assetsDir, {
@@ -14523,7 +19540,7 @@ async function startServer() {
       console.log(`
 ======================================================`);
       console.log(`\u{1F680} Inbox Sales CRM Server running on http://localhost:${config.port} (${config.nodeEnv})`);
-      const nets = os5.networkInterfaces();
+      const nets = os6.networkInterfaces();
       for (const iface of Object.values(nets)) {
         for (const info of iface || []) {
           if (info.family === "IPv4" && !info.internal) {
@@ -14541,7 +19558,7 @@ async function startServer() {
       }
       console.log(`\u{1F537} Database Status: ${connected ? "Prisma + PostgreSQL Connected" : "Local Fallback"}`);
       console.log(`\u{1F6E1}\uFE0F Validation: Zod Strict Schemas + Prisma Constraints`);
-      if (config.isProd && fs6.existsSync(distIndexPath)) {
+      if (config.isProd && fs7.existsSync(distIndexPath)) {
         console.log(`\u{1F4E6} Frontend Static Bundle: Serving /dist`);
       }
       console.log(`======================================================
