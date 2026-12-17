@@ -20,6 +20,7 @@ import { AiChatMessage } from '../../types';
 import { Avatar } from '../common/Avatar';
 import { AiMarkdownRenderer } from './AiMarkdownRenderer';
 import { AiExtractedActionsPanel } from './AiExtractedActionsPanel';
+import { AiFormFillPanel } from './AiFormFillPanel';
 import { AiPendingAttachmentBar, AiUserAttachmentsView } from './AiAttachmentBlocks';
 import { copyFormattedMarkdown } from '../../utils/aiClipboardFormatter';
 import {
@@ -33,6 +34,15 @@ import {
   saveAiChatSession,
 } from '../../utils/aiChatSessionStore';
 import { detectRequestedAutoActions } from '../../utils/crmDocumentExtractor';
+import {
+  CRM_FORM_SCHEMAS,
+  buildFormFillFromExtractedData,
+  detectFormFillIntent,
+} from '../../utils/crmFormFillExtractor';
+import {
+  dispatchChatbotFormFill,
+  getActiveOpenFormType,
+} from '../../utils/aiFormFillBridge';
 import { filterAutoActionsByPermission } from '../../utils/crmAiGuardrails';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -229,17 +239,46 @@ export const FloatingAiChatbot: React.FC = () => {
         const permittedActions = currentUser
           ? filterAutoActionsByPermission(rawAutoActions, hasPermission)
           : rawAutoActions;
+        const formIntent = detectFormFillIntent(query, getActiveOpenFormType(), location.pathname);
+        let attachedFormFill =
+          !isViewerRole && formIntent.isFormFill && res.data.extractedData
+            ? buildFormFillFromExtractedData(
+                res.data.extractedData,
+                formIntent.formType || 'lead',
+                formIntent.autoApply
+              )
+            : undefined;
+        if (
+          attachedFormFill &&
+          currentUser &&
+          !hasPermission(CRM_FORM_SCHEMAS[attachedFormFill.formType].permission)
+        ) {
+          attachedFormFill = undefined;
+        }
         setMessages((prev) => [
           ...prev,
           {
             ...res.data,
             autoActions: permittedActions.length > 0 ? permittedActions : undefined,
+            formFill: attachedFormFill,
           },
         ]);
+        if (attachedFormFill?.autoApply && !isViewerRole) {
+          dispatchChatbotFormFill(
+            attachedFormFill,
+            currentUser?.role,
+            navigate,
+            location.pathname
+          );
+        }
         return;
       }
 
       const lower = query.trim().toLowerCase();
+      const formCtx = {
+        activeRoute: location.pathname,
+        activeFormType: getActiveOpenFormType(),
+      };
       let response;
       if (
         lower === 'negotiation risk analysis' ||
@@ -266,19 +305,42 @@ export const FloatingAiChatbot: React.FC = () => {
           ui.quickActions.hotLeads.prompt,
           messages,
           undefined,
-          chipRequestLanguage
+          chipRequestLanguage,
+          formCtx
         );
       } else if (lower === ui.openTasksAction.label.toLowerCase()) {
         response = await aiService.sendMessage(
           ui.openTasksAction.prompt,
           messages,
           undefined,
-          chipRequestLanguage
+          chipRequestLanguage,
+          formCtx
         );
       } else {
-        response = await aiService.sendMessage(query, messages, undefined, chatLanguage);
+        response = await aiService.sendMessage(query, messages, undefined, chatLanguage, formCtx);
       }
-      setMessages((prev) => [...prev, response.data]);
+      const nextMsg = { ...response.data };
+      if (isViewerRole) {
+        delete nextMsg.formFill;
+      } else if (
+        nextMsg.formFill &&
+        currentUser &&
+        !hasPermission(CRM_FORM_SCHEMAS[nextMsg.formFill.formType].permission)
+      ) {
+        delete nextMsg.formFill;
+      }
+      setMessages((prev) => [...prev, nextMsg]);
+      if (nextMsg.formFill?.autoApply && !isViewerRole) {
+        const resDispatch = dispatchChatbotFormFill(
+          nextMsg.formFill,
+          currentUser?.role,
+          navigate,
+          location.pathname
+        );
+        if (resDispatch.blockedReason) {
+          showToast(resDispatch.blockedReason, 'error');
+        }
+      }
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : 'Unable to reach InboxAI Copilot right now. Please retry.';
@@ -512,6 +574,24 @@ export const FloatingAiChatbot: React.FC = () => {
                             navigate(path);
                           }}
                           onDraftFollowUpEmail={(emailPrompt) => handleSendMessage(emailPrompt)}
+                        />
+                      )}
+
+                      {!isUser && !msg.isError && !isViewerRole && msg.formFill && (
+                        <AiFormFillPanel
+                          formFill={msg.formFill}
+                          compact
+                          onApplyForm={(payload) => {
+                            const result = dispatchChatbotFormFill(
+                              payload,
+                              currentUser?.role,
+                              navigate,
+                              location.pathname
+                            );
+                            if (result.blockedReason) {
+                              showToast(result.blockedReason, 'error');
+                            }
+                          }}
                         />
                       )}
 

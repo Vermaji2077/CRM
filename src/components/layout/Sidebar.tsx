@@ -18,9 +18,9 @@ import {
   LogOut,
   X,
   LifeBuoy,
-  Megaphone,
+  // Megaphone,
   BookOpen,
-  Workflow,
+  // Workflow,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useAuth } from '../../context/AuthContext';
@@ -182,18 +182,18 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
     ...(hasPermission('tickets.read')
       ? [{ to: '/tickets', label: t('nav.tickets', 'Support Tickets'), icon: LifeBuoy, badge: String(counts.tickets) }]
       : []),
-    ...(hasPermission('campaigns.read')
-      ? [{ to: '/marketing', label: t('nav.marketing', 'Marketing & Segments'), icon: Megaphone, badge: String(counts.marketing) }]
-      : []),
+    // ...(hasPermission('campaigns.read')
+    //   ? [{ to: '/marketing', label: t('nav.marketing', 'Marketing & Segments'), icon: Megaphone, badge: String(counts.marketing) }]
+    //   : []),
     ...(hasPermission('kb.read')
       ? [{ to: '/knowledge', label: t('nav.knowledge', 'Knowledge Base'), icon: BookOpen, badge: String(counts.knowledge) }]
       : []),
     ...(hasPermission('reports.read')
       ? [{ to: '/reports', label: t('nav.reports', 'Reports & Analytics'), icon: BarChart3 }]
       : []),
-    ...(hasPermission('workflows.manage') || hasPermission('integrations.manage')
-      ? [{ to: '/automation', label: t('nav.automation', 'Workflows & API'), icon: Workflow, badge: String(counts.workflows) }]
-      : []),
+    // ...(hasPermission('workflows.manage') || hasPermission('integrations.manage')
+    //   ? [{ to: '/automation', label: t('nav.automation', 'Workflows & API'), icon: Workflow, badge: String(counts.workflows) }]
+    //   : []),
     ...(isAdmin ? [{ to: '/admin', label: t('nav.admin', 'System Control'), icon: ShieldAlert, isAdminOnly: true }] : []),
     ...(canManageSettings ? [{ to: '/settings', label: t('nav.settings', 'Settings'), icon: Settings }] : []),
   ];

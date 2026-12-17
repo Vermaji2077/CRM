@@ -4,6 +4,7 @@ import { FormModalFooter } from '../common/FormModalFooter';
 import { Company, Contact, Deal, DealStage, User } from '../../types';
 import { STAGE_PROBABILITIES } from '../../services/dealsService';
 import { formatLakhs, PIPELINE_STAGES } from './dealUtils';
+import { useRegisterOpenForm } from '../../hooks/useChatbotFormListener';
 
 export interface DealFormValues {
   name: string;
@@ -28,6 +29,7 @@ interface DealFormModalProps {
   contacts: Contact[];
   owners: User[];
   defaultOwner?: User | null;
+  chatbotPrefill?: Record<string, string | number | null> | null;
   onClose: () => void;
   onSubmit: (values: DealFormValues) => Promise<void>;
 }
@@ -43,9 +45,11 @@ export const DealFormModal: React.FC<DealFormModalProps> = ({
   contacts,
   owners,
   defaultOwner,
+  chatbotPrefill,
   onClose,
   onSubmit,
 }) => {
+  useRegisterOpenForm('deal', isOpen && mode === 'create');
   const [name, setName] = useState('');
   const [companyId, setCompanyId] = useState('');
   const [companyName, setCompanyName] = useState('');
@@ -86,11 +90,40 @@ export const DealFormModal: React.FC<DealFormModalProps> = ({
       return;
     }
 
+    const fallbackOwner = defaultOwner || owners[0];
+
+    if (chatbotPrefill) {
+      const str = (k: string) =>
+        chatbotPrefill[k] !== null && chatbotPrefill[k] !== undefined ? String(chatbotPrefill[k]) : '';
+      const requestedCo = str('companyName');
+      const matchedCo = requestedCo
+        ? companies.find((c) => c.name.trim().toLowerCase() === requestedCo.trim().toLowerCase())
+        : undefined;
+      const requestedContact = str('contactName');
+      const matchedContact = requestedContact
+        ? contacts.find((c) => c.name.trim().toLowerCase() === requestedContact.trim().toLowerCase())
+        : undefined;
+      const nextStage = (str('stage') as DealStage) || 'Qualified';
+      const rawVal = chatbotPrefill.value;
+      setName(str('name'));
+      setCompanyId(matchedCo?.id || (requestedCo ? 'comp_custom' : companies[0]?.id || 'comp_1'));
+      setCompanyName(matchedCo?.name || requestedCo || companies[0]?.name || '');
+      setContactId(matchedContact?.id || '');
+      setContactName(matchedContact?.name || requestedContact || '');
+      setValue(typeof rawVal === 'number' && Number.isFinite(rawVal) ? rawVal : 0);
+      setStage(nextStage);
+      setProbability(STAGE_PROBABILITIES[nextStage] ?? 30);
+      setExpectedCloseDate(str('expectedCloseDate') || DEFAULT_CLOSE_DATE());
+      setOwnerId(fallbackOwner?.id || 'usr_1');
+      setOwnerName(fallbackOwner?.name || 'Administrator');
+      setNotes(str('notes'));
+      return;
+    }
+
     const firstCompany = companies[0];
     const firstCompanyContact = firstCompany
       ? contacts.find((c) => c.companyId === firstCompany.id)
       : contacts[0];
-    const fallbackOwner = defaultOwner || owners[0];
 
     setName('');
     setCompanyId(firstCompany?.id || 'comp_1');
@@ -104,7 +137,7 @@ export const DealFormModal: React.FC<DealFormModalProps> = ({
     setOwnerId(fallbackOwner?.id || 'usr_1');
     setOwnerName(fallbackOwner?.name || 'Administrator');
     setNotes('');
-  }, [isOpen, mode, initialDeal, companies, contacts, owners, defaultOwner]);
+  }, [isOpen, mode, initialDeal, companies, contacts, owners, defaultOwner, chatbotPrefill]);
 
   const filteredContacts = useMemo(() => {
     const companyMatches = contacts.filter(
@@ -162,7 +195,7 @@ export const DealFormModal: React.FC<DealFormModalProps> = ({
         companyId: companyId || `comp_${Date.now()}`,
         companyName: companyName.trim(),
         contactId: contactId || undefined,
-        contactName: contactName.trim() || 'Executive Contact',
+        contactName: contactName.trim() || (chatbotPrefill ? '' : 'Executive Contact'),
         value: Math.max(0, Number(value) || 0),
         stage,
         probability: Math.min(100, Math.max(0, Number(probability) || 0)),

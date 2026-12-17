@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, LifeBuoy, Tag } from 'lucide-react';
 import { KnowledgeArticle } from '../../types';
@@ -6,11 +6,13 @@ import { enterpriseService } from '../../services/enterpriseService';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { runWithActionProgress } from '../../utils/actionProgress';
+import { useRegisterOpenForm } from '../../hooks/useChatbotFormListener';
 import { Modal } from '../common/Modal';
 
 interface KbArticleModalProps {
   isOpen: boolean;
   article: KnowledgeArticle | null;
+  chatbotPrefill?: Record<string, string | number | null> | null;
   onClose: () => void;
   onCreated: () => Promise<void> | void;
   onSelectTag?: (tag: string) => void;
@@ -19,10 +21,12 @@ interface KbArticleModalProps {
 export const KbArticleModal: React.FC<KbArticleModalProps> = React.memo(({
   isOpen,
   article,
+  chatbotPrefill,
   onClose,
   onCreated,
   onSelectTag,
 }) => {
+  useRegisterOpenForm('knowledge', isOpen && !article);
   const { hasPermission } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -34,6 +38,23 @@ export const KbArticleModal: React.FC<KbArticleModalProps> = React.memo(({
   const [tags, setTags] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const submitLockRef = useRef(false);
+
+  useEffect(() => {
+    if (!isOpen || article) return;
+    if (chatbotPrefill) {
+      const str = (k: string) =>
+        chatbotPrefill[k] !== null && chatbotPrefill[k] !== undefined ? String(chatbotPrefill[k]) : '';
+      setTitle(str('title'));
+      setCategory(str('category') || 'Support SOP');
+      setContent(str('content'));
+      setTags(str('tags'));
+    } else {
+      setTitle('');
+      setCategory('Support SOP');
+      setContent('');
+      setTags('');
+    }
+  }, [isOpen, article, chatbotPrefill]);
 
   const handleCreateArticle = async (e: React.FormEvent) => {
     e.preventDefault();

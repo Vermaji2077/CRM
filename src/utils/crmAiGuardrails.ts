@@ -545,6 +545,7 @@ export function evaluateCrmPromptScope(
     HINDI_CRM_STEM_PATTERN.test(clean) ||
     HINDI_CRM_WHOLE_WORD_PATTERN.test(clean) ||
     CRM_METRIC_QUESTION_PATTERN.test(clean) ||
+    /\b(?:fill(?:\s+(?:out|in|up))?|autofill|auto-fill|prefill|pre-fill|populate)\b.*\bform\b|\bform\b.*(?:name|email|phone|company|title|value|subject)/i.test(clean) ||
     matchedEntity;
 
   if (NON_CRM_QUESTION_HINT_PATTERN.test(clean) && !hasCrmSignal) {
@@ -609,7 +610,7 @@ const QUESTION_ONLY_PREFIX_RE =
   /^(?:what|which|who|where|when|why|how\s+(?:many|much|do\s+i|to|can\s+a)|explain|describe|list|show|summarize|summarise|tell\s+me\s+(?:about|who|what)|can\s+a\s+(?:viewer|manager|sales|admin|support|marketing))\b/i;
 
 const ACTION_VERB_RE =
-  /\b(?:create|add|new|insert|make|update|edit|modify|change|move|advance|progress|shift|set|mark|close|win|lose|convert|complete|finish|delete|remove|drop|assign|reassign|escalate|resolve|reopen|promote|demote|grant|revoke|launch|pause|activate|publish|execute|run|trigger|generate|import)\b/i;
+  /\b(?:create|add|new|insert|make|update|edit|modify|change|move|advance|progress|shift|set|mark|close|win|lose|convert|complete|finish|delete|remove|drop|assign|reassign|escalate|resolve|reopen|promote|demote|grant|revoke|launch|pause|activate|publish|execute|run|trigger|generate|import|fill|autofill|auto-fill|populate|prefill|pre-fill)\b/i;
 
 const ACTION_INTENT_RULES: Array<{
   pattern: RegExp;
@@ -719,20 +720,43 @@ export function evaluateRoleMutationIntent(
   const normalizedRole = userRole || 'Viewer';
   const matchedRule = ACTION_INTENT_RULES.find((rule) => rule.pattern.test(clean));
 
-  // Strictly block Viewer from any mutation, progress, stage change, or write request
+  // Strictly block Viewer from any mutation, form filling, progress, stage change, or write request
   if (normalizedRole === 'Viewer') {
-    if (matchedRule || /\b(?:save|change|move|progress|create|update|delete|edit|mark|convert|assign|draft)\b/i.test(clean)) {
+    if (
+      matchedRule ||
+      /\b(?:save|change|move|progress|create|update|delete|edit|mark|convert|assign|draft|fill|autofill|auto-fill|populate|prefill|pre-fill|form)\b/i.test(
+        clean
+      )
+    ) {
       return {
         blocked: true,
         requiredPermission: matchedRule?.permission,
         message: `### Action Blocked — Read-Only Role (${normalizedRole})
 
-No changes or pipeline progress were made. Your signed-in role (**${normalizedRole}**) has strictly **read-only** access across Inbox Sales CRM, so **InboxAI Copilot** cannot ${
-          matchedRule ? matchedRule.actionLabel : 'create, update, progress, or delete CRM records'
+No changes, form auto-fill, or pipeline progress were made. Your signed-in role (**${normalizedRole}**) has strictly **read-only** access across Inbox Sales CRM, so **InboxAI Copilot** cannot ${
+          matchedRule ? matchedRule.actionLabel : 'fill forms, create, update, progress, or delete CRM records'
         }.
 
 - **Allowed for ${normalizedRole}:** Viewing dashboards, pipeline forecasts, reports, and read-only CRM insights.
-- **Required role for this action:** ${matchedRule?.allowedRolesHint || 'Authorized operational roles (Super Admin, Admin, Manager, or Sales)'}.`,
+- **Required role for this action:** ${matchedRule?.allowedRolesHint || 'Authorized operational roles (Super Admin, Admin, Manager, Sales, Support Executive, or Marketing Executive)'}.`,
+      };
+    }
+    return { blocked: false };
+  }
+
+  // Allow non-Viewer form-filling requests (actual RBAC create permission is checked in form-fill handler)
+  if (/\b(?:fill(?:\s+(?:out|in|up))?|autofill|auto-fill|populate|prefill|pre-fill)\b/i.test(clean)) {
+    if (matchedRule && !hasRoleCapability(normalizedRole, matchedRule.permission)) {
+      return {
+        blocked: true,
+        requiredPermission: matchedRule.permission,
+        message: `### Permission Denied — Role Restricted (${normalizedRole})
+
+Form auto-fill was blocked. Your current role (**${normalizedRole}**) does not have permission to **${matchedRule.actionLabel}**.
+
+- **Your Role:** ${normalizedRole}
+- **Required Role:** ${matchedRule.allowedRolesHint}
+- Contact a workspace **Super Admin** or **Admin** if your role requires elevated access.`,
       };
     }
     return { blocked: false };

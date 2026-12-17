@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Plus, Upload } from 'lucide-react';
 import { companiesService } from '../services/companiesService';
@@ -21,6 +21,7 @@ import { BulkImportModal } from '../components/common/BulkImportModal';
 import { useDeleteConfirm } from '../hooks/useDeleteConfirm';
 import { useUrlDeepLink } from '../hooks/useUrlDeepLink';
 import { useDebounce } from '../hooks/useDebounce';
+import { useChatbotFormListener } from '../hooks/useChatbotFormListener';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -57,6 +58,13 @@ export const Companies: React.FC = () => {
   // Modals state
   const [isCompanyModalOpen, setIsCompanyModalOpen] = useState(false);
   const [editingCompany, setEditingCompany] = useState<Company | null>(null);
+
+  const handleChatbotCompanyOpen = useCallback(() => {
+    setEditingCompany(null);
+    setIsCompanyModalOpen(true);
+  }, []);
+  const { chatbotPrefill: chatbotCompanyPrefill, clearChatbotPrefill: clearChatbotCompanyPrefill } =
+    useChatbotFormListener('company', handleChatbotCompanyOpen);
 
   // Communication Hub Modals
   const [isLogCallOpen, setIsLogCallOpen] = useState(false);
@@ -403,9 +411,11 @@ export const Companies: React.FC = () => {
         onClose={() => {
           setIsCompanyModalOpen(false);
           setEditingCompany(null);
+          clearChatbotCompanyPrefill();
         }}
         company={editingCompany}
         currencySymbol={currentOrg?.currencySymbol || '₹'}
+        chatbotPrefill={chatbotCompanyPrefill}
         onSubmit={handleSaveCompany}
       />
 

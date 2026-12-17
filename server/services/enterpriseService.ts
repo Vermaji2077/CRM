@@ -171,6 +171,39 @@ export async function createTicket(actor: any, body: any): Promise<StoreTicket> 
   const assignedToId = body.assignedToId ? String(body.assignedToId) : 'unassigned';
   const assignedToName = body.assignedToName ? String(body.assignedToName) : 'Unassigned';
 
+  let relatedCompanyId: string | null = body.relatedCompanyId ? String(body.relatedCompanyId).trim() : null;
+  let relatedCompanyName: string | null = body.relatedCompanyName ? String(body.relatedCompanyName).trim() : null;
+  let relatedContactId: string | null = body.relatedContactId ? String(body.relatedContactId).trim() : null;
+  let relatedContactName: string | null = body.relatedContactName ? String(body.relatedContactName).trim() : null;
+
+  if (isDbConnected()) {
+    const db = getDb();
+    if (!relatedCompanyId && relatedCompanyName) {
+      const matchedCompany = await db.company.findFirst({
+        where: { organizationId: getOrgWhere(orgId), name: { equals: relatedCompanyName, mode: 'insensitive' } },
+        select: { id: true, name: true },
+      });
+      if (matchedCompany) {
+        relatedCompanyId = matchedCompany.id;
+        relatedCompanyName = matchedCompany.name;
+      }
+    }
+    if (!relatedContactId && relatedContactName) {
+      const matchedContact = await db.contact.findFirst({
+        where: { organizationId: getOrgWhere(orgId), name: { equals: relatedContactName, mode: 'insensitive' } },
+        select: { id: true, name: true, companyId: true, companyName: true },
+      });
+      if (matchedContact) {
+        relatedContactId = matchedContact.id;
+        relatedContactName = matchedContact.name;
+        if (!relatedCompanyId && matchedContact.companyId) {
+          relatedCompanyId = matchedContact.companyId;
+          relatedCompanyName = relatedCompanyName || matchedContact.companyName;
+        }
+      }
+    }
+  }
+
   const ticket: StoreTicket = {
     id: `tkt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     organizationId: orgId,
@@ -186,10 +219,10 @@ export async function createTicket(actor: any, body: any): Promise<StoreTicket> 
     escalationLevel: 0,
     assignedToId,
     assignedToName,
-    relatedContactId: body.relatedContactId || null,
-    relatedContactName: body.relatedContactName || null,
-    relatedCompanyId: body.relatedCompanyId || null,
-    relatedCompanyName: body.relatedCompanyName || null,
+    relatedContactId,
+    relatedContactName,
+    relatedCompanyId,
+    relatedCompanyName,
     relatedDealId: body.relatedDealId || null,
     relatedDealName: body.relatedDealName || null,
     sentiment: body.sentiment || inferredSentiment.sentiment,

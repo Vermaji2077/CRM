@@ -1,4 +1,5 @@
-import { AiChatMessage } from '../types';
+import { AiChatMessage, CrmFormType, Role } from '../types';
+import { ROLE_PERMISSIONS } from '../constants/crmDefaults';
 import type { mockDb as MockDbType } from '../mock/db';
 import { getLoadedMockDb, loadMockDb } from '../utils/mockLoader';
 import {
@@ -12,8 +13,15 @@ import {
   buildCrmGreetingMessage,
   collectCrmEntityNames,
   evaluateCrmPromptScope,
+  evaluateRoleMutationIntent,
   getCrmScopeRefusalMessage,
 } from '../utils/crmAiGuardrails';
+import {
+  CRM_FORM_SCHEMAS,
+  buildFormFillMarkdown,
+  detectFormFillIntent,
+  extractFormFillFromPrompt,
+} from '../utils/crmFormFillExtractor';
 import {
   AiChatLanguage,
   getChatbotUiStrings,
@@ -273,10 +281,68 @@ function buildOfflineResponse(
   prompt: string,
   ctx: AiClientContext,
   history?: Array<{ sender?: string; text?: string }>,
-  language?: AiChatLanguage
+  language?: AiChatLanguage,
+  activeRoute?: string,
+  activeFormType?: CrmFormType | null
 ): AiChatMessage {
   const targetLang = resolveAiChatLanguage(language, prompt);
   const ui = getChatbotUiStrings(targetLang);
+
+  if (endpoint === 'chat') {
+    const roleMutationGuard = evaluateRoleMutationIntent(prompt, ctx.userRole);
+    if (roleMutationGuard.blocked && roleMutationGuard.message) {
+      return {
+        id: `ai_local_${Date.now()}`,
+        sender: 'assistant',
+        provider: 'crm-rbac-guard',
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        text: roleMutationGuard.message,
+        suggestedActions:
+          ctx.userRole === 'Viewer'
+            ? [
+                ui.quickActions.hotLeads.label,
+                ui.quickActions.riskAnalysis.label,
+                ui.quickActions.pipelineAudit.label,
+                ui.openTasksAction.label,
+              ]
+            : [
+                ui.quickActions.hotLeads.label,
+                ui.quickActions.riskAnalysis.label,
+                ui.quickActions.draftEmail.label,
+                ui.quickActions.pipelineAudit.label,
+              ],
+      };
+    }
+
+    const formIntent = detectFormFillIntent(prompt, activeFormType, activeRoute);
+    if (formIntent.isFormFill && formIntent.formType) {
+      const schema = CRM_FORM_SCHEMAS[formIntent.formType];
+      const rolePerms = ROLE_PERMISSIONS[(ctx.userRole || 'Viewer') as Role] || [];
+      if (ctx.userRole === 'Viewer' || !rolePerms.includes(schema.permission)) {
+        return {
+          id: `ai_local_${Date.now()}`,
+          sender: 'assistant',
+          provider: 'crm-rbac-guard',
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          text:
+            ctx.userRole === 'Viewer'
+              ? `### Action Blocked — Read-Only Role (Viewer)\n\nForm auto-fill and record creation are disabled for **Viewer** accounts.`
+              : `### Permission Denied — Role Restricted (${ctx.userRole})\n\nYour role does not have permission to fill the **${schema.label}**.`,
+          suggestedActions: getNextStepSuggestions('', targetLang),
+        };
+      }
+      const formFill = extractFormFillFromPrompt(prompt, formIntent.formType, null, formIntent.autoApply);
+      return {
+        id: `ai_local_${Date.now()}`,
+        sender: 'assistant',
+        provider: 'crm-form-extractor',
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        text: buildFormFillMarkdown(formFill, targetLang),
+        formFill,
+        suggestedActions: getNextStepSuggestions(prompt, targetLang),
+      };
+    }
+  }
 
   if (endpoint === 'chat' || (endpoint === 'draft-email' && prompt.trim())) {
     const scopeCheck = evaluateCrmPromptScope(prompt, {
@@ -423,7 +489,9 @@ async function callAiEndpoint(
       String(body.prompt || ''),
       offlineContext,
       body.history,
-      body.language
+      body.language,
+      body.activeRoute,
+      body.activeFormType
     ),
   });
 }
@@ -474,12 +542,15 @@ export const aiService = {
     userMessage: string,
     history?: AiChatMessage[],
     provider?: AiProviderId,
-    language?: AiChatLanguage
+    language?: AiChatLanguage,
+    formContext?: { activeRoute?: string; activeFormType?: CrmFormType | null }
   ): Promise<ApiResponse<AiChatMessage>> {
     return callAiEndpoint('chat', {
       prompt: userMessage,
       provider,
       language,
+      activeRoute: formContext?.activeRoute,
+      activeFormType: formContext?.activeFormType || undefined,
       history: (history || [])
         .filter((m) => !m.isError && typeof m.text === 'string' && m.text.trim())
         .slice(-8)

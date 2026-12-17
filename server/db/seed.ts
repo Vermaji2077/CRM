@@ -1,6 +1,7 @@
 import { getDb, isDbConnected } from './connection';
 import { hashPasswordSync } from '../utils/passwordHash';
 import { resolveEffectiveRole } from '../config';
+import { ensureEnterpriseTablesReady } from '../utils/enterpriseStore';
 
 import { MOCK_USERS } from '../../src/mock/users';
 import { MOCK_ORGANIZATIONS } from '../../src/mock/settings';
@@ -244,6 +245,7 @@ export async function seedDatabase(force: boolean = false): Promise<void> {
     if (userCount > 0 && !force) {
       await insertTenantDatasets(true);
       await ensureCurrentPeriodDashboardData();
+      await ensureEnterpriseTablesReady();
       console.log(`📦 PostgreSQL already populated (${userCount} users present). Checked multi-tenant datasets.`);
       return;
     }
@@ -410,6 +412,7 @@ export async function seedDatabase(force: boolean = false): Promise<void> {
     console.log(`   ✓ Seeded ${activityRows.length} Activities`);
 
     await insertTenantDatasets(true);
+    await ensureEnterpriseTablesReady();
     console.log('✅ Dummy data seeding complete! All mock entities inserted into PostgreSQL via Prisma.\n');
   } catch (err) {
     console.error('Seeding error:', err);

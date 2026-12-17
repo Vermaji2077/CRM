@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Plus, Upload } from 'lucide-react';
 import { contactsService, ContactDetail } from '../services/contactsService';
@@ -20,6 +20,7 @@ import { BulkImportModal } from '../components/common/BulkImportModal';
 import { useDeleteConfirm } from '../hooks/useDeleteConfirm';
 import { useUrlDeepLink } from '../hooks/useUrlDeepLink';
 import { useDebounce } from '../hooks/useDebounce';
+import { useChatbotFormListener } from '../hooks/useChatbotFormListener';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -56,6 +57,13 @@ export const Contacts: React.FC = () => {
   // Modals state
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [editingContact, setEditingContact] = useState<Contact | null>(null);
+
+  const handleChatbotContactOpen = useCallback(() => {
+    setEditingContact(null);
+    setIsContactModalOpen(true);
+  }, []);
+  const { chatbotPrefill: chatbotContactPrefill, clearChatbotPrefill: clearChatbotContactPrefill } =
+    useChatbotFormListener('contact', handleChatbotContactOpen);
 
   // Communication Hub Modals
   const [isLogCallOpen, setIsLogCallOpen] = useState(false);
@@ -433,9 +441,11 @@ export const Contacts: React.FC = () => {
         onClose={() => {
           setIsContactModalOpen(false);
           setEditingContact(null);
+          clearChatbotContactPrefill();
         }}
         contact={editingContact}
         companies={companies}
+        chatbotPrefill={chatbotContactPrefill}
         onSubmit={handleSaveContact}
       />
 

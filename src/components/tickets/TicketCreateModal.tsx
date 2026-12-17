@@ -6,6 +6,7 @@ import { aiService } from '../../services/aiService';
 import { useToast } from '../../context/ToastContext';
 import { runWithActionProgress } from '../../utils/actionProgress';
 import { Modal } from '../common/Modal';
+import { useRegisterOpenForm } from '../../hooks/useChatbotFormListener';
 
 interface TicketCreateModalProps {
   isOpen: boolean;
@@ -13,11 +14,21 @@ interface TicketCreateModalProps {
   staffUsers: User[];
   initialCompany?: string;
   initialContact?: string;
+  chatbotPrefill?: Record<string, string | number | null> | null;
   onCreated: (ticket: SupportTicket) => void;
 }
 
 export const TicketCreateModal: React.FC<TicketCreateModalProps> = React.memo(
-  ({ isOpen, onClose, staffUsers, initialCompany = '', initialContact = '', onCreated }) => {
+  ({
+    isOpen,
+    onClose,
+    staffUsers,
+    initialCompany = '',
+    initialContact = '',
+    chatbotPrefill,
+    onCreated,
+  }) => {
+    useRegisterOpenForm('ticket', isOpen);
     const { showToast } = useToast();
     const [subject, setSubject] = useState('');
     const [description, setDescription] = useState('');
@@ -32,15 +43,29 @@ export const TicketCreateModal: React.FC<TicketCreateModalProps> = React.memo(
     const classifyLockRef = useRef(false);
 
     useEffect(() => {
-      if (isOpen) {
-        setCompanyName(initialCompany);
-        setContactName(initialContact);
+      if (!isOpen) return;
+      if (chatbotPrefill) {
+        const str = (k: string) =>
+          chatbotPrefill[k] !== null && chatbotPrefill[k] !== undefined ? String(chatbotPrefill[k]) : '';
+        setSubject(str('subject'));
+        setDescription(str('description'));
+        setCategory(str('category') || 'General Inquiry');
+        setPriority((str('priority') as TicketPriority) || 'Medium');
+        setCompanyName(str('relatedCompanyName') || initialCompany);
+        setContactName(str('relatedContactName') || initialContact);
         const defaultSupport = staffUsers.find((u) => u.role === 'Support Executive');
         if (defaultSupport && assignedToId === 'unassigned') {
           setAssignedToId(defaultSupport.id);
         }
+        return;
       }
-    }, [isOpen, initialCompany, initialContact, staffUsers, assignedToId]);
+      setCompanyName(initialCompany);
+      setContactName(initialContact);
+      const defaultSupport = staffUsers.find((u) => u.role === 'Support Executive');
+      if (defaultSupport && assignedToId === 'unassigned') {
+        setAssignedToId(defaultSupport.id);
+      }
+    }, [isOpen, initialCompany, initialContact, staffUsers, assignedToId, chatbotPrefill]);
 
     const handleAutoClassify = async () => {
       if (classifyLockRef.current || submitLockRef.current) return;

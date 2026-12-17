@@ -11,6 +11,7 @@ import {
   TaskStatus,
   User,
 } from '../../types';
+import { useRegisterOpenForm } from '../../hooks/useChatbotFormListener';
 
 export type TaskEntityType = 'None' | 'Lead' | 'Contact' | 'Company' | 'Deal';
 
@@ -38,6 +39,7 @@ interface TaskFormModalProps {
   deals: Deal[];
   owners: User[];
   defaultOwner?: User | null;
+  chatbotPrefill?: Record<string, string | number | null> | null;
   onClose: () => void;
   onSubmit: (values: TaskFormValues) => Promise<void>;
 }
@@ -91,9 +93,11 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
   deals,
   owners,
   defaultOwner,
+  chatbotPrefill,
   onClose,
   onSubmit,
 }) => {
+  useRegisterOpenForm('task', isOpen && mode === 'create');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [dueDate, setDueDate] = useState(DEFAULT_DUE_DATE());
@@ -132,6 +136,32 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
     }
 
     const fallbackOwner = defaultOwner || owners[0];
+    if (chatbotPrefill) {
+      const str = (k: string) =>
+        chatbotPrefill[k] !== null && chatbotPrefill[k] !== undefined ? String(chatbotPrefill[k]) : '';
+      const rawRelType = (str('relatedEntityType') || 'None') as TaskEntityType;
+      const validRelType: TaskEntityType =
+        rawRelType === 'Lead' ||
+        rawRelType === 'Contact' ||
+        rawRelType === 'Company' ||
+        rawRelType === 'Deal'
+          ? rawRelType
+          : 'None';
+      const relName = str('relatedEntityName');
+      setTitle(str('title'));
+      setDescription(str('description'));
+      setDueDate(str('dueDate') || DEFAULT_DUE_DATE());
+      setDueTime(str('dueTime'));
+      setPriority((str('priority') as TaskPriority) || 'Medium');
+      setStatus((str('status') as TaskStatus) || 'Pending');
+      setAssignedToId(fallbackOwner?.id || 'usr_1');
+      setAssignedToName(fallbackOwner?.name || 'Administrator');
+      setEntityType(validRelType !== 'None' ? validRelType : relName ? 'Company' : 'None');
+      setEntityId('');
+      setEntityName(relName);
+      return;
+    }
+
     setTitle('');
     setDescription('');
     setDueDate(DEFAULT_DUE_DATE());
@@ -143,7 +173,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
     setEntityType('None');
     setEntityId('');
     setEntityName('');
-  }, [isOpen, mode, initialTask, owners, defaultOwner]);
+  }, [isOpen, mode, initialTask, owners, defaultOwner, chatbotPrefill]);
 
   const entityOptions = useMemo(() => {
     switch (entityType) {

@@ -342,6 +342,25 @@ export interface AiExtractedExecutedState {
   task?: { id: string; label: string };
 }
 
+export type CrmFormType =
+  | 'lead'
+  | 'contact'
+  | 'company'
+  | 'deal'
+  | 'task'
+  | 'ticket'
+  | 'knowledge';
+
+export interface AiFormFillPayload {
+  formType: CrmFormType;
+  route: string;
+  formLabel: string;
+  autoApply?: boolean;
+  missingRequiredFields: string[];
+  /** Explicit map where provided values are populated and omitted non-required fields are `null`. */
+  fields: Record<string, string | number | null>;
+}
+
 export interface AiChatMessage {
   id: string;
   sender: 'user' | 'assistant';
@@ -355,6 +374,7 @@ export interface AiChatMessage {
   extractedData?: AiExtractedCrmData;
   executedRecords?: AiExtractedExecutedState;
   autoActions?: Array<'lead' | 'contact' | 'deal' | 'task' | 'all'>;
+  formFill?: AiFormFillPayload;
   cards?: {
     type: 'deal' | 'lead' | 'company' | 'contact' | 'task' | 'ticket' | 'campaign' | 'kb' | 'stats';
     title: string;

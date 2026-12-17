@@ -7,6 +7,7 @@ import { AiScoreIntentBadge } from './AiScoreIntentBadge';
 import { calculatePredictiveLeadScore } from '../../utils/leadScoring';
 import { collapseMultipleSpaces, stripWhitespace } from '../../utils/inputSanitizers';
 import { useLanguage } from '../../context/LanguageContext';
+import { useRegisterOpenForm } from '../../hooks/useChatbotFormListener';
 
 export interface LeadFormValues {
   name: string;
@@ -26,6 +27,7 @@ interface LeadFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   lead?: Lead | null;
+  chatbotPrefill?: Record<string, string | number | null> | null;
   onSubmit: (values: LeadFormValues, predictedScore: number) => Promise<void>;
 }
 
@@ -63,10 +65,12 @@ export const LeadFormModal: React.FC<LeadFormModalProps> = ({
   isOpen,
   onClose,
   lead,
+  chatbotPrefill,
   onSubmit,
 }) => {
   const { t, tStatus, tSource } = useLanguage();
   const isEdit = Boolean(lead);
+  useRegisterOpenForm('lead', isOpen && !isEdit);
 
   const [values, setValues] = useState<LeadFormValues>(INITIAL_VALUES);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -90,10 +94,27 @@ export const LeadFormModal: React.FC<LeadFormModalProps> = ({
         estimatedValue: lead.estimatedValue || 0,
         notes: lead.notes || '',
       });
+    } else if (chatbotPrefill) {
+      const str = (k: string) =>
+        chatbotPrefill[k] !== null && chatbotPrefill[k] !== undefined ? String(chatbotPrefill[k]) : '';
+      const rawNum = chatbotPrefill.estimatedValue;
+      setValues({
+        name: str('name'),
+        companyName: str('companyName'),
+        email: str('email'),
+        phone: str('phone'),
+        title: str('title'),
+        companySize: str('companySize'),
+        location: str('location'),
+        source: (str('source') as LeadSource) || 'Website',
+        status: (str('status') as LeadStatus) || 'New',
+        estimatedValue: typeof rawNum === 'number' && Number.isFinite(rawNum) ? rawNum : 0,
+        notes: str('notes'),
+      });
     } else {
       setValues(INITIAL_VALUES);
     }
-  }, [isOpen, lead]);
+  }, [isOpen, lead, chatbotPrefill]);
 
   const previewInsight = useMemo(
     () =>
@@ -277,6 +298,7 @@ export const LeadFormModal: React.FC<LeadFormModalProps> = ({
               onChange={(e) => setValues({ ...values, companySize: e.target.value })}
               className={INPUT_CLASS}
             >
+              <option value="">Not specified (null)</option>
               {COMPANY_SIZE_OPTIONS.map((tier) => (
                 <option key={tier} value={tier}>
                   {tier} employees

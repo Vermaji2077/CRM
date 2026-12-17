@@ -3,6 +3,7 @@ import { Company, Contact } from '../../types';
 import { Modal } from '../common/Modal';
 import { FormModalFooter } from '../common/FormModalFooter';
 import { collapseMultipleSpaces, stripWhitespace } from '../../utils/inputSanitizers';
+import { useRegisterOpenForm } from '../../hooks/useChatbotFormListener';
 
 export interface ContactFormValues {
   name: string;
@@ -23,6 +24,7 @@ interface ContactFormModalProps {
   onClose: () => void;
   contact?: Contact | null;
   companies: Company[];
+  chatbotPrefill?: Record<string, string | number | null> | null;
   onSubmit: (values: ContactFormValues) => Promise<void>;
 }
 
@@ -34,9 +36,11 @@ export const ContactFormModal: React.FC<ContactFormModalProps> = ({
   onClose,
   contact,
   companies,
+  chatbotPrefill,
   onSubmit,
 }) => {
   const isEdit = Boolean(contact);
+  useRegisterOpenForm('contact', isOpen && !isEdit);
   const [submitting, setSubmitting] = useState(false);
   const [values, setValues] = useState<ContactFormValues>({
     name: '',
@@ -69,6 +73,26 @@ export const ContactFormModal: React.FC<ContactFormModalProps> = ({
         status: contact.status || 'Active',
         notes: contact.notes || '',
       });
+    } else if (chatbotPrefill) {
+      const str = (k: string) =>
+        chatbotPrefill[k] !== null && chatbotPrefill[k] !== undefined ? String(chatbotPrefill[k]) : '';
+      const requestedCo = str('companyName');
+      const matchedCo = requestedCo
+        ? companies.find((c) => c.name.trim().toLowerCase() === requestedCo.trim().toLowerCase())
+        : undefined;
+      setValues({
+        name: str('name'),
+        companyId: matchedCo?.id || companies[0]?.id || '',
+        companyName: matchedCo?.name || requestedCo || companies[0]?.name || '',
+        jobTitle: str('jobTitle'),
+        email: str('email'),
+        phone: str('phone'),
+        location: str('location'),
+        linkedin: str('linkedin'),
+        twitter: str('twitter'),
+        status: (str('status') as Contact['status']) || 'Active',
+        notes: str('notes'),
+      });
     } else {
       setValues({
         name: '',
@@ -84,7 +108,7 @@ export const ContactFormModal: React.FC<ContactFormModalProps> = ({
         notes: '',
       });
     }
-  }, [isOpen, contact, companies]);
+  }, [isOpen, contact, companies, chatbotPrefill]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

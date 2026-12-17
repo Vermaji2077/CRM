@@ -21,6 +21,7 @@ import { AiChatMessage } from '../types';
 import { Avatar } from '../components/common/Avatar';
 import { AiMarkdownRenderer } from '../components/ai/AiMarkdownRenderer';
 import { AiExtractedActionsPanel } from '../components/ai/AiExtractedActionsPanel';
+import { AiFormFillPanel } from '../components/ai/AiFormFillPanel';
 import { AiPendingAttachmentBar, AiUserAttachmentsView } from '../components/ai/AiAttachmentBlocks';
 import { copyFormattedMarkdown } from '../utils/aiClipboardFormatter';
 import {
@@ -34,6 +35,12 @@ import {
   saveAiChatSession,
 } from '../utils/aiChatSessionStore';
 import { detectRequestedAutoActions } from '../utils/crmDocumentExtractor';
+import {
+  CRM_FORM_SCHEMAS,
+  buildFormFillFromExtractedData,
+  detectFormFillIntent,
+} from '../utils/crmFormFillExtractor';
+import { dispatchChatbotFormFill } from '../utils/aiFormFillBridge';
 import { filterAutoActionsByPermission } from '../utils/crmAiGuardrails';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
@@ -219,11 +226,28 @@ export const AiAssistant: React.FC = () => {
         const permittedActions = currentUser
           ? filterAutoActionsByPermission(rawAutoActions, hasPermission)
           : rawAutoActions;
+        const formIntent = detectFormFillIntent(query, null, '/ai-assistant');
+        let attachedFormFill =
+          !isViewerRole && formIntent.isFormFill && res.data.extractedData
+            ? buildFormFillFromExtractedData(
+                res.data.extractedData,
+                formIntent.formType || 'lead',
+                false
+              )
+            : undefined;
+        if (
+          attachedFormFill &&
+          currentUser &&
+          !hasPermission(CRM_FORM_SCHEMAS[attachedFormFill.formType].permission)
+        ) {
+          attachedFormFill = undefined;
+        }
         setMessages((prev) => [
           ...prev,
           {
             ...res.data,
             autoActions: permittedActions.length > 0 ? permittedActions : undefined,
+            formFill: attachedFormFill,
           },
         ]);
         return;
@@ -267,10 +291,22 @@ export const AiAssistant: React.FC = () => {
           chipRequestLanguage
         );
       } else {
-        response = await aiService.sendMessage(query, messages, undefined, chatLanguage);
+        response = await aiService.sendMessage(query, messages, undefined, chatLanguage, {
+          activeRoute: '/ai-assistant',
+        });
       }
 
-      setMessages((prev) => [...prev, response.data]);
+      const nextMsg = { ...response.data };
+      if (isViewerRole) {
+        delete nextMsg.formFill;
+      } else if (
+        nextMsg.formFill &&
+        currentUser &&
+        !hasPermission(CRM_FORM_SCHEMAS[nextMsg.formFill.formType].permission)
+      ) {
+        delete nextMsg.formFill;
+      }
+      setMessages((prev) => [...prev, nextMsg]);
     } catch (err: any) {
       console.error(err);
       const errMsg: AiChatMessage = {
@@ -537,6 +573,23 @@ export const AiAssistant: React.FC = () => {
                       }}
                       onNavigate={(path) => navigate(path)}
                       onDraftFollowUpEmail={(emailPrompt) => handleSendMessage(emailPrompt)}
+                    />
+                  )}
+
+                  {!msg.isError && isAssistant && !isViewerRole && msg.formFill && (
+                    <AiFormFillPanel
+                      formFill={msg.formFill}
+                      onApplyForm={(payload) => {
+                        const result = dispatchChatbotFormFill(
+                          payload,
+                          currentUser?.role,
+                          navigate,
+                          '/ai-assistant'
+                        );
+                        if (result.blockedReason) {
+                          showToast(result.blockedReason, 'error');
+                        }
+                      }}
                     />
                   )}
 

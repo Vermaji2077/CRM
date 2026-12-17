@@ -24,9 +24,9 @@ const Activities = lazy(() => pageLoaders.activities().then((m) => ({ default: m
 const Reports = lazy(() => pageLoaders.reports().then((m) => ({ default: m.Reports })));
 const AiAssistant = lazy(() => pageLoaders.ai().then((m) => ({ default: m.AiAssistant })));
 const Tickets = lazy(() => pageLoaders.tickets().then((m) => ({ default: m.Tickets })));
-const Marketing = lazy(() => pageLoaders.marketing().then((m) => ({ default: m.Marketing })));
+// const Marketing = lazy(() => pageLoaders.marketing().then((m) => ({ default: m.Marketing })));
 const KnowledgeBase = lazy(() => pageLoaders.knowledge().then((m) => ({ default: m.KnowledgeBase })));
-const AutomationHub = lazy(() => pageLoaders.automation().then((m) => ({ default: m.AutomationHub })));
+// const AutomationHub = lazy(() => pageLoaders.automation().then((m) => ({ default: m.AutomationHub })));
 const Settings = lazy(() => pageLoaders.settings().then((m) => ({ default: m.Settings })));
 
 export default function App() {
@@ -63,16 +63,16 @@ export default function App() {
                         <Route path="/activities" element={<Activities />} />
                         <Route path="/reports" element={<ProtectedRoute requiredPermission="reports.read"><Reports /></ProtectedRoute>} />
                         <Route path="/tickets" element={<ProtectedRoute requiredPermission="tickets.read"><Tickets /></ProtectedRoute>} />
-                        <Route path="/marketing" element={<ProtectedRoute requiredPermission="campaigns.read"><Marketing /></ProtectedRoute>} />
+                        {/* <Route path="/marketing" element={<ProtectedRoute requiredPermission="campaigns.read"><Marketing /></ProtectedRoute>} /> */}
                         <Route path="/knowledge" element={<ProtectedRoute requiredPermission="kb.read"><KnowledgeBase /></ProtectedRoute>} />
-                        <Route
+                        {/* <Route
                           path="/automation"
                           element={
                             <ProtectedRoute allowedRoles={['Super Admin', 'Admin', 'Manager']}>
                               <AutomationHub />
                             </ProtectedRoute>
                           }
-                        />
+                        /> */}
                         <Route path="/ai-assistant" element={<AiAssistant />} />
                         <Route path="/ai" element={<Navigate to="/ai-assistant" replace />} />
                         <Route

@@ -7,6 +7,7 @@ import {
   getRevenuePresets,
   normalizeCompanyAnnualRevenueInput,
 } from '../../utils/companyRevenue';
+import { useRegisterOpenForm } from '../../hooks/useChatbotFormListener';
 
 export interface CompanyFormValues {
   name: string;
@@ -26,6 +27,7 @@ interface CompanyFormModalProps {
   onClose: () => void;
   company?: Company | null;
   currencySymbol?: string;
+  chatbotPrefill?: Record<string, string | number | null> | null;
   onSubmit: (values: CompanyFormValues) => Promise<void>;
 }
 
@@ -63,9 +65,11 @@ export const CompanyFormModal: React.FC<CompanyFormModalProps> = ({
   onClose,
   company,
   currencySymbol = '₹',
+  chatbotPrefill,
   onSubmit,
 }) => {
   const isEdit = Boolean(company);
+  useRegisterOpenForm('company', isOpen && !isEdit);
   const revenuePresets = getRevenuePresets(currencySymbol);
   const [values, setValues] = useState<CompanyFormValues>({
     ...INITIAL_VALUES,
@@ -89,13 +93,31 @@ export const CompanyFormModal: React.FC<CompanyFormModalProps> = ({
         status: company.status || 'Prospect',
         notes: company.notes || '',
       });
+    } else if (chatbotPrefill) {
+      const str = (k: string) =>
+        chatbotPrefill[k] !== null && chatbotPrefill[k] !== undefined ? String(chatbotPrefill[k]) : '';
+      const rawRevenue = str('annualRevenue');
+      setValues({
+        name: str('name'),
+        industry: str('industry') || 'Enterprise Software & Cloud',
+        website: str('website'),
+        location: str('location'),
+        employees: str('employees'),
+        annualRevenue: rawRevenue
+          ? normalizeCompanyAnnualRevenueInput(rawRevenue, currencySymbol)
+          : '',
+        phone: str('phone'),
+        email: str('email'),
+        status: (str('status') as Company['status']) || 'Prospect',
+        notes: str('notes'),
+      });
     } else {
       setValues({
         ...INITIAL_VALUES,
         annualRevenue: revenuePresets[1] || '₹25 Cr',
       });
     }
-  }, [isOpen, company, currencySymbol]);
+  }, [isOpen, company, currencySymbol, chatbotPrefill]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -193,6 +215,7 @@ export const CompanyFormModal: React.FC<CompanyFormModalProps> = ({
               onChange={(e) => setValues({ ...values, employees: e.target.value })}
               className={INPUT_CLASS}
             >
+              <option value="">Not specified (null)</option>
               {EMPLOYEE_TIERS.map((tier) => (
                 <option key={tier} value={tier}>
                   {tier} employees

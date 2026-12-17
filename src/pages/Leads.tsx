@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Plus,
@@ -17,6 +17,7 @@ import { DataTableShell } from '../components/common/DataTableShell';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { useUrlDeepLink } from '../hooks/useUrlDeepLink';
 import { useDebounce } from '../hooks/useDebounce';
+import { useChatbotFormListener } from '../hooks/useChatbotFormListener';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -88,6 +89,13 @@ export const Leads: React.FC = () => {
   // Modals State
   const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
+
+  const handleChatbotLeadOpen = useCallback(() => {
+    setEditingLead(null);
+    setIsLeadModalOpen(true);
+  }, []);
+  const { chatbotPrefill: chatbotLeadPrefill, clearChatbotPrefill: clearChatbotLeadPrefill } =
+    useChatbotFormListener('lead', handleChatbotLeadOpen);
 
   const [isScoreModalOpen, setIsScoreModalOpen] = useState(false);
   const [scoreModalLead, setScoreModalLead] = useState<Lead | null>(null);
@@ -739,8 +747,10 @@ export const Leads: React.FC = () => {
         onClose={() => {
           setIsLeadModalOpen(false);
           setEditingLead(null);
+          clearChatbotLeadPrefill();
         }}
         lead={editingLead}
+        chatbotPrefill={chatbotLeadPrefill}
         onSubmit={handleSaveLead}
       />
 

@@ -12,7 +12,14 @@ import {
   sanitizeAiOutputForConfidentiality,
 } from '../../src/utils/crmAiGuardrails';
 import { ROLE_PERMISSIONS } from '../../src/constants/crmDefaults';
-import { Role } from '../../src/types';
+import { CrmFormType, Role } from '../../src/types';
+import {
+  CRM_FORM_SCHEMAS,
+  buildAiFormExtractionPrompt,
+  buildFormFillMarkdown,
+  detectFormFillIntent,
+  extractFormFillFromPrompt,
+} from '../../src/utils/crmFormFillExtractor';
 import {
   getAiLanguageLlmName,
   getChatbotUiStrings,
@@ -1134,6 +1141,9 @@ function buildAiMessagePayload(
 export async function runChatCopilot(req: AuthenticatedRequest, prompt: string) {
   const ctx = await buildLiveCrmContext(req, prompt);
   const requestedLanguage = typeof req.body?.language === 'string' ? req.body.language : undefined;
+  const activeRoute = typeof req.body?.activeRoute === 'string' ? req.body.activeRoute : undefined;
+  const activeFormType =
+    typeof req.body?.activeFormType === 'string' ? (req.body.activeFormType as CrmFormType) : undefined;
   const resolvedLang = resolveAiChatLanguage(requestedLanguage, prompt);
   const roleMutationGuard = evaluateRoleMutationIntent(prompt, ctx.userRole);
   if (roleMutationGuard.blocked && roleMutationGuard.message) {
@@ -1153,6 +1163,79 @@ export async function runChatCopilot(req: AuthenticatedRequest, prompt: string) 
             guardUi.quickActions.pipelineAudit.label,
           ];
     return buildAiMessagePayload('ai', roleMutationGuard.message, 'crm-rbac-guard', [], safeActions);
+  }
+
+  // Handle CRM form-fill requests (strictly disabled for Viewer and RBAC-checked per entity)
+  const formIntent = detectFormFillIntent(prompt, activeFormType, activeRoute);
+  if (formIntent.isFormFill && formIntent.formType) {
+    if (ctx.userRole === 'Viewer') {
+      return buildAiMessagePayload(
+        'ai',
+        `### Action Blocked — Read-Only Role (Viewer)\n\nForm auto-fill and record creation are disabled for **Viewer** accounts.`,
+        'crm-rbac-guard',
+        [],
+        getNextStepSuggestions('', resolvedLang)
+      );
+    }
+    const targetSchema = CRM_FORM_SCHEMAS[formIntent.formType];
+    const rolePerms = ROLE_PERMISSIONS[(ctx.userRole || 'Viewer') as Role] || [];
+    if (!rolePerms.includes(targetSchema.permission)) {
+      return buildAiMessagePayload(
+        'ai',
+        `### Permission Denied — Role Restricted (${ctx.userRole})\n\nYour role (**${ctx.userRole}**) does not have permission to fill or submit the **${targetSchema.label}** (\`${targetSchema.permission}\`).`,
+        'crm-rbac-guard',
+        [],
+        getNextStepSuggestions('', resolvedLang)
+      );
+    }
+
+    let extractedOverrides: Record<string, unknown> | null = null;
+    let provider = 'crm-form-extractor';
+    const apiKey = process.env.GROQ_API_KEY?.trim();
+    const hasLiveFormAi = Boolean(process.env.NODE_ENV !== 'test' && apiKey && !isPlaceholderKey(apiKey));
+    if (hasLiveFormAi && apiKey) {
+      const llmRes = await callGroqCompletion(
+        apiKey,
+        DEFAULT_GROQ_MODEL,
+        buildAiFormExtractionPrompt(prompt, formIntent.formType, requestedLanguage),
+        prompt,
+        6000,
+        550
+      );
+      if (llmRes?.text) {
+        try {
+          const jsonMatch = llmRes.text.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (parsed && typeof parsed === 'object') {
+              extractedOverrides =
+                parsed.fields && typeof parsed.fields === 'object' ? parsed.fields : parsed;
+              provider = llmRes.provider;
+            }
+          }
+        } catch {
+          // Fall back cleanly to deterministic extractor
+        }
+      }
+    }
+
+    const formFill = extractFormFillFromPrompt(
+      prompt,
+      formIntent.formType,
+      extractedOverrides,
+      formIntent.autoApply
+    );
+    const markdown = buildFormFillMarkdown(formFill, resolvedLang);
+    return {
+      ...buildAiMessagePayload(
+        'ai_form',
+        markdown,
+        provider,
+        [],
+        getNextStepSuggestions(prompt, resolvedLang)
+      ),
+      formFill,
+    };
   }
   const historyMessages: AiHistoryTurn[] = Array.isArray(req.body?.history)
     ? req.body.history

@@ -18,6 +18,7 @@ import {
 } from '../types';
 import { useTeamUsers } from '../hooks/useTeamUsers';
 import { useDeleteConfirm } from '../hooks/useDeleteConfirm';
+import { useChatbotFormListener } from '../hooks/useChatbotFormListener';
 import { PageHeader } from '../components/common/PageHeader';
 import { Pagination } from '../components/common/Pagination';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
@@ -138,6 +139,13 @@ export const Tasks: React.FC = () => {
       // Optional dropdown lists
     }
   }, [entitiesLoaded]);
+
+  const handleChatbotTaskOpen = useCallback(() => {
+    void loadEntities();
+    setFormModal({ isOpen: true, mode: 'create', task: null });
+  }, [loadEntities]);
+  const { chatbotPrefill: chatbotTaskPrefill, clearChatbotPrefill: clearChatbotTaskPrefill } =
+    useChatbotFormListener('task', handleChatbotTaskOpen);
 
   useEffect(() => {
     if (lastOrgIdRef.current !== currentOrg?.id) {
@@ -472,7 +480,11 @@ export const Tasks: React.FC = () => {
         deals={deals}
         owners={owners}
         defaultOwner={currentUser}
-        onClose={() => setFormModal({ isOpen: false, mode: 'create', task: null })}
+        chatbotPrefill={chatbotTaskPrefill}
+        onClose={() => {
+          setFormModal({ isOpen: false, mode: 'create', task: null });
+          clearChatbotTaskPrefill();
+        }}
         onSubmit={handleSaveTask}
       />
 

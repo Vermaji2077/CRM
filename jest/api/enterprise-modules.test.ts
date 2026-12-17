@@ -221,4 +221,44 @@ describe('Enterprise CRM Modules (Support, Marketing, Automation, KB & AI)', () 
     expect(churnRes.status).toBe(200);
     expect(churnRes.body.data.text).toContain('Predictive Customer Churn');
   });
+
+  it('allows authorized roles to extract & fill CRM forms with null for unprovided optional fields while blocking Viewer', async () => {
+    const viewerReg = await request(app)
+      .post('/api/auth/register')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({
+        name: 'Viewer Form QA',
+        email: `viewer_form_qa_${Date.now()}@inboxinfotech.com`,
+        password: 'Password@123',
+        role: 'Viewer',
+      });
+    expect(viewerReg.status).toBe(201);
+    const viewerToken = viewerReg.body.data.token;
+
+    const formPrompt =
+      'Fill lead form: name: Anjali Menon, company: Solaris Energy, email: anjali@solaris.co, phone: +91 98201 55443';
+
+    const salesFormRes = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${salesToken}`)
+      .send({ prompt: formPrompt, activeRoute: '/leads' });
+    expect(salesFormRes.status).toBe(200);
+    expect(salesFormRes.body.data.formFill).toBeDefined();
+    expect(salesFormRes.body.data.formFill.formType).toBe('lead');
+    expect(salesFormRes.body.data.formFill.fields.name).toBe('Anjali Menon');
+    expect(salesFormRes.body.data.formFill.fields.companyName).toBe('Solaris Energy');
+    expect(salesFormRes.body.data.formFill.fields.email).toBe('anjali@solaris.co');
+    expect(salesFormRes.body.data.formFill.fields.phone).toBe('+91 98201 55443');
+    expect(salesFormRes.body.data.formFill.fields.title).toBeNull();
+    expect(salesFormRes.body.data.formFill.fields.location).toBeNull();
+    expect(salesFormRes.body.data.formFill.fields.notes).toBeNull();
+
+    const viewerFormRes = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${viewerToken}`)
+      .send({ prompt: formPrompt, activeRoute: '/leads' });
+    expect(viewerFormRes.status).toBe(200);
+    expect(viewerFormRes.body.data.formFill).toBeUndefined();
+    expect(viewerFormRes.body.data.text).toContain('Read-Only Role (Viewer)');
+  });
 });

@@ -15,6 +15,7 @@ import { EmptyState } from '../components/common/EmptyState';
 import { TicketsTable } from '../components/tickets/TicketsTable';
 import { TicketCreateModal } from '../components/tickets/TicketCreateModal';
 import { TicketDetailDrawer } from '../components/tickets/TicketDetailDrawer';
+import { useChatbotFormListener } from '../hooks/useChatbotFormListener';
 
 export const Tickets: React.FC = () => {
   const { hasPermission, role, currentUser } = useAuth();
@@ -31,6 +32,11 @@ export const Tickets: React.FC = () => {
   const [search, setSearch] = useState(() => searchParams.get('search') || '');
 
   const [isCreateOpen, setIsCreateOpen] = useState(() => searchParams.get('new') === '1');
+  const handleChatbotTicketOpen = useCallback(() => {
+    setIsCreateOpen(true);
+  }, []);
+  const { chatbotPrefill: chatbotTicketPrefill, clearChatbotPrefill: clearChatbotTicketPrefill } =
+    useChatbotFormListener('ticket', handleChatbotTicketOpen);
   const [prefillCompany, setPrefillCompany] = useState(() => searchParams.get('company') || '');
   const [prefillContact, setPrefillContact] = useState(() => searchParams.get('contact') || '');
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
@@ -251,10 +257,14 @@ export const Tickets: React.FC = () => {
 
       <TicketCreateModal
         isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
+        onClose={() => {
+          setIsCreateOpen(false);
+          clearChatbotTicketPrefill();
+        }}
         staffUsers={staffUsers}
         initialCompany={prefillCompany}
         initialContact={prefillContact}
+        chatbotPrefill={chatbotTicketPrefill}
         onCreated={() => {
           void loadTickets();
         }}

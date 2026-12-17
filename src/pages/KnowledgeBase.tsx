@@ -10,6 +10,7 @@ import { PageHeader } from '../components/common/PageHeader';
 import { LoadingSkeleton } from '../components/common/LoadingSkeleton';
 import { KbAssistantPanel } from '../components/knowledge/KbAssistantPanel';
 import { KbArticleModal } from '../components/knowledge/KbArticleModal';
+import { useChatbotFormListener } from '../hooks/useChatbotFormListener';
 
 export const KnowledgeBase: React.FC = () => {
   const { hasPermission, role } = useAuth();
@@ -23,6 +24,13 @@ export const KnowledgeBase: React.FC = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedArticle, setSelectedArticle] = useState<KnowledgeArticle | null>(null);
+
+  const handleChatbotKbOpen = useCallback(() => {
+    setSelectedArticle(null);
+    setIsModalOpen(true);
+  }, []);
+  const { chatbotPrefill: chatbotKbPrefill, clearChatbotPrefill: clearChatbotKbPrefill } =
+    useChatbotFormListener('knowledge', handleChatbotKbOpen);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const deleteLockRef = useRef<Set<string>>(new Set());
 
@@ -210,9 +218,11 @@ export const KnowledgeBase: React.FC = () => {
       <KbArticleModal
         isOpen={isModalOpen}
         article={selectedArticle}
+        chatbotPrefill={chatbotKbPrefill}
         onClose={() => {
           setIsModalOpen(false);
           setSelectedArticle(null);
+          clearChatbotKbPrefill();
         }}
         onCreated={loadArticles}
         onSelectTag={(tag) => setSearch(tag)}

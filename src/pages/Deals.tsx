@@ -19,6 +19,7 @@ import { useTeamUsers } from '../hooks/useTeamUsers';
 import { useDeleteConfirm } from '../hooks/useDeleteConfirm';
 import { useDebounce } from '../hooks/useDebounce';
 import { useUrlDeepLink } from '../hooks/useUrlDeepLink';
+import { useChatbotFormListener } from '../hooks/useChatbotFormListener';
 import { PageHeader } from '../components/common/PageHeader';
 import { FilterToolbar } from '../components/common/FilterToolbar';
 import { CustomDateRangeInputs, DateRangeSelect } from '../components/common/DateRangeFilter';
@@ -109,6 +110,12 @@ export const Deals: React.FC = () => {
     mode: 'create' | 'edit';
     deal: Deal | null;
   }>({ isOpen: false, mode: 'create', deal: null });
+
+  const handleChatbotDealOpen = useCallback(() => {
+    setFormModalState({ isOpen: true, mode: 'create', deal: null });
+  }, []);
+  const { chatbotPrefill: chatbotDealPrefill, clearChatbotPrefill: clearChatbotDealPrefill } =
+    useChatbotFormListener('deal', handleChatbotDealOpen);
 
   const [lossModalDeal, setLossModalDeal] = useState<Deal | null>(null);
   const [wonCelebration, setWonCelebration] = useState<{
@@ -692,7 +699,11 @@ export const Deals: React.FC = () => {
         contacts={contacts}
         owners={owners}
         defaultOwner={currentUser}
-        onClose={() => setFormModalState({ isOpen: false, mode: 'create', deal: null })}
+        chatbotPrefill={chatbotDealPrefill}
+        onClose={() => {
+          setFormModalState({ isOpen: false, mode: 'create', deal: null });
+          clearChatbotDealPrefill();
+        }}
         onSubmit={handleSaveDealForm}
       />
 
