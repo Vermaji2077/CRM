@@ -11,13 +11,13 @@
   "categories": ["business", "productivity"],
   "icons": [
     {
-      "src": "/inbox-logo.svg",
+      "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/inbox-logo.svg",
+      "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"

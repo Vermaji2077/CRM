@@ -50,7 +50,7 @@
       "destination": "/api"
     },
     {
-      "source": "/((?!api(?:/|$)|robots\\.txt$|manifest\\.webmanifest$|sw\\.js$|inbox-logo\\.svg$|assets(?:/|$)).*)",
+      "source": "/((?!api(?:/|$)|robots\\.txt$|manifest\\.webmanifest$|sw\\.js$|favicon\\.svg$|inbox-logo\\.svg$|assets(?:/|$)).*)",
       "destination": "/index.html"
     }
   ]

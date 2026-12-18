@@ -1,5 +1,5 @@
-const CACHE_NAME = 'inbox-crm-shell-v1';
-const APP_SHELL = ['/', '/index.html', '/inbox-logo.svg', '/manifest.webmanifest'];
+const CACHE_NAME = 'inbox-crm-shell-v2';
+const APP_SHELL = ['/', '/index.html', '/favicon.svg', '/inbox-logo.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
