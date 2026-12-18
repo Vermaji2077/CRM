@@ -1,24 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 160" width="100%" height="100%">
-  <!-- Open Envelope Graphic -->
-  <g id="envelope-mark" transform="translate(10, 15)">
+  <!-- Open Envelope Graphic (matches /favicon.svg) -->
+  <g id="envelope-mark" transform="translate(18, 16)">
+    <!-- Top Green Flap -->
+    <polygon points="10,44 64,6 118,44" fill="#48A43F" />
+
     <!-- White Letter Paper -->
-    <rect x="24" y="24" width="112" height="76" rx="4" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.5" />
-    <!-- Letter text lines -->
-    <line x1="38" y1="44" x2="100" y2="44" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round" />
-    <line x1="38" y1="56" x2="120" y2="56" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round" />
-    <line x1="38" y1="68" x2="88" y2="68" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round" />
+    <rect x="16" y="20" width="96" height="72" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
 
-    <!-- Top Flap (Green) -->
-    <polygon points="20,50 80,4 140,50" fill="#48A43F" />
+    <!-- Three Letter Text Lines -->
+    <line x1="28" y1="36" x2="66" y2="36" stroke="#1E3A5F" stroke-width="4" stroke-linecap="round" />
+    <line x1="28" y1="49" x2="98" y2="49" stroke="#1E3A5F" stroke-width="4" stroke-linecap="round" />
+    <line x1="28" y1="62" x2="86" y2="62" stroke="#1E3A5F" stroke-width="4" stroke-linecap="round" />
 
-    <!-- Left Fold (Orange) -->
-    <polygon points="16,48 80,94 16,134" fill="#D95328" />
+    <!-- Left Orange-Red Fold -->
+    <polygon points="8,42 64,86 8,120" fill="#E04B24" />
 
-    <!-- Right Overlapping Fold (Vibrant Blue) -->
-    <polygon points="144,48 144,134 44,134 110,72" fill="#0084C7" />
-    
-    <!-- Base Bottom Accent (Deep Azure) -->
-    <polygon points="16,134 44,134 80,94" fill="#BF360C" opacity="0.15" />
+    <!-- Right Vibrant Blue Fold -->
+    <polygon points="120,42 120,120 8,120 64,86 120,42" fill="#0088CE" />
+
+    <!-- Subtle Bottom Corner Blend -->
+    <polygon points="8,120 34,120 64,86" fill="#0073B1" opacity="0.25" />
   </g>
 
   <!-- Typography: Inbox Infotech Pvt.Ltd. -->
