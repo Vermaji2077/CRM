@@ -183,17 +183,54 @@ function detectDocumentType(text: string, fileName: string, kind: 'image' | 'doc
   return 'CRM Document';
 }
 
+function cleanOptionalText(val: unknown): string | null {
+  if (val === null || val === undefined) return null;
+  const s = collapseSpaces(String(val));
+  if (!s || /^(?:null|none|n\/a|na|nil|undefined|-|—)$/i.test(s)) return null;
+  return s;
+}
+
+/** Returns true only when genuine CRM fields/entities were extracted (not empty or fabricated placeholders). */
+export function hasExtractedCrmData(extracted?: AiExtractedCrmData | null): boolean {
+  if (!extracted || extracted.noCrmData) return false;
+  if (Array.isArray(extracted.leadsBatch) && extracted.leadsBatch.length > 0) return true;
+
+  const hasLeadSignal = Boolean(
+    cleanOptionalText(extracted.lead?.name) ||
+      cleanOptionalText(extracted.lead?.email) ||
+      cleanOptionalText(extracted.lead?.phone) ||
+      cleanOptionalText(extracted.lead?.companyName) ||
+      (typeof extracted.lead?.estimatedValue === 'number' && extracted.lead.estimatedValue > 0)
+  );
+  const hasContactSignal = Boolean(
+    cleanOptionalText(extracted.contact?.name) ||
+      cleanOptionalText(extracted.contact?.email) ||
+      cleanOptionalText(extracted.contact?.phone) ||
+      cleanOptionalText(extracted.contact?.companyName)
+  );
+  const hasDealSignal = Boolean(
+    cleanOptionalText(extracted.deal?.name) ||
+      cleanOptionalText(extracted.deal?.companyName) ||
+      (typeof extracted.deal?.value === 'number' && extracted.deal.value > 0)
+  );
+  const hasTaskSignal = Boolean(cleanOptionalText(extracted.task?.title));
+
+  return hasLeadSignal || hasContactSignal || hasDealSignal || hasTaskSignal;
+}
+
 /**
  * Deterministic CRM entity recognizer for uploaded text, CSV/JSON/vCard files,
- * and image captions/notes. Used offline and merged with LLM extraction online.
+ * and OCR text. Never invents dummy CRM values when fields are missing or unrelated.
  */
 export function extractCrmDataFromText(
   rawText: string,
   fileName: string = 'upload.txt',
-  promptHint: string = '',
+  _promptHint: string = '',
   kind: 'image' | 'document' = 'document'
 ): AiExtractedCrmData {
-  const combined = [rawText, promptHint].filter(Boolean).join('\n').trim();
+  // Parse strictly the actual document/OCR text so user prompts (e.g. "extract from cat.jpg")
+  // are never mistaken for contact or deal data inside the file.
+  const combined = (rawText || '').trim();
   const lines = combined
     .split(/\r?\n/)
     .map((l) => collapseSpaces(l))
@@ -203,178 +240,195 @@ export function extractCrmDataFromText(
   const batch = tryParseStructuredRows(rawText, fileName);
   if (batch.length > 0) {
     const primary = batch[0];
-    const company = primary.companyName || 'Prospect Account';
+    const company = cleanOptionalText(primary.companyName);
+    const primaryName = cleanOptionalText(primary.name);
     const docType = detectDocumentType(combined, fileName, kind, batch.length);
+    const hasDealSignal = typeof primary.estimatedValue === 'number' && primary.estimatedValue > 0;
     return {
       documentType: docType,
       summary:
         batch.length > 1
-          ? `Detected ${batch.length} structured prospect records in ${fileName}. Ready to import leads or create deals.`
-          : `Extracted CRM details for ${primary.name} (${company}) from ${fileName}.`,
+          ? `Detected ${batch.length} structured prospect records in ${fileName}.`
+          : `Extracted CRM details for ${primaryName || primary.email || fileName}${company ? ` (${company})` : ''}.`,
       confidence: 'High',
-      lead: primary,
-      contact: {
-        name: primary.name,
-        email: primary.email,
-        phone: primary.phone,
+      lead: {
+        name: primaryName,
+        email: cleanOptionalText(primary.email),
+        phone: cleanOptionalText(primary.phone),
         companyName: company,
-        title: primary.title,
+        title: cleanOptionalText(primary.title),
+        source: cleanOptionalText(primary.source),
+        estimatedValue: typeof primary.estimatedValue === 'number' ? primary.estimatedValue : null,
+        notes: null,
       },
-      deal: {
-        name: `${company} — ${primary.title ? 'Enterprise Opportunity' : 'New Deal'}`,
-        companyName: company,
-        value: primary.estimatedValue || 250000,
-        stage: 'Qualified',
-        expectedCloseDate: defaultFutureDate(30),
-        contactName: primary.name,
-      },
-      task: {
-        title: `Follow up with ${primary.name} (${company})`,
-        priority: 'High',
-        dueDate: defaultFutureDate(2),
-        description: `Review imported details from ${fileName} and schedule discovery call.`,
-      },
+      contact: primaryName || primary.email
+        ? {
+            name: primaryName,
+            email: cleanOptionalText(primary.email),
+            phone: cleanOptionalText(primary.phone),
+            companyName: company,
+            title: cleanOptionalText(primary.title),
+          }
+        : null,
+      deal: hasDealSignal
+        ? {
+            name: company ? `${company} — Opportunity` : primaryName ? `${primaryName} — Opportunity` : null,
+            companyName: company,
+            value: primary.estimatedValue ?? null,
+            stage: null,
+            expectedCloseDate: null,
+            contactName: primaryName,
+            notes: null,
+          }
+        : null,
+      task: null,
       leadsBatch: batch.length > 1 ? batch : undefined,
     };
   }
 
-  // 2. Parse vCard / labeled fields / freeform text
+  // 2. Parse vCard / labeled fields / freeform CRM text
   const emailMatch = combined.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-  const email = emailMatch ? emailMatch[0].toLowerCase() : undefined;
+  const email = emailMatch ? emailMatch[0].toLowerCase() : null;
 
   const phoneMatch = combined.match(/(?:tel|phone|mobile|ph|cell|mob)?\s*[:=-]?\s*(\+?\d[\d\s\-()]{7,16}\d)/i);
-  const phone = phoneMatch ? collapseSpaces(phoneMatch[1]) : undefined;
+  const phone = phoneMatch ? cleanOptionalText(phoneMatch[1]) : null;
 
-  const extractLabeled = (labels: string[]): string | undefined => {
+  const extractLabeled = (labels: string[]): string | null => {
     for (const line of lines) {
       for (const lbl of labels) {
         const re = new RegExp(`^(?:[-*•▪▫]\\s*|\\d+[.)]\\s*)?${lbl}\\s*[:=-]\\s*(.+)$`, 'i');
         const m = line.match(re);
-        if (m && m[1]) return collapseSpaces(m[1]);
+        if (m && m[1]) {
+          const cleaned = cleanOptionalText(m[1]);
+          if (cleaned) return cleaned;
+        }
       }
     }
-    return undefined;
+    return null;
   };
 
-  let name = extractLabeled(['fn', 'name', 'full name', 'contact', 'sender', 'prospect']);
+  let name: string | null = extractLabeled(['fn', 'name', 'full name', 'contact', 'sender', 'prospect']);
   if (!name) {
     const fromMatch = combined.match(/From:\s*([^<\n@]+?)(?:\s*<[^>]+>)?$/im);
-    if (fromMatch?.[1]) name = collapseSpaces(fromMatch[1]);
+    if (fromMatch?.[1]) name = cleanOptionalText(fromMatch[1]);
   }
-  if (!name) {
+
+  let companyName: string | null = extractLabeled(['org', 'company', 'organization', 'account', 'firm', 'client']);
+  if (!companyName) {
+    const suffixMatch = lines.find((l) =>
+      /\b(pvt\.?\s*ltd\.?|ltd\.?|inc\.?|llc|technologies|systems|solutions|infotech|corp|enterprises?)\b/i.test(l)
+    );
+    if (suffixMatch) companyName = cleanOptionalText(suffixMatch);
+  }
+
+  let title: string | null = extractLabeled(['title', 'job title', 'role', 'designation', 'position']);
+  if (!title) {
+    const roleMatch = combined.match(/\b(CEO|CTO|CFO|COO|CMO|VP|Vice President|Director|Head of [A-Za-z]+|Manager|Founder|Co-Founder|Lead Engineer)\b/i);
+    if (roleMatch) title = cleanOptionalText(roleMatch[0]);
+  }
+
+  const estimatedValue = parseMoneyAmount(combined) ?? null;
+  const subjectHint = extractLabeled(['subject', 'deal', 'opportunity', 'project', 're']);
+
+  // Only accept an unlabeled Proper Case line as a name when another CRM signal exists alongside it
+  if (!name && (email || phone || companyName || title || estimatedValue || subjectHint)) {
     const nameLine = lines.find(
       (l) =>
         !/[@\d]/.test(l) &&
         !/^(subject|date|to|cc|company|org|budget|amount|invoice|quote|deal|task)/i.test(l) &&
-        l.split(' ').length >= 2 &&
-        l.split(' ').length <= 4
+        /^[A-Z][a-z]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][a-z]+){1,2}$/.test(l)
     );
-    if (nameLine) name = nameLine;
-  }
-  if (!name && email) {
-    name = email
-      .split('@')[0]
-      .split(/[._-]+/)
-      .filter(Boolean)
-      .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
-      .join(' ');
+    if (nameLine) name = cleanOptionalText(nameLine);
   }
 
-  let companyName = extractLabeled(['org', 'company', 'organization', 'account', 'firm', 'client']);
-  if (!companyName) {
-    const suffixMatch = lines.find((l) =>
-      /\b(pvt\.?\s*ltd\.?|ltd\.?|inc\.?|llc|technologies|systems|solutions|infotech|corp|enterprise)\b/i.test(l)
-    );
-    if (suffixMatch) companyName = suffixMatch;
-  }
-  if (!companyName && email) {
-    companyName = companyFromEmail(email);
-  }
-
-  let title = extractLabeled(['title', 'job title', 'role', 'designation', 'position']);
-  if (!title) {
-    const roleMatch = combined.match(/\b(CEO|CTO|CFO|COO|CMO|VP|Vice President|Director|Head of [A-Za-z]+|Manager|Founder|Co-Founder|Lead Engineer)\b/i);
-    if (roleMatch) title = collapseSpaces(roleMatch[0]);
-  }
-
-  const estimatedValue = parseMoneyAmount(combined);
-  const subjectHint = extractLabeled(['subject', 'deal', 'opportunity', 'project', 're']);
-
-  let stage: NonNullable<AiExtractedCrmData['deal']>['stage'] = 'Qualified';
+  const hasDealKeyword = /\b(deal|opportunity|proposal|quotation|quote|rfp|rfq|contract|budget)\b/i.test(combined);
+  let stage: NonNullable<AiExtractedCrmData['deal']>['stage'] = null;
   if (/\bnegotiation\b/i.test(combined)) stage = 'Negotiation';
   else if (/\b(proposal|quotation|quote|rfp|rfq)\b/i.test(combined)) stage = 'Proposal';
-  else if (/\bwon|signed|paid|invoice\b/i.test(combined)) stage = 'Proposal';
 
   const dateMatch = combined.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
-  const expectedCloseDate = dateMatch?.[1] || defaultFutureDate(21);
+  const expectedCloseDate = dateMatch?.[1] || null;
 
   const actionLine = lines.find((l) =>
-    /\b(follow[\s-]?up|call|demo|schedule|send|review|approve|action\s*item)\b/i.test(l)
+    /\b(follow[\s-]?up|schedule\s+(?:a\s+)?(?:call|demo|meeting)|action\s*item|todo|reminder)\b/i.test(l)
   );
 
-  const hasUsefulSignal = Boolean(name || email || phone || companyName || estimatedValue || subjectHint);
-  const cleanName = collapseSpaces(name) || (companyName ? `${companyName} Contact` : undefined);
-  const cleanCompany = collapseSpaces(companyName) || (cleanName ? `${cleanName} Organization` : undefined);
+  // Require real important CRM signals; ignore random/unrelated text or blank/non-CRM images
+  const hasImportantCrmData = Boolean(
+    name ||
+      email ||
+      phone ||
+      companyName ||
+      estimatedValue !== null ||
+      (subjectHint && hasDealKeyword) ||
+      actionLine
+  );
+
   const docType = detectDocumentType(combined, fileName, kind, 0);
 
-  if (!hasUsefulSignal) {
+  if (!hasImportantCrmData) {
     return {
-      documentType: docType,
-      summary: `Uploaded ${fileName}, but minimal machine-readable text was found.`,
+      noCrmData: true,
+      documentType: kind === 'image' ? 'Image Capture' : 'Uploaded Document',
+      summary: `No CRM-related data could be fetched or extracted from ${fileName}.`,
       confidence: 'Low',
+      lead: null,
+      contact: null,
+      deal: null,
+      task: null,
     };
   }
 
-  const dealTitle =
-    subjectHint ||
-    `${cleanCompany || cleanName} — ${docType.includes('Quote') ? 'Proposal Opportunity' : 'CRM Opportunity'}`;
+  const shouldCreateDeal = Boolean(subjectHint || estimatedValue !== null || hasDealKeyword);
+  const dealTitle = subjectHint || (companyName ? `${companyName} — Opportunity` : name ? `${name} — Opportunity` : null);
 
   return {
+    noCrmData: false,
     documentType: docType,
-    summary: `Recognized CRM details from ${fileName}${cleanCompany ? ` for ${cleanCompany}` : ''}.`,
+    summary: `Recognized CRM details from ${fileName}${companyName ? ` for ${companyName}` : ''}.`,
     confidence: email && (phone || companyName) ? 'High' : 'Medium',
-    lead: cleanName
+    lead:
+      name || email || phone || companyName
+        ? {
+            name,
+            email,
+            phone,
+            companyName,
+            title,
+            source: null,
+            estimatedValue,
+            notes: null,
+          }
+        : null,
+    contact:
+      name || email || phone || companyName
+        ? {
+            name,
+            email,
+            phone,
+            companyName,
+            title,
+          }
+        : null,
+    deal: shouldCreateDeal
       ? {
-          name: cleanName,
-          email,
-          phone,
-          companyName: cleanCompany,
-          title,
-          source: inferLeadSource(combined, fileName),
-          estimatedValue: estimatedValue || 0,
-          notes: combined.slice(0, 400),
-        }
-      : undefined,
-    contact: cleanName
-      ? {
-          name: cleanName,
-          email,
-          phone,
-          companyName: cleanCompany,
-          title,
-        }
-      : undefined,
-    deal: cleanCompany
-      ? {
-          name: collapseSpaces(dealTitle).slice(0, 140),
-          companyName: cleanCompany,
-          value: estimatedValue || 250000,
+          name: dealTitle ? cleanOptionalText(dealTitle.slice(0, 140)) : null,
+          companyName,
+          value: estimatedValue,
           stage,
           expectedCloseDate,
-          contactName: cleanName,
-          notes: `Extracted from ${fileName}.`,
+          contactName: name,
+          notes: null,
         }
-      : undefined,
-    task: {
-      title: collapseSpaces(
-        actionLine
-          ? actionLine.replace(/^[-*•\d.)\s]+/, '').slice(0, 120)
-          : `Follow up on ${cleanName || cleanCompany || fileName}`
-      ),
-      priority: estimatedValue && estimatedValue >= 500000 ? 'Urgent' : 'High',
-      dueDate: defaultFutureDate(2),
-      description: `Follow-up triggered from uploaded ${docType.toLowerCase()} (${fileName}).`,
-    },
+      : null,
+    task: actionLine
+      ? {
+          title: cleanOptionalText(actionLine.replace(/^[-*•\d.)\s]+/, '').slice(0, 120)),
+          priority: estimatedValue && estimatedValue >= 500000 ? 'Urgent' : null,
+          dueDate: dateMatch?.[1] || null,
+          description: null,
+        }
+      : null,
   };
 }
 
@@ -384,85 +438,163 @@ export function mergeExtractedCrmData(
 ): AiExtractedCrmData {
   if (!aiData) return fallback;
 
-  const mergedLead: AiExtractedLeadRecord | undefined =
-    aiData.lead || fallback.lead
-      ? {
-          name: collapseSpaces(aiData.lead?.name || fallback.lead?.name || 'Prospect'),
-          email: aiData.lead?.email || fallback.lead?.email,
-          phone: aiData.lead?.phone || fallback.lead?.phone,
-          companyName: collapseSpaces(aiData.lead?.companyName || fallback.lead?.companyName || '') || undefined,
-          title: collapseSpaces(aiData.lead?.title || fallback.lead?.title || '') || undefined,
-          source: aiData.lead?.source || fallback.lead?.source || 'Other',
-          estimatedValue: aiData.lead?.estimatedValue ?? fallback.lead?.estimatedValue ?? 0,
-          notes: aiData.lead?.notes || fallback.lead?.notes,
-        }
-      : undefined;
+  // If LLM explicitly reported no CRM data and baseline also found none, return clean noCrmData
+  if (aiData.noCrmData && !hasExtractedCrmData(fallback)) {
+    return {
+      noCrmData: true,
+      documentType: aiData.documentType || fallback.documentType || 'Uploaded File',
+      summary: aiData.summary || fallback.summary,
+      confidence: 'Low',
+      lead: null,
+      contact: null,
+      deal: null,
+      task: null,
+    };
+  }
 
-  const rawStage = aiData.deal?.stage || fallback.deal?.stage || 'Qualified';
-  const stage = (VALID_STAGES.has(rawStage) ? rawStage : 'Qualified') as NonNullable<
-    AiExtractedCrmData['deal']
-  >['stage'];
+  const leadName = cleanOptionalText(aiData.lead?.name) || cleanOptionalText(fallback.lead?.name);
+  const leadEmail = cleanOptionalText(aiData.lead?.email) || cleanOptionalText(fallback.lead?.email);
+  const leadPhone = cleanOptionalText(aiData.lead?.phone) || cleanOptionalText(fallback.lead?.phone);
+  const leadCompany =
+    cleanOptionalText(aiData.lead?.companyName) || cleanOptionalText(fallback.lead?.companyName);
+  const leadTitle = cleanOptionalText(aiData.lead?.title) || cleanOptionalText(fallback.lead?.title);
+  const leadSource = cleanOptionalText(aiData.lead?.source) || cleanOptionalText(fallback.lead?.source);
+  const leadEstValue =
+    typeof aiData.lead?.estimatedValue === 'number'
+      ? aiData.lead.estimatedValue
+      : typeof fallback.lead?.estimatedValue === 'number'
+      ? fallback.lead.estimatedValue
+      : null;
 
-  const preferredCompany = collapseSpaces(
-    aiData.deal?.companyName || aiData.lead?.companyName || aiData.contact?.companyName || fallback.deal?.companyName || mergedLead?.companyName || ''
-  );
+  const hasLeadFields = Boolean(leadName || leadEmail || leadPhone || leadCompany || (leadEstValue && leadEstValue > 0));
+  const mergedLead: AiExtractedLeadRecord | null = hasLeadFields
+    ? {
+        name: leadName,
+        email: leadEmail,
+        phone: leadPhone,
+        companyName: leadCompany,
+        title: leadTitle,
+        source: leadSource,
+        estimatedValue: leadEstValue,
+        notes: cleanOptionalText(aiData.lead?.notes) || cleanOptionalText(fallback.lead?.notes),
+      }
+    : null;
+
+  const rawStage = aiData.deal?.stage || fallback.deal?.stage || null;
+  const stage = (
+    rawStage && VALID_STAGES.has(rawStage) ? rawStage : null
+  ) as NonNullable<AiExtractedCrmData['deal']>['stage'];
+
+  const preferredCompany =
+    cleanOptionalText(aiData.deal?.companyName) ||
+    cleanOptionalText(aiData.lead?.companyName) ||
+    cleanOptionalText(aiData.contact?.companyName) ||
+    cleanOptionalText(fallback.deal?.companyName) ||
+    leadCompany;
+
   const preferredDealValue =
-    aiData.deal?.value ?? aiData.lead?.estimatedValue ?? fallback.deal?.value ?? mergedLead?.estimatedValue ?? 250000;
+    typeof aiData.deal?.value === 'number'
+      ? aiData.deal.value
+      : typeof aiData.lead?.estimatedValue === 'number'
+      ? aiData.lead.estimatedValue
+      : typeof fallback.deal?.value === 'number'
+      ? fallback.deal.value
+      : leadEstValue;
 
-  const mergedDeal =
-    aiData.deal ||
-    fallback.deal ||
-    preferredCompany ||
-    (aiData.lead?.estimatedValue && aiData.lead.estimatedValue > 0)
+  const aiDealName = cleanOptionalText(aiData.deal?.name);
+  const fbDealName = cleanOptionalText(fallback.deal?.name);
+  const hasRealDeal = Boolean(
+    aiDealName ||
+      fbDealName ||
+      (typeof preferredDealValue === 'number' && preferredDealValue > 0) ||
+      cleanOptionalText(aiData.deal?.companyName) ||
+      cleanOptionalText(fallback.deal?.companyName)
+  );
+
+  const mergedDeal = hasRealDeal
+    ? {
+        name:
+          aiDealName ||
+          fbDealName ||
+          (preferredCompany ? `${preferredCompany} — Opportunity` : leadName ? `${leadName} — Opportunity` : null),
+        companyName: preferredCompany,
+        value: preferredDealValue ?? null,
+        stage,
+        expectedCloseDate:
+          cleanOptionalText(aiData.deal?.expectedCloseDate) ||
+          cleanOptionalText(fallback.deal?.expectedCloseDate),
+        contactName:
+          cleanOptionalText(aiData.deal?.contactName) ||
+          leadName ||
+          cleanOptionalText(fallback.deal?.contactName),
+        notes: cleanOptionalText(aiData.deal?.notes) || cleanOptionalText(fallback.deal?.notes),
+      }
+    : null;
+
+  const rawPriority = aiData.task?.priority || fallback.task?.priority || null;
+  const priority = (
+    rawPriority && VALID_PRIORITIES.has(rawPriority) ? rawPriority : null
+  ) as NonNullable<AiExtractedCrmData['task']>['priority'];
+
+  const taskTitle = cleanOptionalText(aiData.task?.title) || cleanOptionalText(fallback.task?.title);
+  const mergedTask = taskTitle
+    ? {
+        title: taskTitle,
+        priority,
+        dueDate: cleanOptionalText(aiData.task?.dueDate) || cleanOptionalText(fallback.task?.dueDate),
+        description:
+          cleanOptionalText(aiData.task?.description) || cleanOptionalText(fallback.task?.description),
+      }
+    : null;
+
+  const contactName =
+    cleanOptionalText(aiData.contact?.name) || cleanOptionalText(fallback.contact?.name) || leadName;
+  const contactEmail =
+    cleanOptionalText(aiData.contact?.email) || cleanOptionalText(fallback.contact?.email) || leadEmail;
+  const contactPhone =
+    cleanOptionalText(aiData.contact?.phone) || cleanOptionalText(fallback.contact?.phone) || leadPhone;
+  const contactCompany =
+    cleanOptionalText(aiData.contact?.companyName) ||
+    cleanOptionalText(fallback.contact?.companyName) ||
+    leadCompany;
+  const contactTitle =
+    cleanOptionalText(aiData.contact?.title) || cleanOptionalText(fallback.contact?.title) || leadTitle;
+
+  const mergedContact =
+    contactName || contactEmail || contactPhone || contactCompany
       ? {
-          name: collapseSpaces(
-            aiData.deal?.name ||
-              (aiData.lead?.companyName
-                ? `${aiData.lead.companyName} — CRM Opportunity`
-                : fallback.deal?.name ||
-                  `${preferredCompany || mergedLead?.name || 'Prospect'} — Opportunity`)
-          ),
-          companyName: preferredCompany || undefined,
-          value: preferredDealValue,
-          stage,
-          expectedCloseDate: aiData.deal?.expectedCloseDate || fallback.deal?.expectedCloseDate || defaultFutureDate(21),
-          contactName: aiData.deal?.contactName || aiData.lead?.name || fallback.deal?.contactName || mergedLead?.name,
-          notes: aiData.deal?.notes || fallback.deal?.notes,
+          name: contactName,
+          email: contactEmail,
+          phone: contactPhone,
+          companyName: contactCompany,
+          title: contactTitle,
         }
-      : undefined;
+      : null;
 
-  const rawPriority = aiData.task?.priority || fallback.task?.priority || 'High';
-  const priority = (VALID_PRIORITIES.has(rawPriority) ? rawPriority : 'High') as NonNullable<
-    AiExtractedCrmData['task']
-  >['priority'];
-
-  const mergedTask =
-    aiData.task || fallback.task
-      ? {
-          title: collapseSpaces(aiData.task?.title || fallback.task?.title || 'Follow up on uploaded record'),
-          priority,
-          dueDate: aiData.task?.dueDate || fallback.task?.dueDate || defaultFutureDate(2),
-          description: aiData.task?.description || fallback.task?.description,
-        }
-      : undefined;
-
-  return {
-    documentType: aiData.documentType || fallback.documentType || 'CRM Document',
-    summary: aiData.summary || fallback.summary,
+  const merged: AiExtractedCrmData = {
+    documentType: cleanOptionalText(aiData.documentType) || cleanOptionalText(fallback.documentType) || 'CRM Document',
+    summary: cleanOptionalText(aiData.summary) || cleanOptionalText(fallback.summary),
     confidence: aiData.confidence || fallback.confidence || 'High',
     lead: mergedLead,
-    contact:
-      aiData.contact || fallback.contact || (mergedLead ? {
-        name: mergedLead.name,
-        email: mergedLead.email,
-        phone: mergedLead.phone,
-        companyName: mergedLead.companyName,
-        title: mergedLead.title,
-      } : undefined),
+    contact: mergedContact,
     deal: mergedDeal,
     task: mergedTask,
     leadsBatch: aiData.leadsBatch && aiData.leadsBatch.length > 0 ? aiData.leadsBatch : fallback.leadsBatch,
   };
+
+  if (!hasExtractedCrmData(merged)) {
+    return {
+      noCrmData: true,
+      documentType: merged.documentType,
+      summary: merged.summary,
+      confidence: 'Low',
+      lead: null,
+      contact: null,
+      deal: null,
+      task: null,
+    };
+  }
+  return merged;
 }
 
 function tryParseLooseJson(rawJson: string): AiExtractedCrmData | undefined {
@@ -616,35 +748,61 @@ export function buildDocumentAnalysisMarkdown(
   currency: string = 'INR ₹',
   language: ConcreteAiLanguage = 'en'
 ): string {
+  if (!hasExtractedCrmData(extracted)) {
+    const noDataByLang: Partial<Record<ConcreteAiLanguage, string>> = {
+      hi: `**${fileName}** से CRM से संबंधित कोई डेटा प्राप्त या एक्सट्रैक्ट नहीं किया जा सका। कोई भी काल्पनिक फ़ील्ड नहीं जोड़ा गया है।`,
+      hinglish: `**${fileName}** se CRM se juda koi data fetch ya extract nahi ho saka. Koi dummy data add nahi kiya gaya hai.`,
+      de: `Aus **${fileName}** konnten keine CRM-relevanten Daten abgerufen oder extrahiert werden. Es wurden keine Platzhalterdaten hinzugefügt.`,
+      nl: `Er konden geen CRM-gerelateerde gegevens uit **${fileName}** worden opgehaald of geëxtraheerd. Er zijn geen gegevens verzonnen.`,
+      es: `No se pudieron obtener ni extraer datos relacionados con CRM de **${fileName}**. No se agregaron valores ficticios.`,
+      fr: `Aucune donnée liée au CRM n'a pu être récupérée ou extraite de **${fileName}**. Aucune valeur fictive n'a été ajoutée.`,
+    };
+    return (
+      noDataByLang[language] ||
+      `No CRM-related data could be fetched or extracted from **${fileName}**. Missing fields were not invented or added.`
+    );
+  }
+
+  const fmtOrNull = (val?: string | number | null) =>
+    val === null || val === undefined || String(val).trim() === '' ? '`null`' : String(val);
+
   const rows: Array<[string, string]> = [];
   if (extracted.documentType) rows.push(['Document Type', extracted.documentType]);
-  if (extracted.lead?.name) rows.push(['Contact / Lead Name', extracted.lead.name]);
-  if (extracted.lead?.title) rows.push(['Role / Title', extracted.lead.title]);
-  if (extracted.lead?.companyName) rows.push(['Company', extracted.lead.companyName]);
-  if (extracted.lead?.email) rows.push(['Email', extracted.lead.email]);
-  if (extracted.lead?.phone) rows.push(['Phone', extracted.lead.phone]);
-  if (extracted.deal?.name) rows.push(['Suggested Deal', extracted.deal.name]);
-  if (extracted.deal?.value) {
-    rows.push(['Estimated Value', `${formatAiMoney(extracted.deal.value, currency)} (${extracted.deal.stage || 'Qualified'})`]);
+  if (extracted.lead) {
+    rows.push(['Contact / Lead Name', fmtOrNull(extracted.lead.name)]);
+    rows.push(['Role / Title', fmtOrNull(extracted.lead.title)]);
+    rows.push(['Company', fmtOrNull(extracted.lead.companyName)]);
+    rows.push(['Email', fmtOrNull(extracted.lead.email)]);
+    rows.push(['Phone', fmtOrNull(extracted.lead.phone)]);
   }
-  if (extracted.task?.title) {
-    rows.push(['Follow-up Task', `${extracted.task.title} (Due ${extracted.task.dueDate || 'soon'})`]);
+  if (extracted.deal) {
+    rows.push(['Suggested Deal', fmtOrNull(extracted.deal.name)]);
+    rows.push([
+      'Estimated Value',
+      extracted.deal.value !== null && extracted.deal.value !== undefined
+        ? `${formatAiMoney(extracted.deal.value, currency)}${extracted.deal.stage ? ` (${extracted.deal.stage})` : ''}`
+        : '`null`',
+    ]);
+  }
+  if (extracted.task) {
+    rows.push([
+      'Follow-up Task',
+      `${fmtOrNull(extracted.task.title)}${extracted.task.dueDate ? ` (Due ${extracted.task.dueDate})` : ''}`,
+    ]);
   }
 
   const introByLang: Partial<Record<ConcreteAiLanguage, string>> = {
-    hi: `**${fileName}** से महत्वपूर्ण CRM जानकारी निकाल ली गई है। नीचे दिए गए विवरण जांचें और अगले कदम (Lead, Contact, Deal, या Task) के लिए बटन चुनें।`,
-    hinglish: `**${fileName}** se useful CRM data extract kar liya gaya hai! Details verify karke neeche ke buttons se **Create Lead**, **Create Deal**, ya **Create Task** ek click mein execute karein.`,
-    de: `Wichtige CRM-Daten wurden aus **${fileName}** erkannt. Prüfen Sie die Tabelle und wählen Sie unten den nächsten Schritt.`,
-    nl: `Belangrijke CRM-gegevens zijn uit **${fileName}** gehaald. Controleer de tabel en kies hieronder uw vervolgstap.`,
-    es: `Se extrajeron datos clave del CRM de **${fileName}**. Revise la tabla y ejecute el siguiente paso con los botones de abajo.`,
-    fr: `Les données CRM clés ont été extraites de **${fileName}**. Vérifiez le tableau puis lancez l'action souhaitée ci-dessous.`,
+    hi: `**${fileName}** से प्राप्त CRM विवरण नीचे दिए गए हैं। अनुपलब्ध वैकल्पिक फ़ील्ड \`null\` रखे गए हैं।`,
+    hinglish: `**${fileName}** se CRM details extract ki gayi hain. Jo fields file mein nahi the unhe \`null\` rakha gaya hai.`,
+    de: `Aus **${fileName}** extrahierte CRM-Daten. Nicht vorhandene Felder bleiben \`null\`.`,
+    nl: `CRM-gegevens geëxtraheerd uit **${fileName}**. Ontbrekende velden zijn \`null\`.`,
+    es: `Datos de CRM extraídos de **${fileName}**. Los campos ausentes se dejan en \`null\`.`,
+    fr: `Données CRM extraites de **${fileName}**. Les champs absents restent \`null\`.`,
   };
 
   const intro =
     introByLang[language] ||
-    (rows.length > 1
-      ? `Analyzed **${fileName}** and recognized structured CRM details ready for your next workflow step.`
-      : `Uploaded **${fileName}**, but could not extract detailed contact text automatically — you can fill in or tweak fields below before saving to CRM.`);
+    `Extracted CRM details from **${fileName}**. Fields not present in the file are set to \`null\`.`;
 
   const parts: string[] = [intro];
 

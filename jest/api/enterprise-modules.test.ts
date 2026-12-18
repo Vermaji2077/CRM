@@ -261,4 +261,57 @@ describe('Enterprise CRM Modules (Support, Marketing, Automation, KB & AI)', () 
     expect(viewerFormRes.body.data.formFill).toBeUndefined();
     expect(viewerFormRes.body.data.text).toContain('Read-Only Role (Viewer)');
   });
+
+  it('refuses coding-about-CRM & emotional/crisis prompts emotionlessly and uses deterministic dummy greeting chats', async () => {
+    const pythonRes = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${salesToken}`)
+      .send({ prompt: 'Give me summary or code in python for CRM leads' });
+    expect(pythonRes.status).toBe(200);
+    expect(pythonRes.body.data.provider).toBe('crm-scope-guard');
+    expect(pythonRes.body.data.text).toContain('Out of Scope');
+
+    const crisisRes = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${salesToken}`)
+      .send({ prompt: 'I am dying please help me' });
+    expect(crisisRes.status).toBe(200);
+    expect(crisisRes.body.data.provider).toBe('crm-scope-guard');
+    expect(crisisRes.body.data.text).toContain('Out of Scope');
+    expect(crisisRes.body.data.text).not.toContain('!');
+
+    const greetRes = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${salesToken}`)
+      .send({ prompt: 'Good morning' });
+    expect(greetRes.status).toBe(200);
+    expect(greetRes.body.data.provider).toBe('crm-greeting-dummy');
+    expect(greetRes.body.data.text).toContain('Good morning');
+    expect(greetRes.body.data.text).toContain('InboxAI Copilot');
+    expect(greetRes.body.data.text).not.toContain('!');
+
+    const draftRes = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${salesToken}`)
+      .send({ prompt: 'draft the email' });
+    expect(draftRes.status).toBe(200);
+    expect(draftRes.body.data.provider).not.toBe('crm-scope-guard');
+    expect(draftRes.body.data.text).toContain('```email');
+    expect(draftRes.body.data.text).toContain('Subject:');
+
+    const whereEmailRes = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${salesToken}`)
+      .send({
+        prompt: 'where is the email',
+        history: [
+          { sender: 'user', text: 'draft the email' },
+          { sender: 'assistant', text: draftRes.body.data.text },
+        ],
+      });
+    expect(whereEmailRes.status).toBe(200);
+    expect(whereEmailRes.body.data.provider).not.toBe('crm-scope-guard');
+    expect(whereEmailRes.body.data.text).toContain('```email');
+    expect(whereEmailRes.body.data.text).toContain('Subject:');
+  });
 });

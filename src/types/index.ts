@@ -294,43 +294,44 @@ export interface AiAttachmentMeta {
 }
 
 export interface AiExtractedLeadRecord {
-  name: string;
-  email?: string;
-  phone?: string;
-  companyName?: string;
-  title?: string;
-  source?: string;
-  estimatedValue?: number;
-  notes?: string;
+  name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  companyName?: string | null;
+  title?: string | null;
+  source?: string | null;
+  estimatedValue?: number | null;
+  notes?: string | null;
 }
 
 export interface AiExtractedCrmData {
-  documentType?: string;
-  summary?: string;
+  noCrmData?: boolean;
+  documentType?: string | null;
+  summary?: string | null;
   confidence?: 'High' | 'Medium' | 'Low';
-  lead?: AiExtractedLeadRecord;
+  lead?: AiExtractedLeadRecord | null;
   contact?: {
-    name: string;
-    email?: string;
-    phone?: string;
-    companyName?: string;
-    title?: string;
-  };
+    name?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    companyName?: string | null;
+    title?: string | null;
+  } | null;
   deal?: {
-    name: string;
-    companyName?: string;
-    value?: number;
-    stage?: 'New' | 'Qualified' | 'Proposal' | 'Negotiation' | 'Won' | 'Lost';
-    expectedCloseDate?: string;
-    contactName?: string;
-    notes?: string;
-  };
+    name?: string | null;
+    companyName?: string | null;
+    value?: number | null;
+    stage?: 'New' | 'Qualified' | 'Proposal' | 'Negotiation' | 'Won' | 'Lost' | null;
+    expectedCloseDate?: string | null;
+    contactName?: string | null;
+    notes?: string | null;
+  } | null;
   task?: {
-    title: string;
-    priority?: 'Low' | 'Medium' | 'High' | 'Urgent';
-    dueDate?: string;
-    description?: string;
-  };
+    title?: string | null;
+    priority?: 'Low' | 'Medium' | 'High' | 'Urgent' | null;
+    dueDate?: string | null;
+    description?: string | null;
+  } | null;
   leadsBatch?: AiExtractedLeadRecord[];
 }
 

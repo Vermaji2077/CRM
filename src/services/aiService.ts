@@ -41,6 +41,7 @@ import {
 import {
   buildDocumentAnalysisMarkdown,
   extractCrmDataFromText,
+  hasExtractedCrmData,
 } from '../utils/crmDocumentExtractor';
 
 export type AiClientContext = CrmAiContextSnapshot;
@@ -288,6 +289,39 @@ function buildOfflineResponse(
   const targetLang = resolveAiChatLanguage(language, prompt);
   const ui = getChatbotUiStrings(targetLang);
 
+  if (endpoint === 'chat' || (endpoint === 'draft-email' && prompt.trim())) {
+    const scopeCheck = evaluateCrmPromptScope(prompt, {
+      entityNames: collectCrmEntityNames(ctx),
+      hasPriorCrmHistory: endpoint === 'draft-email' || Boolean(history && history.length > 0),
+      organizationName: ctx.organizationName,
+      language,
+      userName: ctx.userName,
+      userRole: ctx.userRole,
+    });
+
+    if (
+      (endpoint === 'chat' && (scopeCheck.action !== 'allow' || scopeCheck.category === 'casual')) ||
+      (endpoint === 'draft-email' && scopeCheck.action === 'refuse')
+    ) {
+      const isGreeting = scopeCheck.action === 'greeting' || scopeCheck.category === 'casual';
+      return {
+        id: `ai_local_${Date.now()}`,
+        sender: 'assistant',
+        provider: isGreeting ? 'crm-greeting-dummy' : 'crm-scope-guard',
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        text: isGreeting
+          ? scopeCheck.message || buildCrmGreetingMessage(ctx.organizationName, targetLang, ctx.userName, ctx.userRole)
+          : scopeCheck.message || getCrmScopeRefusalMessage(targetLang) || CRM_SCOPE_REFUSAL_MESSAGE,
+        suggestedActions: [
+          ui.quickActions.hotLeads.label,
+          ui.quickActions.riskAnalysis.label,
+          ui.quickActions.draftEmail.label,
+          ui.quickActions.pipelineAudit.label,
+        ],
+      };
+    }
+  }
+
   if (endpoint === 'chat') {
     const roleMutationGuard = evaluateRoleMutationIntent(prompt, ctx.userRole);
     if (roleMutationGuard.blocked && roleMutationGuard.message) {
@@ -344,57 +378,6 @@ function buildOfflineResponse(
     }
   }
 
-  if (endpoint === 'chat' || (endpoint === 'draft-email' && prompt.trim())) {
-    const scopeCheck = evaluateCrmPromptScope(prompt, {
-      entityNames: collectCrmEntityNames(ctx),
-      hasPriorCrmHistory: endpoint === 'draft-email' || Boolean(history && history.length > 0),
-      organizationName: ctx.organizationName,
-      language,
-      userName: ctx.userName,
-      userRole: ctx.userRole,
-    });
-
-    if (
-      (endpoint === 'chat' && scopeCheck.action !== 'allow') ||
-      (endpoint === 'draft-email' && scopeCheck.action === 'refuse')
-    ) {
-      return {
-        id: `ai_local_${Date.now()}`,
-        sender: 'assistant',
-        provider: 'crm-scope-guard',
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        text:
-          scopeCheck.action === 'greeting'
-            ? scopeCheck.message || buildCrmGreetingMessage(ctx.organizationName, targetLang, ctx.userName, ctx.userRole)
-            : scopeCheck.message || getCrmScopeRefusalMessage(targetLang) || CRM_SCOPE_REFUSAL_MESSAGE,
-        suggestedActions: [
-          ui.quickActions.hotLeads.label,
-          ui.quickActions.riskAnalysis.label,
-          ui.quickActions.draftEmail.label,
-          ui.quickActions.pipelineAudit.label,
-        ],
-      };
-    }
-
-    if (endpoint === 'chat' && scopeCheck.category === 'casual') {
-      return {
-        id: `ai_local_${Date.now()}`,
-        sender: 'assistant',
-        provider: 'crm-local-intelligence',
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        text:
-          scopeCheck.message ||
-          buildCrmGreetingMessage(ctx.organizationName, targetLang, ctx.userName, ctx.userRole),
-        suggestedActions: [
-          ui.quickActions.hotLeads.label,
-          ui.quickActions.riskAnalysis.label,
-          ui.quickActions.draftEmail.label,
-          ui.quickActions.pipelineAudit.label,
-        ],
-      };
-    }
-  }
-
   const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   if (endpoint === 'draft-email') {
@@ -436,7 +419,7 @@ function buildOfflineResponse(
     };
   }
 
-  const text = buildSmartCrmFallback(prompt, ctx);
+  const text = buildSmartCrmFallback(prompt, ctx, history);
   return {
     id: `ai_local_${Date.now()}`,
     sender: 'assistant',
@@ -565,8 +548,18 @@ export const aiService = {
     dealName?: string;
     provider?: AiProviderId;
     language?: AiChatLanguage;
+    history?: AiChatMessage[];
   }): Promise<ApiResponse<AiChatMessage>> {
-    return callAiEndpoint('draft-email', params || {});
+    const cleanParams = {
+      ...(params || {}),
+      history: params?.history
+        ? params.history
+            .filter((m) => !m.isError && typeof m.text === 'string' && m.text.trim())
+            .slice(-6)
+            .map((m) => ({ sender: m.sender, text: m.text }))
+        : undefined,
+    };
+    return callAiEndpoint('draft-email', cleanParams);
   },
 
   async runPipelineAudit(
@@ -629,6 +622,7 @@ export const aiService = {
       params.prompt || '',
       params.kind
     );
+    const hasCrmData = hasExtractedCrmData(extracted);
     const text = buildDocumentAnalysisMarkdown(
       extracted,
       params.fileName,
@@ -644,13 +638,17 @@ export const aiService = {
         provider: 'crm-document-intelligence',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         text,
-        cards: buildContextualEntityCards(
-          offlineContext,
-          `${params.prompt || ''}\n${params.textContent || ''}\n${text}`,
-          'document'
-        ),
-        extractedData: extracted,
-        suggestedActions: getNextStepSuggestions(`${params.prompt || ''}\n${text}`, resolvedLang),
+        cards: hasCrmData
+          ? buildContextualEntityCards(
+              offlineContext,
+              `${params.prompt || ''}\n${params.textContent || ''}\n${text}`,
+              'document'
+            )
+          : [],
+        extractedData: hasCrmData ? extracted : undefined,
+        suggestedActions: hasCrmData
+          ? getNextStepSuggestions(`${params.prompt || ''}\n${text}`, resolvedLang)
+          : [],
       },
     });
   },

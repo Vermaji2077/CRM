@@ -531,16 +531,38 @@ export function buildDraftEmailMarkdown(
     recipientName?: string;
     companyName?: string;
     dealName?: string;
+    note?: string;
   }
 ): string {
   const targetName =
-    opts?.recipientName || ctx.stalledDeals[0]?.contactName || ctx.hotLeads[0]?.name || 'Executive Stakeholder';
+    opts?.recipientName ||
+    ctx.matchedContacts?.[0]?.name ||
+    ctx.matchedLeads?.[0]?.name ||
+    ctx.matchedDeals?.[0]?.contactName ||
+    ctx.stalledDeals[0]?.contactName ||
+    ctx.hotLeads[0]?.name ||
+    'Executive Stakeholder';
   const companyName =
-    opts?.companyName || ctx.stalledDeals[0]?.companyName || ctx.hotLeads[0]?.companyName || 'your team';
-  const dealName = opts?.dealName || ctx.stalledDeals[0]?.name || 'Enterprise CRM Deployment';
-  const closeDate = formatShortDate(ctx.stalledDeals[0]?.expectedCloseDate);
+    opts?.companyName ||
+    ctx.matchedContacts?.[0]?.companyName ||
+    ctx.matchedLeads?.[0]?.companyName ||
+    ctx.matchedDeals?.[0]?.companyName ||
+    ctx.matchedCompanies?.[0]?.name ||
+    ctx.stalledDeals[0]?.companyName ||
+    ctx.hotLeads[0]?.companyName ||
+    'your team';
+  const dealName =
+    opts?.dealName ||
+    ctx.matchedDeals?.[0]?.name ||
+    ctx.stalledDeals[0]?.name ||
+    'Enterprise CRM Deployment';
+  const closeDate = formatShortDate(
+    ctx.matchedDeals?.[0]?.expectedCloseDate || ctx.stalledDeals[0]?.expectedCloseDate
+  );
 
-  return `### Executive Follow-Up Strategy (${escapeMarkdownCell(companyName)})
+  const noteBanner = opts?.note ? `\n> ${opts.note}\n` : '';
+
+  return `### Executive Follow-Up Strategy (${escapeMarkdownCell(companyName)})${noteBanner}
 - **Best Send Window:** Tomorrow 9:30 AM – 10:30 AM local time (${escapeMarkdownCell(ctx.userRole || 'Sales')} escalation tone).
 - **Leverage Point:** Anchor the conversation around fast-track onboarding milestones to protect the \`${closeDate}\` target go-live date.
 
@@ -823,7 +845,11 @@ function buildEntityLookupResponse(prompt: string, ctx: CrmAiContextSnapshot): s
   return sections.join('\n\n');
 }
 
-export function buildSmartCrmFallback(prompt: string, ctx: CrmAiContextSnapshot): string {
+export function buildSmartCrmFallback(
+  prompt: string,
+  ctx: CrmAiContextSnapshot,
+  history?: Array<{ sender?: string; role?: string; text?: string; content?: string }>
+): string {
   const q = prompt.toLowerCase();
 
   if (
@@ -887,11 +913,44 @@ ${roleMatrixRows}
     )}** permissions and never modifies users, roles, or CRM progress via chat.`;
   }
 
+  const isEmailStatusCheck =
+    /\b(where\s+is|where'?s|where\s+did|did\s+you\s+send|didn'?t\s+(?:you\s+)?(?:send|draft|give|share)|haven'?t\s+(?:received|gotten|seen)|not\s+(?:sent|received|drafted)|why\s+(?:no|didn'?t|wasn'?t))\b/.test(
+      q
+    ) && /\b(email|e-mail|mail|draft|it|that)\b/.test(q);
+
+  if (isEmailStatusCheck) {
+    if (ctx.userRole === 'Viewer') {
+      return `### Outreach Restricted — Read-Only Role (Viewer)\n\nNo email was sent or drafted because your signed-in role (**Viewer**) is strictly read-only.`;
+    }
+    const priorDrafted = (history || []).some((m) => {
+      const sender = m.sender || m.role;
+      const body = m.text || m.content || '';
+      return sender === 'assistant' && /```email|Subject:/i.test(body);
+    });
+    const note = priorDrafted
+      ? '**Why it was not delivered to an inbox:** InboxAI Copilot prepares copy-ready drafts directly inside this chat and does not send live outbound emails over SMTP. Here is a fresh copyable draft you can send right away.'
+      : '**Status:** No outbound email was sent and no draft appeared yet because InboxAI Copilot generates in-chat email drafts rather than dispatching live SMTP emails. Below is the complete ready-to-copy draft.';
+    return buildDraftEmailMarkdown(ctx, { note });
+  }
+
   if (
-    /\b(email|draft|write an email|follow-?up message|outreach|e-mail)\b/.test(q) ||
+    /\b(email|emails|draft|write\s+(?:an?\s+|the\s+)?(?:email|mail)|send\s+(?:an?\s+|the\s+)?(?:email|mail)|follow-?up\s+message|outreach|e-mail|mail)\b/.test(
+      q
+    ) ||
     /(ईमेल|फ़ॉलो|फॉलो|मेल\s+लिख)/.test(q)
   ) {
-    return buildDraftEmailMarkdown(ctx);
+    const askedToSend = /\bsend\b/.test(q);
+    if (ctx.userRole === 'Viewer') {
+      return `### Outreach Restricted — Read-Only Role (Viewer)\n\nNo email was drafted or sent because your signed-in role (**Viewer**) is strictly read-only.`;
+    }
+    return buildDraftEmailMarkdown(
+      ctx,
+      askedToSend
+        ? {
+            note: '**Draft Ready (Not Auto-Sent):** InboxAI Copilot cannot dispatch live external emails directly, so it has prepared the full copy-ready draft below.',
+          }
+        : undefined
+    );
   }
 
   if (

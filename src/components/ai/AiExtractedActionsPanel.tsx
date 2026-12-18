@@ -23,7 +23,7 @@ import { tasksService } from '../../services/tasksService';
 import { companiesService } from '../../services/companiesService';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { CrmStepAction } from '../../utils/crmDocumentExtractor';
+import { CrmStepAction, hasExtractedCrmData } from '../../utils/crmDocumentExtractor';
 
 const VALID_LEAD_SOURCES = new Set<LeadSource>([
   'Website',
@@ -51,11 +51,11 @@ interface InlineFeedback {
   message: string;
 }
 
-function cleanText(val?: string): string {
+function cleanText(val?: string | null): string {
   return (val || '').replace(/\s+/g, ' ').trim();
 }
 
-function cleanEmail(val?: string): string {
+function cleanEmail(val?: string | null): string {
   return (val || '').replace(/\s+/g, '').toLowerCase();
 }
 
@@ -99,7 +99,11 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
   const [title, setTitle] = useState(extractedData.lead?.title || extractedData.contact?.title || '');
   const [dealName, setDealName] = useState(extractedData.deal?.name || '');
   const [dealValue, setDealValue] = useState(
-    String(extractedData.deal?.value ?? extractedData.lead?.estimatedValue ?? 250000)
+    extractedData.deal?.value != null
+      ? String(extractedData.deal.value)
+      : extractedData.lead?.estimatedValue != null
+      ? String(extractedData.lead.estimatedValue)
+      : ''
   );
   const [taskTitle, setTaskTitle] = useState(extractedData.task?.title || '');
 
@@ -136,7 +140,10 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
 
   const resolveOrCreateCompany = async (targetCompany: string): Promise<string> => {
     if (companyIdRef.current) return companyIdRef.current;
-    const cleanCo = cleanText(targetCompany) || 'Prospect Account';
+    const cleanCo = cleanText(targetCompany);
+    if (cleanCo.length < 2) {
+      throw new Error('Company name is required.');
+    }
 
     const existing = await companiesService.getCompanies({ search: cleanCo, pageSize: 10 });
     const match = (existing.data || []).find(
@@ -167,7 +174,7 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
 
   const handleCreateLead = async (): Promise<{ ok: boolean; reason?: string }> => {
     const cName = cleanText(name);
-    const cCompany = cleanText(companyName) || (cName ? `${cName} Organization` : '');
+    const cCompany = cleanText(companyName);
     const cEmail = cleanEmail(email);
     const cPhone = cleanText(phone);
 
@@ -213,10 +220,10 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
     let createdCount = 0;
     for (const row of batch) {
       const rName = cleanText(row.name);
-      const rCompany = cleanText(row.companyName || companyName) || 'Prospect Account';
+      const rCompany = cleanText(row.companyName || companyName);
       const rEmail = cleanEmail(row.email);
-      const rPhone = cleanText(row.phone) || '+91 98000 00000';
-      if (rName.length < 2 || !isValidEmail(rEmail)) {
+      const rPhone = cleanText(row.phone);
+      if (rName.length < 2 || rCompany.length < 2 || !isValidEmail(rEmail) || rPhone.length < 7) {
         continue;
       }
       const rawSource = (row.source || 'Other') as LeadSource;
@@ -226,7 +233,7 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
           name: rName,
           companyName: rCompany,
           email: rEmail,
-          phone: rPhone.length >= 7 ? rPhone : '+91 98000 00000',
+          phone: rPhone,
           title: cleanText(row.title) || undefined,
           source,
           status: 'New',
@@ -250,12 +257,12 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
 
   const handleCreateContact = async (): Promise<{ ok: boolean; reason?: string }> => {
     const cName = cleanText(name);
-    const cCompany = cleanText(companyName) || (cName ? `${cName} Organization` : '');
+    const cCompany = cleanText(companyName);
     const cEmail = cleanEmail(email);
 
     const missing: string[] = [];
     if (cName.length < 2) missing.push('Name');
-    if (cCompany.length < 1) missing.push('Company');
+    if (cCompany.length < 2) missing.push('Company');
     if (!isValidEmail(cEmail)) missing.push('valid Email');
 
     if (missing.length > 0) {
@@ -283,10 +290,8 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
 
   const handleCreateDeal = async (): Promise<{ ok: boolean; reason?: string }> => {
     const cName = cleanText(name);
-    const cCompany = cleanText(companyName) || (cName ? `${cName} Account` : '');
-    const cDealName =
-      cleanText(dealName) ||
-      (cCompany ? `${cCompany} — Opportunity` : cName ? `${cName} — Opportunity` : '');
+    const cCompany = cleanText(companyName);
+    const cDealName = cleanText(dealName);
 
     if (cDealName.length < 2 || cCompany.length < 2) {
       return { ok: false, reason: 'Deal needs Deal Title & Company' };
@@ -294,10 +299,9 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
 
     const companyId = await resolveOrCreateCompany(cCompany);
     const stage = extractedData.deal?.stage || 'Qualified';
-    const value = Math.max(0, Number.parseFloat(dealValue) || 250000);
-    const expectedCloseDate =
-      extractedData.deal?.expectedCloseDate ||
-      new Date(Date.now() + 21 * 86400000).toISOString().split('T')[0];
+    const parsedDealVal = Number.parseFloat(dealValue);
+    const value = Number.isFinite(parsedDealVal) ? Math.max(0, parsedDealVal) : 0;
+    const expectedCloseDate = extractedData.deal?.expectedCloseDate || '';
 
     const res = await dealsService.createDeal({
       name: cDealName,
@@ -323,17 +327,13 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
   const handleCreateTask = async (): Promise<{ ok: boolean; reason?: string }> => {
     const cName = cleanText(name);
     const cCompany = cleanText(companyName);
-    const tTitle =
-      cleanText(taskTitle) ||
-      `Follow up with ${cName || cCompany || extractedData.documentType || 'prospect'}`;
+    const tTitle = cleanText(taskTitle);
 
     if (tTitle.length < 3) {
       return { ok: false, reason: 'Task needs a title (3+ chars)' };
     }
 
-    const dueDate =
-      extractedData.task?.dueDate ||
-      new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0];
+    const dueDate = extractedData.task?.dueDate || '';
 
     const relatedEntityType = dealIdRef.current
       ? 'Deal'
@@ -495,11 +495,25 @@ export const AiExtractedActionsPanel: React.FC<AiExtractedActionsPanelProps> = (
     }
   };
 
+  const hasCrmData = hasExtractedCrmData(extractedData);
+
   useEffect(() => {
-    if (autoTriggeredRef.current || !autoActions || autoActions.length === 0 || !canAnyCreate) return;
+    if (
+      autoTriggeredRef.current ||
+      !hasCrmData ||
+      !autoActions ||
+      autoActions.length === 0 ||
+      !canAnyCreate
+    ) {
+      return;
+    }
     autoTriggeredRef.current = true;
     void handleRunAllSteps(autoActions);
-  }, [autoActions, canAnyCreate]);
+  }, [autoActions, canAnyCreate, hasCrmData]);
+
+  if (!hasCrmData) {
+    return null;
+  }
 
   const hasBatch = Boolean(extractedData.leadsBatch && extractedData.leadsBatch.length > 1);
   const allStepsDone = Boolean(

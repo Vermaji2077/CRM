@@ -254,4 +254,57 @@ describe('API & Middleware Suite: Gzip Compression, SLA Headers & RBAC Cache Iso
     expect(res.body.data.extractedData.deal.value).toBe(850000);
     expect(res.body.data.text).toContain('| Recognized Field | Extracted Value |');
   });
+
+  it('reports no CRM data extracted and leaves extractedData undefined for unrelated docs and empty images', async () => {
+    const emptyImageRes = await request(app)
+      .post('/api/ai/analyze-document')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({
+        fileName: 'landscape.png',
+        mimeType: 'image/png',
+        kind: 'image',
+        prompt: 'Extract CRM lead details from this photo',
+        dataUrl:
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+      });
+
+    expect(emptyImageRes.status).toBe(200);
+    expect(emptyImageRes.body.success).toBe(true);
+    expect(emptyImageRes.body.data.extractedData).toBeUndefined();
+    expect(emptyImageRes.body.data.cards).toEqual([]);
+    expect(emptyImageRes.body.data.text).toContain('No CRM-related data could be fetched or extracted');
+
+    const unrelatedDocRes = await request(app)
+      .post('/api/ai/analyze-document')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({
+        fileName: 'recipe.txt',
+        mimeType: 'text/plain',
+        kind: 'document',
+        textContent: 'Boil two cups of water, steep tea leaves for four minutes, and serve warm.',
+      });
+
+    expect(unrelatedDocRes.status).toBe(200);
+    expect(unrelatedDocRes.body.data.extractedData).toBeUndefined();
+    expect(unrelatedDocRes.body.data.text).toContain('No CRM-related data could be fetched or extracted');
+
+    const partialDocRes = await request(app)
+      .post('/api/ai/analyze-document')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({
+        fileName: 'partial-lead.txt',
+        mimeType: 'text/plain',
+        kind: 'document',
+        textContent: 'Name: Meera Kapoor\nEmail: meera.kapoor@example.org',
+      });
+
+    expect(partialDocRes.status).toBe(200);
+    expect(partialDocRes.body.data.extractedData.lead.name).toBe('Meera Kapoor');
+    expect(partialDocRes.body.data.extractedData.lead.email).toBe('meera.kapoor@example.org');
+    expect(partialDocRes.body.data.extractedData.lead.phone).toBeNull();
+    expect(partialDocRes.body.data.extractedData.lead.companyName).toBeNull();
+    expect(partialDocRes.body.data.extractedData.lead.estimatedValue).toBeNull();
+    expect(partialDocRes.body.data.extractedData.deal).toBeNull();
+    expect(partialDocRes.body.data.extractedData.task).toBeNull();
+  });
 });

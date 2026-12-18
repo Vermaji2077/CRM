@@ -141,10 +141,10 @@ const CHATBOT_UI_BY_LANG: Record<ConcreteAiLanguage, ChatbotUiStrings> = {
       pipelineAudit: { label: 'Pipeline Health Audit', prompt: 'Pipeline Health Audit' },
     },
     welcomeFloating: (userName, orgName, userRole) =>
-      `Hello **${userName}**${userRole ? ` (**${userRole}**)` : ''}! I am **InboxAI Copilot** (${orgName}).\n\nAsk me anything about your pipeline, hot leads, deal risks, or executive follow-ups.`,
+      `Hello **${userName}**${userRole ? ` (${userRole})` : ''}, welcome to **InboxAI Copilot** (${orgName}).\n\nAsk me about your pipeline, hot leads, deal risks, or sales follow-ups.`,
     welcomeFull: (userName, orgName, userRole) =>
-      `Hello **${userName}**${userRole ? ` (**${userRole}**)` : ''}! I am **InboxAI Copilot** powered by **Groq AI** (${orgName}).\n\nI am tuned for your **${userRole || 'CRM'}** workflow on **Inbox Sales CRM**—with live context on your active pipeline, stalled deals, high-intent leads, and customer touchpoints. Choose a quick action below or just chat naturally.`,
-    resetMessage: 'Conversation reset. Ready with fresh live CRM telemetry—how can I help?',
+      `Hello **${userName}**${userRole ? ` (${userRole})` : ''}, welcome to **InboxAI Copilot** (${orgName}).\n\nScoped to your **${userRole || 'CRM'}** workflow on **Inbox Sales CRM**—with live context on your active pipeline, deals, leads, tasks, and tickets.`,
+    resetMessage: 'Conversation reset. Ready with fresh CRM context—how can I assist you?',
   },
   de: {
     launcherPrompt: 'Brauchen Sie Hilfe?',
@@ -168,10 +168,10 @@ const CHATBOT_UI_BY_LANG: Record<ConcreteAiLanguage, ChatbotUiStrings> = {
       pipelineAudit: { label: 'Pipeline-Audit', prompt: 'Pipeline Health Audit' },
     },
     welcomeFloating: (userName, orgName, userRole) =>
-      `Hallo **${userName}**${userRole ? ` (**${userRole}**)` : ''}! Ich bin **InboxAI Copilot** (${orgName}).\n\nFragen Sie mich zu Ihrer Pipeline, Top-Leads, Deal-Risiken oder Follow-ups.`,
+      `Hallo **${userName}**${userRole ? ` (${userRole})` : ''}, willkommen bei **InboxAI Copilot** (${orgName}).\n\nWie kann ich Ihnen heute bei Pipeline, Leads, Deals oder Risiken helfen?`,
     welcomeFull: (userName, orgName, userRole) =>
-      `Hallo **${userName}**${userRole ? ` (**${userRole}**)` : ''}! Ich bin **InboxAI Copilot** mit **Groq AI** (${orgName}).\n\nIch unterstütze Sie in Ihrer Rolle (${userRole || 'CRM'}) bei **Inbox Sales CRM** – mit Live-Daten zu Ihrer Pipeline, Leads und Kundenaktivitäten.`,
-    resetMessage: 'Unterhaltung zurückgesetzt. Bereit mit aktuellen CRM-Daten – wie kann ich helfen?',
+      `Hallo **${userName}**${userRole ? ` (${userRole})` : ''}, willkommen bei **InboxAI Copilot** (${orgName}).\n\nBerechtigt für Rolle **${userRole || 'CRM'}** in **Inbox Sales CRM**. Wählen Sie eine Aktion oder stellen Sie eine CRM-Anfrage.`,
+    resetMessage: 'Unterhaltung zurückgesetzt. Wie kann ich Ihnen helfen?',
   },
   nl: {
     launcherPrompt: 'Hulp nodig?',
@@ -195,10 +195,10 @@ const CHATBOT_UI_BY_LANG: Record<ConcreteAiLanguage, ChatbotUiStrings> = {
       pipelineAudit: { label: 'Pijplijn-audit', prompt: 'Pipeline Health Audit' },
     },
     welcomeFloating: (userName, orgName, userRole) =>
-      `Hallo **${userName}**${userRole ? ` (**${userRole}**)` : ''}! Ik ben **InboxAI Copilot** (${orgName}).\n\nVraag me alles over uw pijplijn, kansrijke leads, dealrisico's of follow-ups.`,
+      `Hallo **${userName}**${userRole ? ` (${userRole})` : ''}, welkom bij **InboxAI Copilot** (${orgName}).\n\nWaarmee kan ik u vandaag helpen voor uw pijplijn, leads, deals of risico's?`,
     welcomeFull: (userName, orgName, userRole) =>
-      `Hallo **${userName}**${userRole ? ` (**${userRole}**)` : ''}! Ik ben **InboxAI Copilot** met **Groq AI** (${orgName}).\n\nIk help u vanuit uw rol (${userRole || 'CRM'}) op **Inbox Sales CRM** met live inzicht in uw pijplijn, leads en klantcontacten.`,
-    resetMessage: 'Gesprek gereset. Klaar met actuele CRM-gegevens — waarmee kan ik helpen?',
+      `Hallo **${userName}**${userRole ? ` (${userRole})` : ''}, welkom bij **InboxAI Copilot** (${orgName}).\n\nAfgestemd op uw **${userRole || 'CRM'}**-rechten in **Inbox Sales CRM**. Kies een actie of voer een CRM-vraag in.`,
+    resetMessage: 'Gesprek gereset. Waarmee kan ik u helpen?',
   },
   hi: {
     launcherPrompt: 'क्या मदद चाहिए?',
@@ -222,10 +222,10 @@ const CHATBOT_UI_BY_LANG: Record<ConcreteAiLanguage, ChatbotUiStrings> = {
       pipelineAudit: { label: 'पाइपलाइन हेल्थ ऑडिट', prompt: 'Pipeline Health Audit' },
     },
     welcomeFloating: (userName, orgName, userRole) =>
-      `नमस्ते **${userName}**${userRole ? ` (**${userRole}**)` : ''}! मैं **InboxAI Copilot** हूँ (${orgName})।\n\nमुझसे अपनी पाइपलाइन, हॉट लीड्स, डील जोखिम या फ़ॉलो-अप ईमेल के बारे में कुछ भी पूछें।`,
+      `नमस्ते **${userName}**${userRole ? ` (${userRole})` : ''}, **InboxAI Copilot** (${orgName}) में आपका स्वागत है।\n\nआज मैं आपकी पाइपलाइन, लीड्स, डील्स या जोखिम के बारे में कैसे सहायता कर सकता हूँ?`,
     welcomeFull: (userName, orgName, userRole) =>
-      `नमस्ते **${userName}**${userRole ? ` (**${userRole}**)` : ''}! मैं **Groq AI** द्वारा संचालित **InboxAI Copilot** हूँ (${orgName})।\n\nमैं आपके **${userRole || 'CRM'}** रोल के लिए **Inbox Sales CRM** की सक्रिय पाइपलाइन, लीड्स और डील्स के लाइव डेटा के साथ तैयार हूँ।`,
-    resetMessage: 'बातचीत रीसेट हो गई है। नए CRM डेटा के साथ तैयार हूँ — बताइए कैसे मदद करूँ?',
+      `नमस्ते **${userName}**${userRole ? ` (${userRole})` : ''}, **InboxAI Copilot** (${orgName}) में आपका स्वागत है।\n\n**${userRole || 'CRM'}** अनुमतियों के अनुसार तैयार। विकल्प चुनें या CRM प्रश्न लिखें।`,
+    resetMessage: 'बातचीत रीसेट हो गई। बताइए कैसे सहायता करूँ?',
   },
   hinglish: {
     launcherPrompt: 'Koi help chahiye?',
@@ -249,10 +249,10 @@ const CHATBOT_UI_BY_LANG: Record<ConcreteAiLanguage, ChatbotUiStrings> = {
       pipelineAudit: { label: 'Pipeline Audit karo', prompt: 'Pipeline Health Audit' },
     },
     welcomeFloating: (userName, orgName, userRole) =>
-      `Hey **${userName}**${userRole ? ` (**${userRole}**)` : ''}! Main hoon **InboxAI Copilot** (${orgName}).\n\nLeads, deals, pending tasks ya follow-up email ke baare mein kuch bhi pucho!`,
+      `Hello **${userName}**${userRole ? ` (${userRole})` : ''}, **InboxAI Copilot** (${orgName}) mein aapka swagat hai.\n\nAaj **Inbox Sales CRM** ke leads, deals, tasks ya pipeline mein kya help chahiye?`,
     welcomeFull: (userName, orgName, userRole) =>
-      `Hey **${userName}**${userRole ? ` (**${userRole}**)` : ''}! Main hoon **InboxAI Copilot** (**Groq AI**, ${orgName}).\n\nAapke **${userRole || 'CRM'}** role ke hisaab se **Inbox Sales CRM** ke live leads, deals aur tasks ke saath ready hoon. Neeche quick action chuno ya seedha apna sawal likho.`,
-    resetMessage: 'Chat reset ho gayi bro! Fresh CRM data ready hai — batao kya check karna hai?',
+      `Hello **${userName}**${userRole ? ` (${userRole})` : ''}, **InboxAI Copilot** (${orgName}) mein aapka swagat hai.\n\nAapke **${userRole || 'CRM'}** role ke hisaab se ready. Quick action chuno ya CRM sawal likhein.`,
+    resetMessage: 'Chat reset ho gayi. Batayein kya help chahiye?',
   },
   es: {
     launcherPrompt: '¿Necesitas ayuda?',

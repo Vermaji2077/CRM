@@ -4,6 +4,7 @@ import {
   buildDocumentAnalysisMarkdown,
   detectRequestedAutoActions,
   extractCrmDataFromText,
+  hasExtractedCrmData,
   parseAiDocumentResponse,
 } from '../../src/utils/crmDocumentExtractor';
 import { extractTextFromUploadedDocument } from '../../server/utils/documentTextExtractor';
@@ -183,5 +184,69 @@ describe('Unit Suite: AI Document / Photo Extraction & Next-Step Actions', () =>
     expect(text).toContain('Siddharth Nair');
     expect(text).toContain('Zenith Robotics');
     expect(text).toContain('siddharth@zenithrobotics.com');
+  });
+
+  it('returns noCrmData without inventing fields for unrelated docs or empty images', () => {
+    const emptyImage = extractCrmDataFromText(
+      '',
+      'cat-photo.png',
+      'Extract CRM lead, contact, and deal details from this photo',
+      'image'
+    );
+    expect(emptyImage.noCrmData).toBe(true);
+    expect(hasExtractedCrmData(emptyImage)).toBe(false);
+    expect(emptyImage.lead).toBeNull();
+    expect(emptyImage.contact).toBeNull();
+    expect(emptyImage.deal).toBeNull();
+    expect(emptyImage.task).toBeNull();
+    expect(buildDocumentAnalysisMarkdown(emptyImage, 'cat-photo.png', 'INR', 'en')).toContain(
+      'No CRM-related data could be fetched or extracted'
+    );
+
+    const unrelatedText = extractCrmDataFromText(
+      'A sunny afternoon walk through the botanical garden with tall green trees.',
+      'journal.txt',
+      'Extract CRM fields',
+      'document'
+    );
+    expect(unrelatedText.noCrmData).toBe(true);
+    expect(hasExtractedCrmData(unrelatedText)).toBe(false);
+    expect(unrelatedText.lead).toBeNull();
+    expect(unrelatedText.deal).toBeNull();
+    expect(unrelatedText.task).toBeNull();
+
+    const aiNoData = parseAiDocumentResponse(
+      `No CRM-related data could be fetched or extracted from this image.\n\`\`\`json\n{"noCrmData":true,"lead":null,"contact":null,"deal":null,"task":null}\n\`\`\``,
+      emptyImage
+    );
+    expect(aiNoData.extractedData.noCrmData).toBe(true);
+    expect(hasExtractedCrmData(aiNoData.extractedData)).toBe(false);
+  });
+
+  it('keeps missing optional fields strictly null when only partial CRM fields are present', () => {
+    const partial = extractCrmDataFromText(
+      'Name: Riya Sharma\nEmail: riya@northstar.io',
+      'partial.txt',
+      '',
+      'document'
+    );
+
+    expect(hasExtractedCrmData(partial)).toBe(true);
+    expect(partial.noCrmData).toBe(false);
+    expect(partial.lead?.name).toBe('Riya Sharma');
+    expect(partial.lead?.email).toBe('riya@northstar.io');
+    expect(partial.lead?.phone).toBeNull();
+    expect(partial.lead?.companyName).toBeNull();
+    expect(partial.lead?.title).toBeNull();
+    expect(partial.lead?.estimatedValue).toBeNull();
+    expect(partial.contact?.name).toBe('Riya Sharma');
+    expect(partial.contact?.companyName).toBeNull();
+    expect(partial.deal).toBeNull();
+    expect(partial.task).toBeNull();
+
+    const markdown = buildDocumentAnalysisMarkdown(partial, 'partial.txt', 'INR', 'en');
+    expect(markdown).toContain('`null`');
+    expect(markdown).not.toContain('250000');
+    expect(markdown).not.toContain('Organization');
   });
 });

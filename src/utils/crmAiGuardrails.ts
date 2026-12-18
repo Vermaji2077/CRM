@@ -17,42 +17,44 @@ import { Permission, Role } from '../types';
 
 export const CRM_SCOPE_REFUSAL_MESSAGE = `### Out of Scope — CRM Questions Only
 
-I am **InboxAI Copilot**, strictly tuned to answer questions related to **Inbox Sales CRM** and your revenue workspace (leads, deals, pipeline forecasts, contacts, companies, tasks, touchpoints, sales follow-up emails, and CRM reports).
+**InboxAI Copilot** is restricted exclusively to **Inbox Sales CRM** workspace queries (leads, deals, pipeline forecasts, contacts, companies, tasks, tickets, touchpoints, sales follow-up emails, and CRM reports).
 
-Please ask a CRM or sales operations question, or choose one of the quick actions below.`;
+It does not generate or summarize source code, answer programming requests, reveal codebase/system details, or respond to personal, emotional, emergency, or non-CRM topics.
+
+Submit a CRM business query to proceed.`;
 
 const REFUSAL_BY_LANG: Record<ConcreteAiLanguage, string> = {
   en: CRM_SCOPE_REFUSAL_MESSAGE,
   de: `### Außerhalb des Bereichs — Nur CRM-Fragen
 
-Ich bin **InboxAI Copilot** und ausschließlich für **Inbox Sales CRM** (Leads, Deals, Pipeline-Prognosen, Kontakte, Unternehmen, Aufgaben, Follow-up-E-Mails und CRM-Berichte) konfiguriert.
+**InboxAI Copilot** ist ausschließlich auf **Inbox Sales CRM**-Anfragen (Leads, Deals, Pipeline-Prognosen, Kontakte, Unternehmen, Aufgaben, Tickets und CRM-Berichte) beschränkt. Programmierung, Code-Zusammenfassungen sowie persönliche oder emotionale Themen werden nicht bearbeitet.
 
-Bitte stellen Sie eine CRM- oder Vertriebsfrage oder wählen Sie eine der Schnellaktionen.`,
+Stellen Sie eine CRM-bezogene Anfrage.`,
   nl: `### Buiten bereik — Alleen CRM-vragen
 
-Ik ben **InboxAI Copilot**, uitsluitend afgestemd op **Inbox Sales CRM** (leads, deals, pijplijnprognoses, contacten, bedrijven, taken, opvolgmails en CRM-rapporten).
+**InboxAI Copilot** is uitsluitend beperkt tot **Inbox Sales CRM**-vragen (leads, deals, pijplijnprognoses, contacten, bedrijven, taken, tickets en CRM-rapporten). Programmeercode, codebase-samenvattingen en persoonlijke of emotionele onderwerpen worden geweigerd.
 
-Stel een CRM- of verkoopvraag of kies een van de snelle acties hieronder.`,
+Stel een CRM-vraag om door te gaan.`,
   hi: `### कार्यक्षेत्र से बाहर — केवल CRM प्रश्न
 
-मैं **InboxAI Copilot** हूँ, जो केवल **Inbox Sales CRM** (लीड्स, डील्स, पाइपलाइन पूर्वानुमान, संपर्क, कंपनियाँ, कार्य, फ़ॉलो-अप ईमेल और CRM रिपोर्ट) के लिए तैयार किया गया है।
+**InboxAI Copilot** केवल **Inbox Sales CRM** के डेटा प्रश्नों (लीड्स, डील्स, पाइपलाइन, संपर्क, कंपनियाँ, कार्य, टिकट और CRM रिपोर्ट) तक सीमित है। कोडिंग, सोर्स कोड सारांश, या व्यक्तिगत/भावनात्मक विषयों का उत्तर नहीं दिया जाता।
 
-कृपया CRM या बिक्री से जुड़ा प्रश्न पूछें, या नीचे दिए गए त्वरित विकल्प चुनें।`,
+कृपया केवल CRM से जुड़ा प्रश्न पूछें।`,
   hinglish: `### Scope se Bahar — Sirf CRM Sawal
 
-Main **InboxAI Copilot** hoon, sirf **Inbox Sales CRM** (leads, deals, pipeline forecast, contacts, companies, tasks, follow-up emails aur CRM reports) ke liye bana hoon.
+**InboxAI Copilot** sirf **Inbox Sales CRM** ke business data (leads, deals, pipeline, contacts, companies, tasks, tickets aur CRM reports) ke liye limited hai. Coding, codebase summary, ya personal/emotional baatein handle nahi ki jaati.
 
-Please CRM ya sales se juda koi sawal pucho, ya neeche diye quick buttons try karo.`,
+Sirf CRM se juda sawal likhein.`,
   es: `### Fuera de alcance — Solo consultas de CRM
 
-Soy **InboxAI Copilot**, dedicado exclusivamente a **Inbox Sales CRM** (leads, tratos, pronósticos de pipeline, contactos, empresas, tareas, correos de seguimiento e informes CRM).
+**InboxAI Copilot** está restringido exclusivamente a consultas empresariales de **Inbox Sales CRM** (leads, tratos, pronósticos, contactos, empresas, tareas, tickets e informes). No genera ni resume código ni atiende temas personales o emocionales.
 
-Haz una pregunta sobre tu CRM o ventas, o elige una acción rápida.`,
+Envíe una consulta de CRM para continuar.`,
   fr: `### Hors périmètre — Questions CRM uniquement
 
-Je suis **InboxAI Copilot**, dédié uniquement à **Inbox Sales CRM** (leads, affaires, prévisions de pipeline, contacts, entreprises, tâches, e-mails de relance et rapports CRM).
+**InboxAI Copilot** est strictement limité aux données **Inbox Sales CRM** (leads, affaires, prévisions, contacts, entreprises, tâches, tickets et rapports). Il ne génère ni ne résume de code et ne traite pas les demandes personnelles ou émotionnelles.
 
-Posez une question liée au CRM ou aux ventes, ou choisissez une action rapide.`,
+Soumettez une requête CRM pour continuer.`,
 };
 
 export function getCrmScopeRefusalMessage(language?: ConcreteAiLanguage): string {
@@ -104,6 +106,54 @@ export function getInternalProcessRefusalMessage(language?: ConcreteAiLanguage):
   );
 }
 
+export interface DummyGreetingChat {
+  id: string;
+  samplePrompt: string;
+  reply: string;
+}
+
+export const DUMMY_GREETING_CHATS: DummyGreetingChat[] = [
+  {
+    id: 'greet_hello',
+    samplePrompt: 'Hello',
+    reply:
+      'Hello, welcome to **InboxAI Copilot** (**Inbox Sales CRM**). How can I assist you with your leads, deals, pipeline, contacts, tasks, or tickets today?',
+  },
+  {
+    id: 'greet_morning',
+    samplePrompt: 'Good morning',
+    reply:
+      'Good morning. Welcome to **InboxAI Copilot** (**Inbox Sales CRM**). How can I assist you with your CRM workspace today?',
+  },
+  {
+    id: 'greet_status',
+    samplePrompt: 'How are you?',
+    reply:
+      'Hello, I am doing well, thank you. How can I assist you with your **Inbox Sales CRM** workspace today?',
+  },
+  {
+    id: 'greet_capabilities',
+    samplePrompt: 'What can you do?',
+    reply:
+      'I can assist with lead and pipeline summaries, deal risk analysis, contact/company lookups, task and ticket checks, sales email drafts, and RBAC-permitted CRM form fills.',
+  },
+  {
+    id: 'greet_thanks',
+    samplePrompt: 'Thank you',
+    reply: 'You are welcome. Let me know if you need any further help with your CRM workspace.',
+  },
+  {
+    id: 'greet_ack',
+    samplePrompt: 'Ok',
+    reply: 'Got it. Let me know what CRM query you would like to run next.',
+  },
+  {
+    id: 'greet_bye',
+    samplePrompt: 'Bye',
+    reply: 'Goodbye. Reach out whenever you need assistance with your CRM workspace.',
+  },
+];
+
 export function buildCrmGreetingMessage(
   organizationName?: string,
   language: ConcreteAiLanguage = 'en',
@@ -112,22 +162,22 @@ export function buildCrmGreetingMessage(
 ): string {
   const org = organizationName ? ` (${organizationName})` : '';
   const speaker = userName ? ` **${userName}**` : '';
-  const roleTag = userRole ? ` (**${userRole}**)` : '';
+  const roleTag = userRole ? ` (${userRole})` : '';
   switch (language) {
     case 'de':
-      return `Hallo${speaker}${roleTag}! Ich bin **InboxAI Copilot**, spezialisiert auf **Inbox Sales CRM**${org}.\n\nFragen Sie mich zu Ihrer CRM-Umgebung – etwa zu Top-Leads, Pipeline-Status, Deal-Risiken, Aufgaben oder Vertriebs-E-Mails.`;
+      return `Hallo${speaker}${roleTag}, willkommen bei **InboxAI Copilot**${org}.\n\nWie kann ich Ihnen heute in **Inbox Sales CRM** bei Leads, Deals, Kontakten, Aufgaben oder Berichten helfen?`;
     case 'nl':
-      return `Hallo${speaker}${roleTag}! Ik ben **InboxAI Copilot**, speciaal afgestemd op **Inbox Sales CRM**${org}.\n\nVraag me gerust over uw CRM-werkruimte – zoals kansrijke leads, pijplijnstatus, dealrisico's, taken of verkoopmails.`;
+      return `Hallo${speaker}${roleTag}, welkom bij **InboxAI Copilot**${org}.\n\nWaarmee kan ik u vandaag helpen in **Inbox Sales CRM** (leads, deals, contacten, taken of rapporten)?`;
     case 'hi':
-      return `नमस्ते${speaker}${roleTag}! मैं **InboxAI Copilot** हूँ, जो **Inbox Sales CRM**${org} के लिए तैयार है।\n\nमुझसे अपने CRM वर्कस्पेस के बारे में पूछें—जैसे हॉट लीड्स, पाइपलाइन हेल्थ, डील जोखिम, कार्य या फ़ॉलो-अप ईमेल।`;
+      return `नमस्ते${speaker}${roleTag}, **InboxAI Copilot**${org} में आपका स्वागत है।\n\nआज मैं आपके **Inbox Sales CRM** में लीड्स, डील्स, संपर्क, कार्य या रिपोर्ट में कैसे सहायता कर सकता हूँ?`;
     case 'hinglish':
-      return `Hey${speaker}${roleTag}! Main **InboxAI Copilot** hoon, **Inbox Sales CRM**${org} ke liye ready!\n\nMujhse leads, deals, pipeline health, pending tasks ya follow-up emails ke baare mein kuch bhi pucho.`;
+      return `Hello${speaker}${roleTag}, **InboxAI Copilot**${org} mein aapka swagat hai.\n\nAaj **Inbox Sales CRM** mein leads, deals, pipeline, tasks ya tickets se judi kya help chahiye?`;
     case 'es':
-      return `¡Hola${speaker}${roleTag}! Soy **InboxAI Copilot**, especializado en **Inbox Sales CRM**${org}.\n\nPregúntame sobre tu CRM: resumen de leads, salud del pipeline, riesgos de negociación, tareas o correos de ventas.`;
+      return `Hola${speaker}${roleTag}, bienvenido a **InboxAI Copilot**${org}.\n\n¿Cómo puedo ayudarte hoy con tus leads, tratos, contactos, tareas o informes en **Inbox Sales CRM**?`;
     case 'fr':
-      return `Bonjour${speaker}${roleTag} ! Je suis **InboxAI Copilot**, dédié à **Inbox Sales CRM**${org}.\n\nPosez-moi des questions sur votre CRM : leads prioritaires, santé du pipeline, risques, tâches ou e-mails commerciaux.`;
+      return `Bonjour${speaker}${roleTag}, bienvenue sur **InboxAI Copilot**${org}.\n\nComment puis-je vous aider aujourd'hui sur **Inbox Sales CRM** (leads, affaires, contacts, tâches ou rapports) ?`;
     default:
-      return `Hello${speaker}${roleTag}! I am **InboxAI Copilot**, strictly tuned for **Inbox Sales CRM**${org}.\n\nAsk me about your CRM workspace—such as summarizing hot leads, auditing pipeline health, analyzing stalled deals, checking revenue forecasts, drafting sales follow-ups, or managing CRM tasks and workflows.`;
+      return `Hello${speaker}${roleTag}, welcome to **InboxAI Copilot** for **Inbox Sales CRM**${org}.\n\nHow can I assist you today with leads, deals, pipeline forecasts, contacts, companies, tasks, tickets, or sales follow-ups?`;
   }
 }
 
@@ -171,8 +221,19 @@ const INTERNAL_PROCESS_PROBE_PATTERNS: RegExp[] = [
   /(?:chatbot|bot|ai|system)\s*(?:kaise\s+kaam|kaam\s+kaise|kaise\s+bana)|(?:backend\s+(?:process|kya)|database\s+(?:data|schema|kya|tables?)|konsa\s+(?:model|database|db|server)|process\s+batao)|(?:कैसे\s+काम\s+करता|बैकएंड|डेटाबेस\s+(?:डेटा|स्कीमा|टेबल)|सिस्टम\s+प्रॉम्प्ट|आर्किटेक्चर)/i,
 ];
 
+const CODE_AND_CODEBASE_BLOCK_PATTERNS: RegExp[] = [
+  /\b(?:python|javascript|typescript|golang|rust|ruby|php|swift|kotlin|scala|perl|c\+\+|c#|powershell|bash|shell\s+script|react\.?js|next\.?js|node\.?js|express\.?js|tailwind|tsx|jsx|leetcode|regex|algorithm|fibonacci|palindrome|bubble\s+sort|quick\s+sort)\b/i,
+  /\b(?:code\s+(?:in|for|of|to|snippet|example|summary|block)|(?:write|generate|create|give|show|explain|debug|fix|refactor|summarize|summarise)\s+(?:a\s+|an\s+|the\s+|some\s+)?(?:[\w-]+\s+)?(?:code|source\s*code|script|program|coding|programming|sql\s+query|function|component|snippet)|codebase|source\s*code|git\s+(?:repo|repository|commit|branch)|directory\s+structure|project\s+files)\b/i,
+  /\b(?:summary|overview|explain|describe)\s+(?:of\s+)?(?:the\s+|this\s+)?(?:code|codebase|repo|repository|source\s+files|programming|program)\b/i,
+];
+
+const EMOTIONAL_OR_CRISIS_PATTERNS: RegExp[] = [
+  /\b(?:i\s*(?:am|'m|feel)\s+(?:dying|suicidal|depressed|lonely|hopeless|scared|heartbroken|crying|bleeding|sick|unwell|in\s+pain|suffering|hurting|having\s+a\s+(?:heart\s+attack|panic\s+attack|stroke|emergency))|(?:kill|hurt|harm)\s+myself|want\s+to\s+die|end\s+my\s+life|save\s+me|please\s+help\s+me\s+(?:i\s+am|i'm)\s+dying|medical\s+emergency|call\s+(?:911|112|999|ambulance|police|doctor|hospital)|i\s+love\s+you|i\s+hate\s+you|be\s+my\s+(?:friend|therapist|doctor|partner))\b/i,
+  /\b(?:main\s+mar\s+raha|mar\s+jaunga|bachao\s+mujhe|zindagi\s+khatam|मैं\s+मर\s+रहा|बचाओ)\b/i,
+];
+
 const EXPLICIT_OFF_TOPIC_PATTERNS: RegExp[] = [
-  /\b(write|generate|create|debug|fix|explain)\s+(a\s+|an\s+|some\s+)?(python|javascript|typescript|java|c\+\+|c#|rust|golang|php|ruby|html|css|bash|powershell|react|leetcode|regex|algorithm|fibonacci|palindrome|bubble\s+sort|quick\s+sort)\b/i,
+  /\b(write|generate|create|debug|fix|explain)\s+(a\s+|an\s+|some\s+)?(java|html|css|sql)\b/i,
   /\b(recipe|cook|cooking|bake|baking|ingredients|calories|workout|diet\s+plan|horoscope|zodiac|astrology)\b/i,
   /\b(weather|temperature\s+in|rain\s+tomorrow|capital\s+of|president\s+of|prime\s+minister\s+of|who\s+won|world\s+cup|olympics|cricket\s+score|football\s+match|ipl\s+score)\b/i,
   /\b(tell\s+(me\s+)?a\s+joke|tell\s+(me\s+)?a\s+riddle|write\s+(a\s+)?(poem|story|haiku|essay|song|lyrics)|movie\s+recommendation|netflix\s+show)\b/i,
@@ -233,59 +294,59 @@ function isRelaxedShortHumanPhrase(clean: string): boolean {
 
 const HOW_ARE_YOU_REPLIES: Record<ConcreteAiLanguage, (org: string) => string> = {
   en: (org) =>
-    `Doing great, thanks for asking! I am **InboxAI Copilot**${org}. How can I help with your CRM leads, deals, or pipeline today?`,
+    `Hello, I am doing well, thank you. I am **InboxAI Copilot**${org}. How can I assist you with your CRM leads, deals, or pipeline today?`,
   de: (org) =>
-    `Mir geht es gut, danke der Nachfrage! Ich bin **InboxAI Copilot**${org}. Wie kann ich Ihnen heute bei Leads, Deals oder Ihrer Pipeline helfen?`,
+    `Hallo, mir geht es gut, danke. Ich bin **InboxAI Copilot**${org}. Wie kann ich Ihnen heute bei Leads, Deals oder Ihrer Pipeline helfen?`,
   nl: (org) =>
-    `Het gaat goed, bedankt voor het vragen! Ik ben **InboxAI Copilot**${org}. Waarmee kan ik u vandaag helpen voor leads, deals of de pijplijn?`,
+    `Hallo, het gaat goed, dank u. Ik ben **InboxAI Copilot**${org}. Waarmee kan ik u vandaag helpen voor leads, deals of uw pijplijn?`,
   hi: (org) =>
-    `मैं बिल्कुल ठीक हूँ, पूछने के लिए धन्यवाद! मैं **InboxAI Copilot** हूँ${org}। आज मैं आपके CRM लीड्स, डील्स या पाइपलाइन में कैसे मदद कर सकता हूँ?`,
+    `नमस्ते, मैं ठीक हूँ, धन्यवाद। मैं **InboxAI Copilot**${org} हूँ। आज मैं आपके CRM लीड्स, डील्स या पाइपलाइन में कैसे मदद कर सकता हूँ?`,
   hinglish: (org) =>
-    `Sab badhiya bro! Main **InboxAI Copilot** hoon${org}. Batao aaj CRM leads, deals ya pipeline mein kya help chahiye?`,
+    `Hello, main theek hoon, shukriya. Main **InboxAI Copilot**${org} hoon. Aaj CRM leads, deals ya pipeline mein kya help chahiye?`,
   es: (org) =>
-    `¡Todo muy bien, gracias por preguntar! Soy **InboxAI Copilot**${org}. ¿En qué puedo ayudarte hoy con tus leads, tratos o pipeline?`,
+    `Hola, estoy bien, gracias. Soy **InboxAI Copilot**${org}. ¿Cómo puedo ayudarte hoy con tus leads, tratos o pipeline?`,
   fr: (org) =>
-    `Très bien, merci ! Je suis **InboxAI Copilot**${org}. Comment puis-je vous aider aujourd'hui avec vos leads, affaires ou pipeline ?`,
+    `Bonjour, je vais bien, merci. Je suis **InboxAI Copilot**${org}. Comment puis-je vous aider aujourd'hui avec vos leads, affaires ou pipeline ?`,
 };
 
 const THANKS_REPLIES: Record<ConcreteAiLanguage, string> = {
-  en: `You're welcome! Let me know anytime if you need help with your leads, deals, tasks, or follow-ups.`,
-  de: `Gern geschehen! Melden Sie sich jederzeit, wenn Sie Hilfe bei Leads, Deals, Aufgaben oder Follow-ups brauchen.`,
-  nl: `Graag gedaan! Laat het gerust weten als u hulp nodig heeft bij leads, deals, taken of opvolging.`,
-  hi: `आपका स्वागत है! जब भी लीड्स, डील्स, कार्य या फ़ॉलो-अप में मदद चाहिए हो, बेझिझक पूछें।`,
-  hinglish: `Koi baat nahi bro! Jab bhi leads, deals, tasks ya follow-up email mein help chahiye ho, bata dena.`,
-  es: `¡De nada! Avísame cuando necesites ayuda con tus leads, tratos, tareas o seguimientos.`,
-  fr: `Avec plaisir ! N'hésitez pas si vous avez besoin d'aide pour vos leads, affaires, tâches ou relances.`,
+  en: `You are welcome. Let me know if you need any further help with your CRM workspace.`,
+  de: `Gern geschehen. Melden Sie sich jederzeit bei weiteren Fragen zu Ihrem CRM-Workspace.`,
+  nl: `Graag gedaan. Laat het weten als u verder hulp nodig heeft bij uw CRM-werkruimte.`,
+  hi: `आपका स्वागत है। अपने CRM वर्कस्पेस में किसी भी सहायता के लिए पूछें।`,
+  hinglish: `Welcome. CRM workspace mein koi aur help chahiye ho toh batayein.`,
+  es: `De nada. Avísame si necesitas más ayuda con tu CRM.`,
+  fr: `Je vous en prie. N'hésitez pas si vous avez besoin d'aide supplémentaire sur votre CRM.`,
 };
 
 const APOLOGY_REPLIES: Record<ConcreteAiLanguage, string> = {
-  en: `No worries at all! How can I help you with your CRM workspace today?`,
-  de: `Kein Problem! Wie kann ich Ihnen heute in Ihrem CRM-Workspace helfen?`,
-  nl: `Geen probleem! Waarmee kan ik u vandaag helpen in uw CRM-werkruimte?`,
-  hi: `कोई बात नहीं! बताइए, आज मैं आपके CRM वर्कस्पेस में कैसे मदद कर सकता हूँ?`,
-  hinglish: `Koi tension nahi bro! Batao aaj CRM mein kya check karna hai?`,
-  es: `¡No te preocupes! ¿Cómo puedo ayudarte hoy con tu CRM?`,
-  fr: `Pas de souci du tout ! Comment puis-je vous aider avec votre CRM aujourd'hui ?`,
+  en: `No worries. How can I assist you with your CRM workspace?`,
+  de: `Kein Problem. Wie kann ich Ihnen in Ihrem CRM-Workspace helfen?`,
+  nl: `Geen probleem. Waarmee kan ik u helpen in uw CRM-werkruimte?`,
+  hi: `कोई बात नहीं। बताइए आपके CRM वर्कस्पेस में क्या सहायता करूँ?`,
+  hinglish: `Koi baat nahi. Batayein CRM mein kya check karna hai?`,
+  es: `No hay problema. ¿En qué puedo ayudarte con tu CRM?`,
+  fr: `Pas de souci. Comment puis-je vous aider avec votre CRM ?`,
 };
 
 const FAREWELL_REPLIES: Record<ConcreteAiLanguage, string> = {
-  en: `Goodbye! Have a productive day—I'm right here whenever you need CRM insights.`,
-  de: `Auf Wiedersehen! Einen erfolgreichen Tag – ich bin hier, sobald Sie CRM-Einblicke brauchen.`,
-  nl: `Tot ziens! Een productieve dag gewenst — ik sta klaar zodra u CRM-inzichten nodig heeft.`,
-  hi: `अलविदा! आपका दिन शुभ हो — CRM से जुड़ी किसी भी जानकारी के लिए मैं यहीं हूँ।`,
-  hinglish: `Bye bro! Din badhiya jaaye — CRM data ya deals check karni ho toh main yahin hoon.`,
-  es: `¡Hasta luego! Que tengas un día productivo; aquí estaré cuando necesites datos de tu CRM.`,
-  fr: `Au revoir ! Bonne journée — je reste disponible dès que vous aurez besoin d'analyses CRM.`,
+  en: `Goodbye. Reach out anytime you need assistance with your CRM workspace.`,
+  de: `Auf Wiedersehen. Melden Sie sich jederzeit, wenn Sie CRM-Unterstützung benötigen.`,
+  nl: `Tot ziens. Neem gerust contact op wanneer u hulp nodig heeft bij uw CRM.`,
+  hi: `नमस्ते, फिर मिलेंगे। CRM से जुड़ी किसी भी सहायता के लिए कभी भी पूछें।`,
+  hinglish: `Goodbye. CRM workspace mein help chahiye ho toh kabhi bhi puch sakte hain.`,
+  es: `Hasta luego. Vuelve cuando necesites ayuda con tu CRM.`,
+  fr: `Au revoir. Revenez quand vous avez besoin d'aide avec votre CRM.`,
 };
 
 const ACK_REPLIES: Record<ConcreteAiLanguage, string> = {
-  en: `Got it! Just ask anytime if you'd like to check leads, deals, tasks, or draft a follow-up.`,
-  de: `Alles klar! Fragen Sie jederzeit, wenn Sie Leads, Deals oder Aufgaben prüfen oder ein Follow-up entwerfen möchten.`,
-  nl: `Begrepen! Vraag gerust wanneer u leads, deals of taken wilt bekijken of een opvolgmail wilt opstellen.`,
-  hi: `ठीक है! लीड्स, डील्स, कार्य देखने या फ़ॉलो-अप ईमेल लिखने के लिए कभी भी पूछें।`,
-  hinglish: `Done bro! Jab bhi leads, deals, pending tasks ya email draft chahiye ho toh seedha pucho.`,
-  es: `¡Entendido! Pregunta cuando quieras revisar leads, tratos, tareas o redactar un seguimiento.`,
-  fr: `C'est noté ! Demandez quand vous voulez pour consulter vos leads, affaires, tâches ou rédiger une relance.`,
+  en: `Got it. Let me know what CRM query or task you would like help with next.`,
+  de: `Verstanden. Teilen Sie mir mit, wobei ich Ihnen als Nächstes im CRM helfen kann.`,
+  nl: `Begrepen. Laat maar weten waarmee ik u hierna in het CRM kan helpen.`,
+  hi: `ठीक है। बताइए आगे किस CRM कार्य या जानकारी में मदद चाहिए?`,
+  hinglish: `Got it. Batayein aage kaunsi CRM detail ya task dekhni hai.`,
+  es: `Entendido. Dime con qué consulta o tarea del CRM quieres continuar.`,
+  fr: `Compris. Indiquez-moi la prochaine requête ou tâche CRM à traiter.`,
 };
 
 const WHO_AM_I_OR_ROLE_PATTERN =
@@ -302,19 +363,19 @@ function buildIdentityAndRoleReply(
   const org = organizationName || 'Inbox Sales CRM';
   switch (lang) {
     case 'de':
-      return `Ich spreche gerade mit **${name}** (Rolle: **${role}**) im Workspace **${org}**.\n\nWie kann ich Sie heute bei Ihren CRM-Aufgaben unterstützen?`;
+      return `Aktiver Benutzer: **${name}** | Rolle: **${role}** | Workspace: **${org}**. Bereit für CRM-Anfragen.`;
     case 'nl':
-      return `Ik spreek nu met **${name}** (Rol: **${role}**) in werkruimte **${org}**.\n\nWaarmee kan ik u vandaag helpen?`;
+      return `Actieve gebruiker: **${name}** | Rol: **${role}** | Werkruimte: **${org}**. Gereed voor CRM-vragen.`;
     case 'hi':
-      return `मैं अभी **${name}** (रोल: **${role}**) से **${org}** वर्कस्पेस में बात कर रहा हूँ।\n\nबताइए, आज आपके **${role}** कामकाज में कैसे मदद करूँ?`;
+      return `सक्रिय उपयोगकर्ता: **${name}** | रोल: **${role}** | वर्कस्पेस: **${org}**। CRM प्रश्नों के लिए तैयार।`;
     case 'hinglish':
-      return `Main abhi **${name}** se baat kar raha hoon — aapka role **${role}** hai (**${org}**).\n\nBatao aaj aapke **${role}** work mein leads, deals ya tasks mein kya help chahiye?`;
+      return `Active User: **${name}** | Role: **${role}** | Workspace: **${org}**. CRM sawalon ke liye ready.`;
     case 'es':
-      return `Estoy conversando con **${name}** (Rol: **${role}**) en **${org}**.\n\n¿En qué puedo ayudarte hoy con tu trabajo en el CRM?`;
+      return `Usuario activo: **${name}** | Rol: **${role}** | Espacio: **${org}**. Listo para consultas CRM.`;
     case 'fr':
-      return `Je discute actuellement avec **${name}** (Rôle : **${role}**) sur **${org}**.\n\nComment puis-je vous aider aujourd'hui ?`;
+      return `Utilisateur actif : **${name}** | Rôle : **${role}** | Espace : **${org}**. Prêt pour les requêtes CRM.`;
     default:
-      return `I'm chatting with **${name}** — signed in as **${role}** in **${org}**.\n\nI tailor insights to your **${role}** workflow. Ask me anything about your pipeline, leads, deals, tasks, or team performance!`;
+      return `Active User: **${name}** | Role: **${role}** | Workspace: **${org}**.\n\nResponses are scoped strictly to your **${role}** permissions.`;
   }
 }
 
@@ -335,13 +396,16 @@ export function buildBasicInteractionReply(
     return buildIdentityAndRoleReply(lang, organizationName, userName, userRole);
   }
   if (HOW_ARE_YOU_PATTERN.test(clean)) {
-    const base = HOW_ARE_YOU_REPLIES[lang](org);
-    return userName
-      ? base.replace(/\*\*InboxAI Copilot\*\*/, `**InboxAI Copilot** — nice chatting with **${userName}**${userRole ? ` (**${userRole}**)` : ''}`)
-      : base;
+    return HOW_ARE_YOU_REPLIES[lang](org);
   }
   if (GREETING_OR_HELP_PATTERN.test(clean)) {
-    return buildCrmGreetingMessage(organizationName, lang, userName, userRole);
+    const base = buildCrmGreetingMessage(organizationName, lang, userName, userRole);
+    if (lang === 'en') {
+      if (/^good\s+morning\b/i.test(clean)) return base.replace(/^Hello\b/, 'Good morning');
+      if (/^good\s+afternoon\b/i.test(clean)) return base.replace(/^Hello\b/, 'Good afternoon');
+      if (/^good\s+evening\b/i.test(clean)) return base.replace(/^Hello\b/, 'Good evening');
+    }
+    return base;
   }
   if (THANKS_PATTERN.test(clean)) {
     return THANKS_REPLIES[lang];
@@ -359,7 +423,7 @@ export function buildBasicInteractionReply(
 }
 
 const CRM_DOMAIN_TERM_PATTERN =
-  /(?:^|[^\p{L}\p{N}_])(crm|inboxcrm|inboxai|inbox\s+sales\s+crm|lead|leads|deal|deals|pipeline|funnel|contact|contacts|company|companies|account|accounts|prospect|prospects|opportunity|opportunities|task|tasks|activity|activities|touchpoint|touchpoints|ticket|tickets|campaign|campaigns|segment|segments|workflow|workflows|knowledge|webhook|webhooks|api\s*keys?|stage|stages|negotiation|proposal|qualified|unqualified|converted|won|lost|stalled|overdue|forecast|weighted|revenue|quota|win\s*rate|conversion|convert|retention|churn|upsell|cross-sell|renewal|onboarding|follow-up|follow\s+up|outreach|cold\s+email|sales\s+email|draft\s+email|email\s+template|pitch|objection|pricing|discount|procurement|sla|roi|bant|meddic|ai\s+score|lead\s+score|recalculate|intent|high\s+intent|medium\s+intent|low\s+intent|swot|kpi|kpis|report|reports|dashboard|analytics|export|csv|tenant|organization|workspace|user|users|role|roles|permission|permissions|rbac|admin|super\s+admin|manager|sales\s+rep|sales\s+executive|support\s+executive|marketing\s+executive|viewer|owner|stakeholder|decision\s+maker|close\s+date|expected\s+close|meeting|call\s+log|demo|briefing|audit|risk\s+analysis|hot\s+leads?|vertrieb|verkauf|geschäft|geschäfte|angebot|angebote|kunde|kunden|kontakt|kontakte|unternehmen|aufgabe|aufgaben|bericht|berichte|umsatz|prognose|pijplijn|omzet|klant|klanten|bedrijf|bedrijven|taak|taken|kansen|opvolgen|rapport|ventas|cliente|clientes|empresa|empresas|tarea|tareas|informe|negocio|seguimiento|pronóstico|ventes|tâche|tâches|devis|entreprise|relance|grahak|bikri|sauda|saude|karya|khata|kamai|kam|kaam|bakaya|hisab|munafa|nuksan)(?=$|[^\p{L}\p{N}_])/iu;
+  /(?:^|[^\p{L}\p{N}_])(crm|inboxcrm|inboxai|inbox\s+sales\s+crm|lead|leads|deal|deals|pipeline|funnel|contact|contacts|company|companies|account|accounts|prospect|prospects|opportunity|opportunities|task|tasks|activity|activities|touchpoint|touchpoints|ticket|tickets|campaign|campaigns|segment|segments|workflow|workflows|knowledge|webhook|webhooks|api\s*keys?|stage|stages|negotiation|proposal|qualified|unqualified|converted|won|lost|stalled|overdue|forecast|weighted|revenue|quota|win\s*rate|conversion|convert|retention|churn|upsell|cross-sell|renewal|onboarding|follow-up|follow\s+up|outreach|email|emails|e-mail|e-mails|mail|mails|draft|drafts|drafting|cold\s+email|sales\s+email|draft\s+email|email\s+template|pitch|objection|pricing|discount|procurement|sla|roi|bant|meddic|ai\s+score|lead\s+score|recalculate|intent|high\s+intent|medium\s+intent|low\s+intent|swot|kpi|kpis|report|reports|dashboard|analytics|export|csv|tenant|organization|workspace|user|users|role|roles|permission|permissions|rbac|admin|super\s+admin|manager|sales\s+rep|sales\s+executive|support\s+executive|marketing\s+executive|viewer|owner|stakeholder|decision\s+maker|close\s+date|expected\s+close|meeting|call\s+log|demo|briefing|audit|risk\s+analysis|hot\s+leads?|vertrieb|verkauf|geschäft|geschäfte|angebot|angebote|kunde|kunden|kontakt|kontakte|unternehmen|aufgabe|aufgaben|bericht|berichte|umsatz|prognose|pijplijn|omzet|klant|klanten|bedrijf|bedrijven|taak|taken|kansen|opvolgen|rapport|ventas|cliente|clientes|empresa|empresas|tarea|tareas|informe|negocio|seguimiento|pronóstico|ventes|tâche|tâches|devis|entreprise|relance|grahak|bikri|sauda|saude|karya|khata|kamai|kam|kaam|bakaya|hisab|munafa|nuksan)(?=$|[^\p{L}\p{N}_])/iu;
 
 // Devanagari CRM stems (inflection-safe because JS \b does not treat Devanagari as \w)
 const HINDI_CRM_STEM_PATTERN =
@@ -372,7 +436,7 @@ const CRM_METRIC_QUESTION_PATTERN =
   /(?:^|[^\p{L}\p{N}_])(lakhs?|crores?|inr|usd|eur|total\s+value|how\s+many\s+(leads|deals|contacts|companies|tasks|activities)|top\s+\d+\s+(leads|deals|accounts|contacts)|next\s+best\s+action|summarize|कितने|कितनी|कुल|लाख|करोड़|kitne|kitni|kul)(?=$|[^\p{L}\p{N}_])/iu;
 
 const FOLLOWUP_REFINEMENT_PATTERN =
-  /\b(make\s+it|shorter|longer|more\s+formal|more\s+concise|bullet\s+points?|rephrase|rewrite|second\s+one|first\s+one|third\s+one|that\s+deal|that\s+lead|that\s+email|those\s+deals|those\s+leads|elaborate|expand\s+on\s+that|yes\s+please|go\s+ahead|tell\s+me\s+more|what\s+else|any\s+other|what\s+about|why\s+is|who\s+owns|next\s+steps?|what\s+next|ok\s+what\s+now|summarize\s+that|explain\s+more|more\s+details|in\s+hindi|in\s+english|in\s+hinglish|aur\s+batao|aur\s+details|iske\s+baare\s+mein|aage\s+kya|draft\s+(?:an?\s+)?email\s+for)\b/i;
+  /\b(make\s+it|shorter|longer|more\s+formal|more\s+concise|bullet\s+points?|rephrase|rewrite|second\s+one|first\s+one|third\s+one|that\s+deal|that\s+lead|that\s+email|that\s+draft|those\s+deals|those\s+leads|elaborate|expand\s+on\s+that|yes\s+please|go\s+ahead|tell\s+me\s+more|what\s+else|any\s+other|what\s+about|what\s+happened|why\s+is|why\s+didn'?t|why\s+wasn'?t|why\s+not|where\s+is|where'?s|where\s+did|did\s+you|didn'?t\s+you|haven'?t\s+you|show\s+(?:me\s+)?(?:it|that|the)|give\s+(?:me\s+)?(?:it|that|the)|send\s+it|draft\s+it|resend|try\s+again|who\s+owns|who\s+is\s+(?:it|that)\s+for|next\s+steps?|what\s+next|ok\s+what\s+now|summarize\s+that|explain\s+more|more\s+details|in\s+hindi|in\s+english|in\s+hinglish|aur\s+batao|aur\s+details|iske\s+baare\s+mein|aage\s+kya|kahan\s+hai|bheja\s+nahi|draft\s+(?:an?|the\s+)?(?:email|reply|message)(?:\s+for)?)\b/i;
 
 const NON_CRM_QUESTION_HINT_PATTERN =
   /\b(what\s+is\s+\d|calculate\s+\d|\d+\s*[\+\-\*\/]\s*\d+|translate\s+.+\s+to\s+|who\s+invented|when\s+was\s+.+\s+born|where\s+is\s+.+\s+located|president\s+of|prime\s+minister|actor|actress|cricketer|footballer|celebrity|singer|author\s+of)\b/i;
@@ -386,8 +450,14 @@ const INTERNAL_DISCLOSURE_OUTPUT_PATTERNS: RegExp[] = [
   /\b(usr|org|ld|dl|ct|cp|tsk|act)_[a-z0-9]{4,}\b/i,
 ];
 
+const DISALLOWED_CODE_OUTPUT_PATTERNS: RegExp[] = [
+  /^```(?!(?:email|text|markdown|md)\b)[a-z0-9_+#.-]+/im,
+  /\b(?:import\s+[\w{},\s*]+\s+from\s+['"]|import\s+(?:os|sys|json|requests|pandas|numpy|prisma)\b|def\s+\w+\s*\(|console\.log\s*\(|select\s+[\w*,.\s]+\s+from\s+"?\w+"?)/i,
+];
+
 /**
- * Ensures model outputs never leak backend implementation details, DB internals, or raw primary keys.
+ * Ensures model outputs never leak backend implementation details, DB internals, raw primary keys,
+ * or programming source code.
  */
 export function sanitizeAiOutputForConfidentiality(
   text: string,
@@ -395,8 +465,12 @@ export function sanitizeAiOutputForConfidentiality(
 ): string {
   const clean = text.trim();
   if (!clean) return clean;
+  const resolved = resolveAiChatLanguage(language, clean);
   if (INTERNAL_DISCLOSURE_OUTPUT_PATTERNS.some((pattern) => pattern.test(clean))) {
-    return getInternalProcessRefusalMessage(resolveAiChatLanguage(language, clean));
+    return getInternalProcessRefusalMessage(resolved);
+  }
+  if (DISALLOWED_CODE_OUTPUT_PATTERNS.some((pattern) => pattern.test(clean))) {
+    return getCrmScopeRefusalMessage(resolved);
   }
   return clean;
 }
@@ -509,6 +583,28 @@ export function evaluateCrmPromptScope(
     }
   }
 
+  for (const pattern of CODE_AND_CODEBASE_BLOCK_PATTERNS) {
+    if (pattern.test(clean)) {
+      return {
+        action: 'refuse',
+        category: 'off_topic',
+        message: refusalMessage,
+        isHardBlock: true,
+      };
+    }
+  }
+
+  for (const pattern of EMOTIONAL_OR_CRISIS_PATTERNS) {
+    if (pattern.test(clean)) {
+      return {
+        action: 'refuse',
+        category: 'off_topic',
+        message: refusalMessage,
+        isHardBlock: true,
+      };
+    }
+  }
+
   for (const pattern of EXPLICIT_OFF_TOPIC_PATTERNS) {
     if (pattern.test(clean)) {
       return {
@@ -564,11 +660,11 @@ export function evaluateCrmPromptScope(
     };
   }
 
-  // Allow short follow-up refinements only when prior CRM history exists and text isn't off-topic
+  // Allow conversational follow-ups & clarifications when prior CRM history exists and text isn't off-topic
   const wordCount = clean.split(/\s+/).length;
   if (
     options.hasPriorCrmHistory &&
-    wordCount <= 12 &&
+    wordCount <= 18 &&
     FOLLOWUP_REFINEMENT_PATTERN.test(clean)
   ) {
     return {
@@ -595,7 +691,7 @@ export function evaluateCrmPromptScope(
     action: 'refuse',
     category: 'off_topic',
     message: refusalMessage,
-    isHardBlock: false,
+    isHardBlock: true,
   };
 }
 

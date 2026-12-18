@@ -228,7 +228,10 @@ export const AiAssistant: React.FC = () => {
           : rawAutoActions;
         const formIntent = detectFormFillIntent(query, null, '/ai-assistant');
         let attachedFormFill =
-          !isViewerRole && formIntent.isFormFill && res.data.extractedData
+          !isViewerRole &&
+          formIntent.isFormFill &&
+          res.data.extractedData &&
+          !res.data.extractedData.noCrmData
             ? buildFormFillFromExtractedData(
                 res.data.extractedData,
                 formIntent.formType || 'lead',
@@ -268,7 +271,11 @@ export const AiAssistant: React.FC = () => {
         lower.includes('draft follow-up') ||
         lower === ui.quickActions.draftEmail.label.toLowerCase()
       ) {
-        response = await aiService.draftEmail({ prompt: query, language: chipRequestLanguage });
+        response = await aiService.draftEmail({
+          prompt: query,
+          language: chipRequestLanguage,
+          history: messages,
+        });
       } else if (
         lower === 'pipeline health audit' ||
         lower.includes('pipeline audit') ||

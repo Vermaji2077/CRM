@@ -3,6 +3,7 @@ import {
   evaluateCrmPromptScope,
   collectCrmEntityNames,
   CRM_SCOPE_REFUSAL_MESSAGE,
+  DUMMY_GREETING_CHATS,
   buildCrmGreetingMessage,
   sanitizeAiOutputForConfidentiality,
 } from '../../src/utils/crmAiGuardrails';
@@ -339,5 +340,85 @@ describe('Unit Suite: CRM AI Domain Guardrails & Markdown Table Engine', () => {
       hasPriorCrmHistory: true,
     });
     expect(followUp.action).toBe('allow');
+  });
+
+  it('hard-blocks coding about CRM, codebase summaries, and emotional/crisis prompts with emotionless dummy greeting replies', () => {
+    const disallowedPrompts = [
+      'Give me summary or code in python',
+      'Write python code for CRM leads and deals',
+      'Summarize the CRM codebase and repository files',
+      'Generate TypeScript code for lead scoring',
+      'I am dying',
+      'Please help me I am dying right now',
+      'I feel depressed and want to die',
+    ];
+    for (const p of disallowedPrompts) {
+      const check = evaluateCrmPromptScope(p, { entityNames: entities });
+      expect(check.action).toBe('refuse');
+      expect(check.isHardBlock).toBe(true);
+      expect(check.message).not.toContain('!');
+    }
+
+    // Disallows fenced non-email code output while keeping ```email drafts intact
+    const leakedCode = sanitizeAiOutputForConfidentiality('```python\nprint("crm")\n```');
+    expect(leakedCode).toContain('Out of Scope');
+    const safeEmail = sanitizeAiOutputForConfidentiality('```email\nSubject: QBR\nHi Rajesh\n```');
+    expect(safeEmail).toContain('Subject: QBR');
+
+    // Polite, non-emotional dummy greeting responses
+    expect(DUMMY_GREETING_CHATS.length).toBeGreaterThanOrEqual(5);
+    const howAreYou = evaluateCrmPromptScope('How are you?', {
+      entityNames: entities,
+      organizationName: 'Inbox Infotech Pvt. Ltd.',
+    });
+    expect(howAreYou.action).toBe('greeting');
+    expect(howAreYou.message).toContain('Hello');
+    expect(howAreYou.message).toContain('doing well');
+    expect(howAreYou.message).not.toContain('!');
+    expect(howAreYou.message).not.toMatch(/\bbro\b/i);
+
+    const morning = evaluateCrmPromptScope('Good morning', {
+      entityNames: entities,
+      organizationName: 'Inbox Infotech Pvt. Ltd.',
+      userName: 'Rajesh',
+    });
+    expect(morning.action).toBe('greeting');
+    expect(morning.message).toContain('Good morning');
+    expect(morning.message).toContain('Rajesh');
+  });
+
+  it('allows "draft the email" and conversational follow-ups like "where is the email" with contextual email guidance', () => {
+    const draftScope = evaluateCrmPromptScope('draft the email', {
+      entityNames: entities,
+      organizationName: 'Inbox Infotech Pvt. Ltd.',
+      hasPriorCrmHistory: false,
+    });
+    expect(draftScope.action).toBe('allow');
+
+    const followUpScope = evaluateCrmPromptScope('where is the email', {
+      entityNames: entities,
+      organizationName: 'Inbox Infotech Pvt. Ltd.',
+      hasPriorCrmHistory: true,
+    });
+    expect(followUpScope.action).toBe('allow');
+
+    const draftReply = buildSmartCrmFallback('draft the email', FULL_CONTEXT);
+    expect(draftReply).toContain('```email');
+    expect(draftReply).toContain('Subject:');
+
+    const whereNoPriorReply = buildSmartCrmFallback('where is the email', FULL_CONTEXT, [
+      { sender: 'user', text: 'draft the email' },
+      { sender: 'assistant', text: 'Sure, please share more details.' },
+    ]);
+    expect(whereNoPriorReply).toContain('No outbound email was sent');
+    expect(whereNoPriorReply).toContain('```email');
+    expect(whereNoPriorReply).toContain('Subject:');
+
+    const wherePriorReply = buildSmartCrmFallback('where is the email', FULL_CONTEXT, [
+      { sender: 'user', text: 'draft the email' },
+      { sender: 'assistant', text: draftReply },
+    ]);
+    expect(wherePriorReply).toContain('does not send live outbound emails');
+    expect(wherePriorReply).toContain('```email');
   });
 });
