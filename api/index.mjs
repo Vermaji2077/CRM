@@ -3821,6 +3821,11 @@ dotenv.config();
 var nodeEnv = process.env.NODE_ENV || "development";
 var isProd = nodeEnv === "production" || process.argv.includes("--prod");
 var extraOrigins = (process.env.CORS_ORIGINS || "").split(",").map((o) => o.trim()).filter(Boolean);
+var vercelOrigins = [
+  process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  process.env.VERCEL_BRANCH_URL,
+  process.env.VERCEL_URL
+].map((host) => (host || "").trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "")).filter(Boolean).map((host) => `https://${host}`);
 var rawSuperAdmins = process.env.SUPER_ADMIN_EMAILS;
 var superAdminEmails = (rawSuperAdmins !== void 0 ? rawSuperAdmins : "admin@inboxinfotech.com").split(",").map((email) => email.trim().toLowerCase()).filter(Boolean);
 var parsedPoolLimit = parseInt(process.env.DATABASE_POOL_LIMIT || "10", 10);
@@ -3866,6 +3871,7 @@ var config = {
       "http://127.0.0.1:3000",
       "http://localhost:5000",
       "http://127.0.0.1:5000",
+      ...vercelOrigins,
       ...extraOrigins
     ])
   )
@@ -22201,20 +22207,33 @@ app.use((req, res, next) => {
   next();
 });
 app.use(
-  cors({
-    origin: (origin, callback) => {
-      const isLocalOrLan = typeof origin === "string" && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[a-z0-9-]+\.local)(:\d+)?$/i.test(
-        origin
+  cors((req, callback) => {
+    const origin = typeof req.headers.origin === "string" ? req.headers.origin.trim() : "";
+    if (!origin) {
+      callback(null, { origin: true, credentials: true });
+      return;
+    }
+    const isLocalOrLan = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[a-z0-9-]+\.local)(:\d+)?$/i.test(
+      origin
+    );
+    let isSameOrigin = false;
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      const forwardedHost = typeof req.headers["x-forwarded-host"] === "string" ? req.headers["x-forwarded-host"].split(",")[0].trim().toLowerCase() : "";
+      const requestHost = typeof req.headers.host === "string" ? req.headers.host.trim().toLowerCase() : "";
+      isSameOrigin = Boolean(
+        originHost && (forwardedHost && originHost === forwardedHost || requestHost && originHost === requestHost)
       );
-      if (!origin || !config.isProd && isLocalOrLan || config.allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        const corsErr = new Error(`Origin ${origin} not allowed by CORS`);
-        corsErr.status = 403;
-        callback(corsErr);
-      }
-    },
-    credentials: true
+    } catch {
+      isSameOrigin = false;
+    }
+    if (isSameOrigin || !config.isProd && isLocalOrLan || config.allowedOrigins.includes(origin)) {
+      callback(null, { origin: true, credentials: true });
+    } else {
+      const corsErr = new Error(`Origin ${origin} not allowed by CORS`);
+      corsErr.status = 403;
+      callback(corsErr, { origin: false });
+    }
   })
 );
 app.use(gzipCompression());
@@ -22364,10 +22383,11 @@ if (!isServerlessRuntime3 && (config.isProd || process.env.SERVE_DIST === "true"
   });
 }
 app.use((err, req, res, _next) => {
+  const status = typeof err?.status === "number" ? err.status : 500;
   console.error("Unhandled server error:", err);
-  res.status(err.status || 500).json({
+  res.status(status).json({
     success: false,
-    message: config.isProd ? "Internal server error" : err.message || "Internal server error"
+    message: config.isProd && status >= 500 ? "Internal server error" : err?.message || "Internal server error"
   });
 });
 async function startServer() {

@@ -1,3 +1,85 @@
+# Inbox Sales CRM — Crawler & AI Bot Policy
+# https://crm.inbox-infotech.com
+
 User-agent: *
-Allow: /
+Allow: /login
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+Allow: /favicon.svg
+Allow: /inbox-logo.svg
+Allow: /og-image.jpg
+Allow: /icon-180.png
+Allow: /icon-192.png
+Allow: /icon-512.png
+Allow: /manifest.webmanifest
 Disallow: /api/
+Disallow: /dashboard
+Disallow: /leads
+Disallow: /contacts
+Disallow: /companies
+Disallow: /deals
+Disallow: /tasks
+Disallow: /activities
+Disallow: /reports
+Disallow: /tickets
+Disallow: /knowledge
+Disallow: /ai-assistant
+Disallow: /ai
+Disallow: /admin
+Disallow: /settings
+Disallow: /marketing
+Disallow: /automation
+
+# Explicit AI / Generative Engine Crawler Rules (public product info allowed; app data disallowed)
+User-agent: GPTBot
+Allow: /login
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /settings
+
+User-agent: OAI-SearchBot
+Allow: /login
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /settings
+
+User-agent: ClaudeBot
+Allow: /login
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /settings
+
+User-agent: PerplexityBot
+Allow: /login
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /settings
+
+User-agent: Google-Extended
+Allow: /login
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /settings
+
+Sitemap: https://crm.inbox-infotech.com/sitemap.xml

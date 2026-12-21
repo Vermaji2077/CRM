@@ -207,6 +207,18 @@ export const authService = {
         }),
       });
 
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        return {
+          success: false,
+          data: null as any,
+          message:
+            res.status >= 500
+              ? `Authentication server error (HTTP ${res.status}). Check Vercel function logs and environment variables (such as JWT_SECRET and DATABASE_URL).`
+              : `Unexpected response from authentication server (HTTP ${res.status}).`,
+        };
+      }
+
       const data = await res.json();
       if (res.ok && data.success && data.data?.user) {
         invalidateClientApiCache();
@@ -279,6 +291,18 @@ export const authService = {
         headers: getAuthHeaders(),
         body: JSON.stringify({ ...data, organizationId: activeOrgId }),
       });
+
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        return {
+          success: false,
+          data: null as any,
+          message:
+            res.status >= 500
+              ? `Authentication server error (HTTP ${res.status}). Check Vercel function logs and environment variables (such as JWT_SECRET and DATABASE_URL).`
+              : `Unexpected response from authentication server (HTTP ${res.status}).`,
+        };
+      }
 
       const body = await res.json();
       if (res.ok && body.success && body.data?.user) {
@@ -368,7 +392,7 @@ export const authService = {
           credentials: 'include',
           headers: getAuthHeaders(),
         });
-        if (res.ok) {
+        if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
           const data = await res.json();
           if (data.success && Array.isArray(data.data)) {
             return data;

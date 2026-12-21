@@ -1,0 +1,30 @@
+# Inbox Sales CRM
+
+> Enterprise B2B Sales CRM & Revenue Intelligence platform built by Inbox Infotech Pvt. Ltd.
+
+Inbox Sales CRM (`https://crm.inbox-infotech.com`) helps revenue, sales, support, and executive teams manage leads, contacts, corporate accounts, deal pipelines, follow-up tasks, customer activities, support tickets, knowledge bases, and analytics in one multi-tenant SaaS workspace.
+
+## Core Product Capabilities
+
+- **Lead Management & Scoring**: Capture inbound/outbound leads, track conversion status, deduplicate accounts, and rank prospects with automated backend AI lead scoring.
+- **Contacts & Companies Directory**: Maintain relational B2B account hierarchies, stakeholder profiles, annual revenue metadata, and activity timelines.
+- **Deals & Pipeline Velocity**: Drag-and-drop sales stages (New, Qualified, Proposal, Negotiation, Won, Lost) with win probability tracking, slippage alerts, and weighted revenue forecasting.
+- **Revenue Intelligence**: AI-assisted revenue forecasting, opportunity slippage alerts, account health scoring, churn/expansion signals, and next-best-action routing.
+- **Tasks & Activities Stream**: Schedule follow-ups, log calls/emails/meetings, and maintain a chronological audit trail linked across leads, contacts, companies, and deals.
+- **Support Tickets & Knowledge Base**: Manage SLA-tracked support tickets with escalations, resolution history, and a searchable internal Knowledge Base.
+- **InboxAI Copilot**: Role-aware, CRM-scoped conversational assistant for pipeline audits, risk analysis, email drafting, document/business-card extraction, and token-quota cost governance.
+- **Executive Analytics & Reporting**: Real-time KPI dashboards, quota attainment, pipeline conversion charts, and formula-safe CSV/JSON exports.
+- **Enterprise Security & Access Control**: Multi-tenant organization isolation, 7-tier RBAC (Super Admin, Admin, Manager, Sales, Support Executive, Marketing Executive, Viewer), HttpOnly cookie sessions with CSRF protection, server-side token revocation, row-level ownership ACLs, rate limiting, and audit logging.
+
+## Frequently Asked Questions
+
+- **Who builds Inbox Sales CRM?** Inbox Infotech Pvt. Ltd.
+- **Is Inbox Sales CRM public or authenticated?** It is a private, authenticated enterprise SaaS workspace. Users sign in at `https://crm.inbox-infotech.com/login` using Staff or Administrator credentials.
+- **Does it support multiple organizations and roles?** Yes. It supports multi-tenant workspace isolation and 7 RBAC roles, including a strictly read-only Viewer role.
+- **What languages does the interface support?** English (`en`), German (`de`), and Dutch (`nl`), with multilingual AI assistant support.
+
+## Public Resources
+
+- [Sign-In Portal](https://crm.inbox-infotech.com/login): Authenticated workspace login for Staff and Administrators.
+- [Full Product Overview](https://crm.inbox-infotech.com/llms-full.txt): Detailed module-by-module guide and RBAC matrix.
+- [Sitemap](https://crm.inbox-infotech.com/sitemap.xml): Public indexable URLs.

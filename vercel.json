@@ -10,6 +10,15 @@
   },
   "headers": [
     {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {
@@ -58,7 +67,7 @@
       "destination": "/api"
     },
     {
-      "source": "/((?!api(?:/|$)|robots\\.txt$|manifest\\.webmanifest$|sw\\.js$|favicon\\.svg$|inbox-logo\\.svg$|assets(?:/|$)).*)",
+      "source": "/((?!api(?:/|$)|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|llms-full\\.txt$|manifest\\.webmanifest$|sw\\.js$|favicon\\.svg$|inbox-logo\\.svg$|og-image\\.jpg$|icon-180\\.png$|icon-192\\.png$|icon-512\\.png$|assets(?:/|$)).*)",
       "destination": "/index.html"
     }
   ]

@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { authService } from '../services/authService';
 import { DEFAULT_ORGANIZATIONS as MOCK_ORGANIZATIONS } from '../constants/crmDefaults';
 import { LanguageSelector } from '../components/common/LanguageSelector';
@@ -31,6 +32,14 @@ export const Login: React.FC = () => {
   const { showToast } = useToast();
   const { theme, toggleTheme } = useTheme();
   const { t } = useLanguage();
+
+  useDocumentMeta({
+    title: 'Inbox Sales CRM | Enterprise Revenue Platform',
+    description:
+      'Enterprise B2B Sales CRM by Inbox Infotech Pvt. Ltd. for leads, contacts, companies, deals, tickets, reports, and AI revenue intelligence.',
+    robots: 'index, follow',
+    canonical: 'https://crm.inbox-infotech.com/login',
+  });
 
   const [activeTab, setActiveTab] = useState<'user' | 'admin' | 'register'>('user');
   const [email, setEmail] = useState('');

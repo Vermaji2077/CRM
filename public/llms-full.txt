@@ -1,0 +1,47 @@
+# Inbox Sales CRM — Full Reference for Answer & Generative Engines
+
+> Publisher: Inbox Infotech Pvt. Ltd.
+> Canonical URL: https://crm.inbox-infotech.com
+> Category: Enterprise B2B Sales CRM & Revenue Intelligence SaaS
+
+## Overview
+
+Inbox Sales CRM is a multi-tenant enterprise Customer Relationship Management (CRM) platform designed for B2B sales teams, account managers, support executives, and leadership. It unifies pipeline execution, account intelligence, customer support, and role-governed AI assistance in a single responsive web application (with PWA support).
+
+## Product Modules
+
+1. **Dashboard**: Executive KPIs (open pipeline value, won revenue, active leads, win conversion rate), interactive charts, and Revenue Intelligence strip.
+2. **Leads**: Lead intake, filtering, bulk actions, backend AI conversion scoring, and one-click conversion into linked Company, Contact, and Deal records.
+3. **Contacts**: Decision-maker and stakeholder directory linked to corporate accounts, tasks, and touchpoint histories.
+4. **Companies**: B2B account directory with industry classification, AI account scoring, revenue metadata, related contacts, and active deal rollups.
+5. **Deals & Sales Pipeline**: Stage-based pipeline board and list view supporting drag-and-drop transitions, close-date tracking, lost-reason capture, and weighted revenue totals.
+6. **Tasks**: Prioritized task queue with due-date filters, overdue detection, quick completion toggles, and linked CRM entities.
+7. **Activities & Audit Trail**: Chronological stream of calls, emails, meetings, notes, and system mutations.
+8. **Reports & Analytics**: Revenue vs. quota attainment, stage funnels, source attribution, and spreadsheet-safe CSV exports.
+9. **Support Tickets**: SLA-tiered ticketing (Urgent 2h, High 8h, Medium 24h, Low 72h), escalation tracking, AI triage classification, and resolution history.
+10. **Knowledge Base**: Categorized internal documentation articles used to ground the Knowledge Base Q&A assistant.
+11. **InboxAI Copilot**: Strictly CRM-scoped AI assistant supporting natural-language pipeline queries, email draft generation, document/image data extraction (no fabricated fields), and per-user/per-organization daily token & cost limits managed by Administrators.
+12. **System Control (Admin Panel)**: Team user management, role & status governance, organization management, AI limits & cost configuration, and security audit log monitoring.
+
+## Role-Based Access Control (RBAC)
+
+- **Super Admin**: Full multi-organization and system-wide administrative control.
+- **Admin**: Organization-level CRUD, user management, AI limits/cost controls, exports, and audit visibility.
+- **Manager**: Org-wide sales, task, ticket, and pipeline oversight without user/org deletion rights.
+- **Sales**: Create and manage assigned leads, contacts, companies, deals, and tasks; read-only reports and KB.
+- **Support Executive**: Manage support tickets, escalations, and Knowledge Base articles; read-only CRM context.
+- **Marketing Executive**: Manage leads/contacts and read-only reporting for campaign execution.
+- **Viewer**: Strictly read-only access across authorized modules with zero create, update, delete, or AI form-fill privileges.
+
+## Security & Trust Highlights
+
+- HttpOnly, `SameSite=Lax` cookie sessions with server-side token revocation and rotation.
+- CSRF origin enforcement and strict CORS allowlisting.
+- Row-level ownership checks on CRM entities for individual contributor roles.
+- Formula-injection-safe CSV exports and URL-scheme sanitization.
+- Upload signature verification and decompression limits for documents and images.
+- Strict HTTP security headers: `HSTS`, `Content-Security-Policy`, `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `Permissions-Policy`.
+
+## Access
+
+All CRM workspaces require authentication at `https://crm.inbox-infotech.com/login`. Private customer records, API endpoints (`/api/*`), and administrative views are disallowed from indexing.

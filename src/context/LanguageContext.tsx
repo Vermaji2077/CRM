@@ -56,6 +56,9 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   });
 
   useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language;
+    }
     if (language === 'en' || loadedLocales[language]) return;
     let active = true;
     void localeLoaders[language]()

@@ -32,6 +32,7 @@ import { contactsService } from '../../services/contactsService';
 import { useTeamUsers } from '../../hooks/useTeamUsers';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
+import { resolveAuthenticatedRouteTitle, useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { calculatePredictiveLeadScore } from '../../utils/leadScoring';
 import { Company, Contact, Deal, Lead } from '../../types';
 
@@ -83,6 +84,11 @@ export const AppLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const isFullscreenAiRoute = location.pathname === '/ai-assistant' || location.pathname === '/ai';
+
+  useDocumentMeta({
+    title: resolveAuthenticatedRouteTitle(location.pathname),
+    robots: 'noindex, nofollow',
+  });
 
   useEffect(() => {
     setMobileOpen(false);

@@ -61,22 +61,41 @@ app.use((req, res, next) => {
 
 // Global Middleware
 app.use(
-  cors({
-    origin: (origin, callback) => {
-      const isLocalOrLan =
-        typeof origin === 'string' &&
-        /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[a-z0-9-]+\.local)(:\d+)?$/i.test(
-          origin
-        );
-      if (!origin || (!config.isProd && isLocalOrLan) || config.allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        const corsErr: any = new Error(`Origin ${origin} not allowed by CORS`);
-        corsErr.status = 403;
-        callback(corsErr);
-      }
-    },
-    credentials: true,
+  cors((req, callback) => {
+    const origin = typeof req.headers.origin === 'string' ? req.headers.origin.trim() : '';
+    if (!origin) {
+      callback(null, { origin: true, credentials: true });
+      return;
+    }
+
+    const isLocalOrLan =
+      /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[a-z0-9-]+\.local)(:\d+)?$/i.test(
+        origin
+      );
+
+    // Allow strictly same-origin browser requests (e.g. POST /api/auth/login on Vercel/custom domains)
+    let isSameOrigin = false;
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      const forwardedHost =
+        typeof req.headers['x-forwarded-host'] === 'string'
+          ? req.headers['x-forwarded-host'].split(',')[0].trim().toLowerCase()
+          : '';
+      const requestHost = typeof req.headers.host === 'string' ? req.headers.host.trim().toLowerCase() : '';
+      isSameOrigin = Boolean(
+        originHost && ((forwardedHost && originHost === forwardedHost) || (requestHost && originHost === requestHost))
+      );
+    } catch {
+      isSameOrigin = false;
+    }
+
+    if (isSameOrigin || (!config.isProd && isLocalOrLan) || config.allowedOrigins.includes(origin)) {
+      callback(null, { origin: true, credentials: true });
+    } else {
+      const corsErr: any = new Error(`Origin ${origin} not allowed by CORS`);
+      corsErr.status = 403;
+      callback(corsErr, { origin: false });
+    }
   })
 );
 app.use(gzipCompression());
@@ -250,10 +269,14 @@ app.use('/api/*', (req, res) => {
 
   // Global Error Handler
   app.use((err: any, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    const status = typeof err?.status === 'number' ? err.status : 500;
     console.error('Unhandled server error:', err);
-    res.status(err.status || 500).json({
+    res.status(status).json({
       success: false,
-      message: config.isProd ? 'Internal server error' : err.message || 'Internal server error',
+      message:
+        config.isProd && status >= 500
+          ? 'Internal server error'
+          : err?.message || 'Internal server error',
     });
   });
 

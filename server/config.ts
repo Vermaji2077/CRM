@@ -9,6 +9,15 @@ const extraOrigins = (process.env.CORS_ORIGINS || '')
   .map((o) => o.trim())
   .filter(Boolean);
 
+const vercelOrigins = [
+  process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  process.env.VERCEL_BRANCH_URL,
+  process.env.VERCEL_URL,
+]
+  .map((host) => (host || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, ''))
+  .filter(Boolean)
+  .map((host) => `https://${host}`);
+
 const rawSuperAdmins = process.env.SUPER_ADMIN_EMAILS;
 const superAdminEmails = (
   rawSuperAdmins !== undefined ? rawSuperAdmins : 'admin@inboxinfotech.com'
@@ -69,6 +78,7 @@ export const config = {
       'http://127.0.0.1:3000',
       'http://localhost:5000',
       'http://127.0.0.1:5000',
+      ...vercelOrigins,
       ...extraOrigins,
     ])
   ),
