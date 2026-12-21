@@ -15,7 +15,6 @@ import {
   PASSWORD_VALIDATION_RULES,
 } from '../components/auth/LoginRegisterFields';
 import { LoginSignInFields } from '../components/auth/LoginSignInFields';
-import { LoginProductOverview } from '../components/auth/LoginProductOverview';
 import { pageLoaders } from '../utils/routePrefetch';
 import { hasMultipleSpaces, hasWhitespace } from '../utils/inputSanitizers';
 import {
@@ -369,8 +368,6 @@ export const Login: React.FC = () => {
           </div>
         </motion.div>
       </main>
-
-      <LoginProductOverview />
 
       <footer className="w-full py-4 text-center text-xs text-slate-500 dark:text-slate-400">
         © {new Date().getFullYear()} Inbox Infotech Pvt. Ltd. •{' '}
