@@ -5,6 +5,7 @@ import { StatusBadge } from '../common/StatusBadge';
 import { RowActionButtons } from '../common/RowActionButtons';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatCompanyAnnualRevenue } from '../../utils/companyRevenue';
+import { sanitizeExternalUrl } from '../../utils/urlSafety';
 
 interface CompaniesTableProps {
   companies: Company[];
@@ -65,11 +66,11 @@ export const CompaniesTable: React.FC<CompaniesTableProps> = ({
                     <p className="font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 transition-colors">
                       {comp.name}
                     </p>
-                    {comp.website && (
+                    {comp.website && sanitizeExternalUrl(comp.website) && (
                       <a
-                        href={comp.website.startsWith('http') ? comp.website : `https://${comp.website}`}
+                        href={sanitizeExternalUrl(comp.website)}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
                         className="text-slate-400 text-[11px] hover:text-blue-600 hover:underline flex items-center gap-0.5"
                       >

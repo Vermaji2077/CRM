@@ -31,12 +31,32 @@ function mapLeanSafeUser(raw: any): SafeUser {
 
 export interface AuthenticatedRequest extends Request {
   user?: SafeUser;
+  apiKeyScopes?: string[];
   tokenPayload?: {
     id: string;
     email: string;
     role: Role;
     organizationId: string;
   };
+}
+
+function resolveApiKeyRole(scopes: string[]): Role {
+  const normalized = scopes.map((s) => String(s).trim().toLowerCase());
+  if (normalized.some((s) => s === '*' || s === 'admin' || s === 'admin:*')) {
+    return 'Admin';
+  }
+  if (
+    normalized.some(
+      (s) =>
+        s.endsWith(':write') ||
+        s.endsWith(':create') ||
+        s.endsWith(':update') ||
+        s === 'write'
+    )
+  ) {
+    return 'Sales';
+  }
+  return 'Viewer';
 }
 
 export async function authenticateToken(
@@ -53,12 +73,14 @@ export async function authenticateToken(
   if (!token && apiKeyHeader) {
     const matchedKey = await verifyApiKeyToken(apiKeyHeader);
     if (matchedKey) {
+      const scopes = Array.isArray(matchedKey.scopes) ? matchedKey.scopes : [];
+      req.apiKeyScopes = scopes;
       req.user = {
         id: `apikey:${matchedKey.name}`,
         organizationId: matchedKey.organizationId,
         name: `API Key (${matchedKey.name})`,
         email: 'api-integration@inboxinfotech.com',
-        role: 'Admin',
+        role: resolveApiKeyRole(scopes),
         status: 'Active',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),

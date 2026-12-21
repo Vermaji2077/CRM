@@ -39,7 +39,12 @@ describe('API Contract & Integration Suite (Supertest)', () => {
     expect(res.body.status).toBe('ok');
     expect(res.headers['x-response-time']).toBeDefined();
 
-    const latRes = await request(app).get('/api/health/latency');
+    const unauthLatRes = await request(app).get('/api/health/latency');
+    expect(unauthLatRes.status).toBe(401);
+
+    const latRes = await request(app)
+      .get('/api/health/latency')
+      .set('Authorization', `Bearer ${superAdminToken}`);
     expect(latRes.status).toBe(200);
     expect(latRes.body.success).toBe(true);
     expect(latRes.body.data.totalCalls).toBeGreaterThanOrEqual(1);

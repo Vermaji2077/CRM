@@ -247,7 +247,7 @@ export function apiLatencyTracker(req: Request, res: Response, next: NextFunctio
     const record: LatencyRecord = {
       timestamp: new Date().toISOString(),
       method: req.method,
-      endpoint: req.originalUrl || req.url,
+      endpoint: normalizedPath,
       statusCode: res.statusCode,
       durationMs: roundedMs,
       durationSec: roundedSec,

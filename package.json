@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server/start-dev.ts",
-    "dev:client": "vite --host=0.0.0.0",
+    "dev:client": "vite",
     "dev:all": "tsx server/start-dev.ts",
     "start": "tsx server/start-dev.ts",
     "start:prod": "tsx server/index.ts --prod",

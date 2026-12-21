@@ -35,6 +35,7 @@ import { LoadingSkeleton } from '../common/LoadingSkeleton';
 import { StatusBadge } from '../common/StatusBadge';
 import { PRIORITY_BADGE, SLA_BADGE } from '../tickets/TicketBadges';
 import { formatCompanyAnnualRevenue } from '../../utils/companyRevenue';
+import { sanitizeExternalUrl } from '../../utils/urlSafety';
 
 export type CompanyDrawerTab = 'overview' | 'contacts' | 'deals' | 'tickets';
 
@@ -332,15 +333,11 @@ export const CompanyDetailDrawer: React.FC<CompanyDetailDrawerProps> = React.mem
                     <div>
                       <span className="text-slate-500 dark:text-slate-400 font-medium">Website</span>
                       <p className="font-semibold text-slate-900 dark:text-white mt-0.5 truncate">
-                        {company.website ? (
+                        {company.website && sanitizeExternalUrl(company.website) ? (
                           <a
-                            href={
-                              company.website.startsWith('http')
-                                ? company.website
-                                : `https://${company.website}`
-                            }
+                            href={sanitizeExternalUrl(company.website)}
                             target="_blank"
-                            rel="noreferrer"
+                            rel="noopener noreferrer"
                             className="text-blue-600 hover:underline flex items-center gap-1"
                           >
                             <span>{company.website}</span>

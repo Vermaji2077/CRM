@@ -1,8 +1,8 @@
 import { Router, Response } from 'express';
 import { authenticateToken, requireRole, AuthenticatedRequest } from '../middleware/auth';
-import { loginRateLimiter } from '../middleware/rateLimit';
+import { loginRateLimiter, registerRateLimiter } from '../middleware/rateLimit';
 import { validateBody } from '../validators/validate';
-import { loginSchema, registerSchema } from '../validators/authValidators';
+import { loginSchema, registerSchema, updateUserAccessSchema } from '../validators/authValidators';
 import { asyncHandler } from '../utils/httpHelpers';
 import {
   deleteUserAccount,
@@ -44,6 +44,7 @@ router.post(
 
 router.post(
   '/register',
+  registerRateLimiter,
   validateBody(registerSchema),
   asyncHandler(async (req, res: Response) => {
     try {
@@ -86,6 +87,7 @@ router.patch(
   '/users/:id',
   authenticateToken,
   requireRole('Super Admin', 'Admin'),
+  validateBody(updateUserAccessSchema),
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const normalized = await updateUserAccess(req, req.user, req.params.id, req.body);
     res.json({

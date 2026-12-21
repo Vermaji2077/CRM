@@ -267,6 +267,13 @@ export async function registerUser(
     throw new AppError(409, `An account with email "${cleanEmail}" already exists.`);
   }
 
+  if (!invokerAdmin && !config.allowPublicRegistration) {
+    throw new AppError(
+      403,
+      'Public self-registration is disabled. Please ask an Administrator to invite your account.'
+    );
+  }
+
   if (invokerAdmin && invokerRole !== 'Super Admin' && role === 'Super Admin') {
     throw new AppError(403, 'Only Super Admin users can grant Super Admin privileges.');
   }
@@ -275,7 +282,8 @@ export async function registerUser(
     throw new AppError(403, 'Admins can only create users inside their own organization.');
   }
 
-  const baseRole = invokerAdmin ? role || 'Sales' : existingCount === 0 ? 'Admin' : 'Sales';
+  // Never auto-grant Admin to unauthenticated callers (even on empty DB race conditions)
+  const baseRole = invokerAdmin ? role || 'Sales' : 'Sales';
   const assignedRole = resolveEffectiveRole(cleanEmail, baseRole) as Role;
 
   const requestedHeaderOrg =

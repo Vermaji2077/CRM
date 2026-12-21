@@ -90,3 +90,59 @@ export function createLoginRateLimiter(options: LoginRateLimitOptions = {}) {
 }
 
 export const loginRateLimiter = createLoginRateLimiter();
+
+/**
+ * General sliding-window per-IP rate limiter for registration, AI, and export routes.
+ */
+export function createIpRateLimiter(options: {
+  windowMs?: number;
+  maxRequests?: number;
+  message?: string;
+} = {}) {
+  const windowMs = options.windowMs ?? 60_000;
+  const maxRequests = options.maxRequests ?? 30;
+  const message =
+    options.message || 'Too many requests from this IP. Please slow down and try again shortly.';
+  const buckets = new Map<string, number[]>();
+
+  return (req: Request, res: Response, next: NextFunction): void => {
+    // Skip throttling automated unit/API tests running from loopback
+    if (process.env.NODE_ENV === 'test') {
+      next();
+      return;
+    }
+    const now = Date.now();
+    const clientIp =
+      (typeof req.ip === 'string' && req.ip) || req.socket?.remoteAddress || 'unknown';
+    const cutoff = now - windowMs;
+    const recent = (buckets.get(clientIp) || []).filter((ts) => ts > cutoff);
+
+    if (recent.length >= maxRequests) {
+      const retryAfterSec = Math.max(1, Math.ceil((recent[0] + windowMs - now) / 1000));
+      res.setHeader('Retry-After', String(retryAfterSec));
+      res.status(429).json({ success: false, message });
+      return;
+    }
+
+    recent.push(now);
+    buckets.set(clientIp, recent);
+    if (buckets.size > 2000) {
+      for (const [ip, tsList] of buckets.entries()) {
+        if (!tsList.some((ts) => ts > cutoff)) buckets.delete(ip);
+      }
+    }
+    next();
+  };
+}
+
+export const registerRateLimiter = createIpRateLimiter({
+  windowMs: 15 * 60_000,
+  maxRequests: 10,
+  message: 'Too many account registration attempts. Please try again later.',
+});
+
+export const aiRateLimiter = createIpRateLimiter({
+  windowMs: 60_000,
+  maxRequests: 30,
+  message: 'AI rate limit reached. Please wait a moment before sending another request.',
+});

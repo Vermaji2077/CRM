@@ -109,14 +109,8 @@ function saveFallbackAuditStore(): void {
 
 export function extractClientIp(req?: Pick<Request, 'headers' | 'ip' | 'socket'>): string {
   if (!req) return '127.0.0.1';
-  const forwarded = req.headers?.['x-forwarded-for'];
-  const raw =
-    typeof forwarded === 'string' && forwarded.trim()
-      ? forwarded.split(',')[0].trim()
-      : Array.isArray(forwarded) && forwarded[0]
-        ? forwarded[0].trim()
-        : req.ip || req.socket?.remoteAddress || '127.0.0.1';
-
+  // Prefer Express req.ip (respects configured `trust proxy`) over raw spoofable X-Forwarded-For
+  const raw = req.ip || req.socket?.remoteAddress || '127.0.0.1';
   if (raw === '::1') return '127.0.0.1';
   return raw.startsWith('::ffff:') ? raw.slice(7) : raw;
 }
@@ -343,6 +337,9 @@ export async function getAuditLogsPage(
         ]);
 
         if (total === 0) {
+          if (process.env.NODE_ENV === 'production') {
+            return { items: [], total: 0 };
+          }
           const seedRows = buildSeedAuditRows(targetOrg).map((r) => ({
             id: r.id,
             organizationId: r.organizationId,

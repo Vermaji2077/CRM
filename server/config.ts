@@ -25,6 +25,26 @@ const databasePoolLimit = Number.isFinite(parsedPoolLimit)
 const rawDatabaseUrl = (process.env.DATABASE_URL || '').trim();
 const rawDirectUrl = (process.env.DIRECT_URL || '').trim();
 
+const PLACEHOLDER_JWT_SECRETS = new Set([
+  'replace_with_a_strong_random_jwt_secret',
+  'inbox_crm_jwt_super_secret_key_2026',
+  'secret',
+  'changeme',
+]);
+
+function resolveJwtSecret(): string {
+  const configured = (process.env.JWT_SECRET || '').trim();
+  if (isProd) {
+    if (!configured || configured.length < 32 || PLACEHOLDER_JWT_SECRETS.has(configured)) {
+      throw new Error(
+        'FATAL SECURITY CONFIG: JWT_SECRET must be set to a strong random secret (>= 32 chars) in production.'
+      );
+    }
+    return configured;
+  }
+  return configured || 'dev_only_insecure_fallback_change_in_env';
+}
+
 export const config = {
   nodeEnv,
   isProd,
@@ -34,8 +54,12 @@ export const config = {
   databaseSsl: process.env.DATABASE_SSL !== 'false',
   databasePoolLimit,
   superAdminEmails,
-  jwtSecret: process.env.JWT_SECRET || 'inbox_crm_jwt_super_secret_key_2026',
-  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  allowPublicRegistration:
+    process.env.ALLOW_PUBLIC_REGISTRATION !== undefined
+      ? process.env.ALLOW_PUBLIC_REGISTRATION === 'true'
+      : !isProd,
+  jwtSecret: resolveJwtSecret(),
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
   saltRounds: 8,
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:3000',
   allowedOrigins: Array.from(
@@ -62,6 +86,6 @@ export function resolveEffectiveRole<T extends string>(email: string | undefined
   return (storedRole === 'Super Admin' ? 'Admin' : storedRole) as T;
 }
 
-if (isProd && !process.env.JWT_SECRET) {
-  console.warn('⚠️ SECURITY NOTICE: Running in production without an explicit JWT_SECRET environment variable.');
+if (!isProd && !process.env.JWT_SECRET && nodeEnv !== 'test') {
+  console.warn('⚠️ SECURITY NOTICE: Using dev-only JWT fallback. Set a strong JWT_SECRET in .env.');
 }

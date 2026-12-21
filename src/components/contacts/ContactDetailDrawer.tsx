@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { sanitizeExternalUrl } from '../../utils/urlSafety';
 import {
   ArrowUpRight,
   Building2,
@@ -168,15 +169,11 @@ export const ContactDetailDrawer: React.FC<ContactDetailDrawerProps> = React.mem
 
           {/* Social Profile Badges */}
           <div className="mt-3 flex items-center gap-2">
-            {contact.linkedin && (
+            {contact.linkedin && sanitizeExternalUrl(contact.linkedin) && (
               <a
-                href={
-                  contact.linkedin.startsWith('http')
-                    ? contact.linkedin
-                    : `https://${contact.linkedin}`
-                }
+                href={sanitizeExternalUrl(contact.linkedin)}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0077b5]/10 text-[#0077b5] dark:bg-[#0077b5]/20 font-semibold text-[11px] hover:underline"
               >
                 <Linkedin className="w-3.5 h-3.5" />
@@ -185,15 +182,19 @@ export const ContactDetailDrawer: React.FC<ContactDetailDrawerProps> = React.mem
               </a>
             )}
 
-            {contact.twitter && (
+            {contact.twitter && sanitizeExternalUrl(
+              contact.twitter.startsWith('http')
+                ? contact.twitter
+                : `https://x.com/${contact.twitter.replace('@', '')}`
+            ) && (
               <a
-                href={
+                href={sanitizeExternalUrl(
                   contact.twitter.startsWith('http')
                     ? contact.twitter
                     : `https://x.com/${contact.twitter.replace('@', '')}`
-                }
+                )}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/10 text-slate-900 dark:bg-white/10 dark:text-white font-semibold text-[11px] hover:underline"
               >
                 <Twitter className="w-3.5 h-3.5" />

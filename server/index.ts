@@ -51,6 +51,10 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  if (config.isProd) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+  }
   next();
 });
 
@@ -63,7 +67,7 @@ app.use(
         /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[a-z0-9-]+\.local)(:\d+)?$/i.test(
           origin
         );
-      if (!origin || isLocalOrLan || config.allowedOrigins.includes(origin) || config.isProd) {
+      if (!origin || (!config.isProd && isLocalOrLan) || config.allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
         callback(new Error(`Origin ${origin} not allowed by CORS`));
@@ -152,7 +156,7 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-app.get('/api/health/latency', (_req, res) => {
+app.get('/api/health/latency', authenticateToken, requireRole('Super Admin', 'Admin'), (_req, res) => {
   res.json({
     success: true,
     data: getLatencySnapshot(),

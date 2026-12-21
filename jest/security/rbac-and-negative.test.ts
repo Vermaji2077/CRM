@@ -1,11 +1,17 @@
 import { describe, it, expect, beforeAll } from '@jest/globals';
+import express from 'express';
 import request from 'supertest';
 import app from '../../server/index';
+import dealsRoutes from '../../server/routes/deals';
+import { escapeCsvCell as escapeServerCsvCell } from '../../server/utils/csv';
+import { escapeCsvCell as escapeClientCsvCell } from '../../src/utils/csvExport';
+import { sanitizeExternalUrl } from '../../src/utils/urlSafety';
 
 describe('Security, RBAC, Injection & Negative Suite', () => {
   let adminToken = '';
   let opsAdminToken = '';
   let salesToken = '';
+  let viewerToken = '';
 
   beforeAll(async () => {
     const [a, o, s] = await Promise.all([
@@ -29,6 +35,17 @@ describe('Security, RBAC, Injection & Negative Suite', () => {
     adminToken = a.body.data.token;
     opsAdminToken = o.body.data.token;
     salesToken = s.body.data.token;
+
+    const viewerReg = await request(app)
+      .post('/api/auth/register')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        name: 'Security Viewer QA',
+        email: `viewer_sec_${Date.now()}@inboxinfotech.com`,
+        password: 'Password@123',
+        role: 'Viewer',
+      });
+    viewerToken = viewerReg.body.data.token;
   });
 
   it('sets hardened HTTP headers and hides X-Powered-By', async () => {
@@ -36,6 +53,7 @@ describe('Security, RBAC, Injection & Negative Suite', () => {
     expect(res.headers['x-content-type-options']).toBe('nosniff');
     expect(res.headers['x-frame-options']).toBe('SAMEORIGIN');
     expect(res.headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
+    expect(res.headers['permissions-policy']).toBe('camera=(), microphone=(), geolocation=()');
     expect(res.headers['x-powered-by']).toBeUndefined();
   });
 
@@ -136,5 +154,80 @@ describe('Security, RBAC, Injection & Negative Suite', () => {
       .post('/api/settings/reset-demo')
       .set('Authorization', `Bearer ${opsAdminToken}`);
     expect(opsResetDemo.status).toBe(403);
+  });
+
+  it('blocks Viewer from mutating deal stages or marking deals lost (SEC-CRIT-02)', async () => {
+    // Mount dealsRoutes directly so offline PostgreSQL requireDatabase middleware cannot mask RBAC enforcement
+    const dealsApp = express();
+    dealsApp.use(express.json());
+    dealsApp.use('/api/deals', dealsRoutes);
+
+    const stageRes = await request(dealsApp)
+      .patch('/api/deals/deal_1/stage')
+      .set('Authorization', `Bearer ${viewerToken}`)
+      .send({ stage: 'Negotiation' });
+    expect(stageRes.status).toBe(403);
+
+    const lostRes = await request(dealsApp)
+      .post('/api/deals/deal_1/lost')
+      .set('Authorization', `Bearer ${viewerToken}`)
+      .send({ lostReason: 'Price' });
+    expect(lostRes.status).toBe(403);
+  });
+
+  it('scopes read-only API keys to Viewer role and blocks mutating/admin routes (SEC-CRIT-03)', async () => {
+    const keyRes = await request(app)
+      .post('/api/enterprise/api-keys')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'ReadOnly Sec Audit Key', scopes: ['leads:read'] });
+    expect(keyRes.status).toBe(201);
+    const rawKey = keyRes.body.data.rawKey;
+
+    const readOk = await request(app).get('/api/tickets').set('X-API-Key', rawKey);
+    expect(readOk.status).toBe(200);
+
+    const createTicket = await request(app)
+      .post('/api/tickets')
+      .set('X-API-Key', rawKey)
+      .send({ subject: 'Unauthorized write', description: 'Should fail for read-only key' });
+    expect(createTicket.status).toBe(403);
+
+    const delTicket = await request(app)
+      .delete('/api/tickets/tkt_1')
+      .set('X-API-Key', rawKey);
+    expect(delTicket.status).toBe(403);
+
+    const patchUser = await request(app)
+      .patch('/api/auth/users/usr_4')
+      .set('X-API-Key', rawKey)
+      .send({ role: 'Admin' });
+    expect(patchUser.status).toBe(403);
+  });
+
+  it('restricts /api/health/latency to Admin/Super Admin only (SEC-MED-04)', async () => {
+    expect((await request(app).get('/api/health/latency')).status).toBe(401);
+    expect(
+      (await request(app).get('/api/health/latency').set('Authorization', `Bearer ${salesToken}`)).status
+    ).toBe(403);
+    expect(
+      (await request(app).get('/api/health/latency').set('Authorization', `Bearer ${adminToken}`)).status
+    ).toBe(200);
+  });
+
+  it('neutralizes CSV formula injection and unsafe external URL schemes (SEC-MED-01, SEC-MED-02)', () => {
+    expect(escapeServerCsvCell('=CMD()')).toBe("'=CMD()");
+    expect(escapeServerCsvCell('+1+1')).toBe("'+1+1");
+    expect(escapeServerCsvCell('@SUM(A1:A2)')).toBe("'@SUM(A1:A2)");
+    expect(escapeServerCsvCell('normal')).toBe('normal');
+
+    expect(escapeClientCsvCell('=HYPERLINK("http://evil")')).toBe('"\'=HYPERLINK(""http://evil"")"');
+    expect(escapeClientCsvCell('-2+3')).toBe("'-2+3");
+
+    expect(sanitizeExternalUrl('javascript:alert(1)')).toBeUndefined();
+    expect(sanitizeExternalUrl('data:text/html,<script>alert(1)</script>')).toBeUndefined();
+    expect(sanitizeExternalUrl('vbscript:msgbox(1)')).toBeUndefined();
+    expect(sanitizeExternalUrl('file:///etc/passwd')).toBeUndefined();
+    expect(sanitizeExternalUrl('https://inbox-infotech.com')).toBe('https://inbox-infotech.com/');
+    expect(sanitizeExternalUrl('inbox-infotech.com')).toBe('https://inbox-infotech.com/');
   });
 });

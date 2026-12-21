@@ -542,7 +542,11 @@ export async function deleteTicket(actor: any, ticketId: string): Promise<void> 
   const orgId = actor?.organizationId || 'org_inbox_01';
   await getTicketRecord(orgId, ticketId);
   if (isDbConnected() && (await ensureEnterpriseTablesReady())) {
-    await getDb().$executeRawUnsafe(`DELETE FROM "support_tickets" WHERE "id" = $1`, ticketId);
+    await getDb().$executeRawUnsafe(
+      `DELETE FROM "support_tickets" WHERE "id" = $1 AND "organization_id" = ANY($2::text[])`,
+      ticketId,
+      getOrgIds(orgId)
+    );
   }
   const store = getFallbackStore();
   store.tickets = store.tickets.filter((t) => t.id !== ticketId);
@@ -740,7 +744,11 @@ export async function deleteSegment(orgId: string, segmentId: string): Promise<v
   const existing = (await listSegments(orgId)).some((s) => s.id === segmentId);
   if (!existing) throw new AppError(404, 'Customer segment not found.');
   if (isDbConnected() && (await ensureEnterpriseTablesReady())) {
-    await getDb().$executeRawUnsafe(`DELETE FROM "marketing_segments" WHERE "id" = $1`, segmentId);
+    await getDb().$executeRawUnsafe(
+      `DELETE FROM "marketing_segments" WHERE "id" = $1 AND "organization_id" = ANY($2::text[])`,
+      segmentId,
+      getOrgIds(orgId)
+    );
   }
   const store = getFallbackStore();
   store.segments = store.segments.filter((s) => s.id !== segmentId);
@@ -860,21 +868,59 @@ export async function createCampaign(actor: any, body: any): Promise<StoreCampai
   return campaign;
 }
 
+const ALLOWED_CAMPAIGN_CHANNELS: ReadonlySet<StoreCampaign['channel']> = new Set([
+  'Email',
+  'Webinar',
+  'Event',
+  'Social',
+  'Referral',
+  'Multi-Channel',
+]);
+const ALLOWED_CAMPAIGN_STATUSES: ReadonlySet<StoreCampaign['status']> = new Set([
+  'Draft',
+  'Active',
+  'Paused',
+  'Completed',
+]);
+
 export async function updateCampaign(actor: any, campaignId: string, body: any): Promise<StoreCampaign> {
   const orgId = actor?.organizationId || 'org_inbox_01';
   const existing = (await listCampaigns(orgId)).find((c) => c.id === campaignId);
   if (!existing) throw new AppError(404, 'Campaign not found.');
 
+  let nextChannel = existing.channel;
+  if (body.channel !== undefined) {
+    const candidate = String(body.channel) as StoreCampaign['channel'];
+    if (!ALLOWED_CAMPAIGN_CHANNELS.has(candidate)) {
+      throw new AppError(400, 'Invalid campaign channel.');
+    }
+    nextChannel = candidate;
+  }
+
+  let nextStatus = existing.status;
+  if (body.status !== undefined) {
+    const candidate = String(body.status) as StoreCampaign['status'];
+    if (!ALLOWED_CAMPAIGN_STATUSES.has(candidate)) {
+      throw new AppError(400, 'Invalid campaign status.');
+    }
+    nextStatus = candidate;
+  }
+
   const updated: StoreCampaign = {
     ...existing,
-    ...body,
-    id: existing.id,
-    organizationId: existing.organizationId,
+    name: body.name !== undefined ? String(body.name).trim() : existing.name,
+    channel: nextChannel,
+    status: nextStatus,
+    segmentId: body.segmentId !== undefined ? body.segmentId : existing.segmentId,
+    segmentName: body.segmentName !== undefined ? body.segmentName : existing.segmentName,
     budget: body.budget !== undefined ? Number(body.budget) : existing.budget,
     audienceCount: body.audienceCount !== undefined ? Number(body.audienceCount) : existing.audienceCount,
     sentCount: body.sentCount !== undefined ? Number(body.sentCount) : existing.sentCount,
     responseCount: body.responseCount !== undefined ? Number(body.responseCount) : existing.responseCount,
     conversionCount: body.conversionCount !== undefined ? Number(body.conversionCount) : existing.conversionCount,
+    startDate: body.startDate !== undefined ? String(body.startDate) : existing.startDate,
+    endDate: body.endDate !== undefined ? (body.endDate ? String(body.endDate) : null) : existing.endDate,
+    notes: body.notes !== undefined ? (body.notes ? String(body.notes) : null) : existing.notes,
     updatedAt: new Date().toISOString(),
   };
 
@@ -913,7 +959,11 @@ export async function deleteCampaign(orgId: string, campaignId: string): Promise
     throw new AppError(404, 'Campaign not found.');
   }
   if (isDbConnected() && (await ensureEnterpriseTablesReady())) {
-    await getDb().$executeRawUnsafe(`DELETE FROM "marketing_campaigns" WHERE "id" = $1`, campaignId);
+    await getDb().$executeRawUnsafe(
+      `DELETE FROM "marketing_campaigns" WHERE "id" = $1 AND "organization_id" = ANY($2::text[])`,
+      campaignId,
+      getOrgIds(orgId)
+    );
   }
   const store = getFallbackStore();
   store.campaigns = store.campaigns.filter((c) => c.id !== campaignId);
@@ -1019,9 +1069,16 @@ export async function updateWorkflow(actor: any, workflowId: string, body: any):
   if (!existing) throw new AppError(404, 'Workflow rule not found.');
   const updated: StoreWorkflow = {
     ...existing,
-    ...body,
-    id: existing.id,
-    organizationId: existing.organizationId,
+    name: body.name !== undefined ? String(body.name).trim() : existing.name,
+    description: body.description !== undefined ? String(body.description).trim() : existing.description,
+    enabled: body.enabled !== undefined ? Boolean(body.enabled) : existing.enabled,
+    conditionField: body.conditionField !== undefined ? body.conditionField : existing.conditionField,
+    conditionOperator: body.conditionOperator !== undefined ? body.conditionOperator : existing.conditionOperator,
+    conditionValue: body.conditionValue !== undefined ? body.conditionValue : existing.conditionValue,
+    actionConfig:
+      body.actionConfig && typeof body.actionConfig === 'object' ? body.actionConfig : existing.actionConfig,
+    runCount: body.runCount !== undefined ? Number(body.runCount) : existing.runCount,
+    lastRunAt: body.lastRunAt !== undefined ? body.lastRunAt : existing.lastRunAt,
     updatedAt: new Date().toISOString(),
   };
   if (isDbConnected() && (await ensureEnterpriseTablesReady())) {
@@ -1056,7 +1113,11 @@ export async function deleteWorkflow(orgId: string, workflowId: string): Promise
     throw new AppError(404, 'Workflow rule not found.');
   }
   if (isDbConnected() && (await ensureEnterpriseTablesReady())) {
-    await getDb().$executeRawUnsafe(`DELETE FROM "workflow_rules" WHERE "id" = $1`, workflowId);
+    await getDb().$executeRawUnsafe(
+      `DELETE FROM "workflow_rules" WHERE "id" = $1 AND "organization_id" = ANY($2::text[])`,
+      workflowId,
+      getOrgIds(orgId)
+    );
   }
   const store = getFallbackStore();
   store.workflows = store.workflows.filter((w) => w.id !== workflowId);
@@ -1237,21 +1298,27 @@ export async function createApiKey(actor: any, body: any) {
   return { ...safe, rawKey: rawSecret };
 }
 
-export async function verifyApiKeyToken(rawKey: string): Promise<{ organizationId: string; name: string } | null> {
+export async function verifyApiKeyToken(
+  rawKey: string
+): Promise<{ organizationId: string; name: string; scopes: string[] } | null> {
   if (!rawKey || !rawKey.startsWith('ibx_live_')) return null;
   const keyHash = crypto.createHash('sha256').update(rawKey.trim()).digest('hex');
   const nowIso = new Date().toISOString();
 
   if (isDbConnected() && (await ensureEnterpriseTablesReady())) {
     const rows = await getDb().$queryRawUnsafe<any[]>(
-      `SELECT "id","organization_id","name" FROM "api_keys" WHERE "key_hash" = $1 LIMIT 1`,
+      `SELECT "id","organization_id","name","scopes" FROM "api_keys" WHERE "key_hash" = $1 LIMIT 1`,
       keyHash
     );
     if (rows[0]) {
       void getDb()
         .$executeRawUnsafe(`UPDATE "api_keys" SET "last_used_at" = $2 WHERE "id" = $1`, rows[0].id, nowIso)
         .catch(() => {});
-      return { organizationId: rows[0].organization_id, name: rows[0].name };
+      return {
+        organizationId: rows[0].organization_id,
+        name: rows[0].name,
+        scopes: parseJsonField<string[]>(rows[0].scopes, []),
+      };
     }
   }
 
@@ -1259,7 +1326,11 @@ export async function verifyApiKeyToken(rawKey: string): Promise<{ organizationI
   if (localKey) {
     localKey.lastUsedAt = nowIso;
     commitFallbackStore();
-    return { organizationId: localKey.organizationId, name: localKey.name };
+    return {
+      organizationId: localKey.organizationId,
+      name: localKey.name,
+      scopes: Array.isArray(localKey.scopes) ? localKey.scopes : [],
+    };
   }
   return null;
 }
@@ -1270,7 +1341,11 @@ export async function revokeApiKey(actor: any, keyId: string): Promise<void> {
   if (!existing) throw new AppError(404, 'API key not found.');
 
   if (isDbConnected() && (await ensureEnterpriseTablesReady())) {
-    await getDb().$executeRawUnsafe(`DELETE FROM "api_keys" WHERE "id" = $1`, keyId);
+    await getDb().$executeRawUnsafe(
+      `DELETE FROM "api_keys" WHERE "id" = $1 AND "organization_id" = ANY($2::text[])`,
+      keyId,
+      getOrgIds(orgId)
+    );
   }
   const store = getFallbackStore();
   store.apiKeys = store.apiKeys.filter((k) => k.id !== keyId);
@@ -1354,7 +1429,16 @@ export async function updateWebhook(actor: any, webhookId: string, body: any): P
   const orgId = actor?.organizationId || 'org_inbox_01';
   const existing = (await listWebhooks(orgId)).find((w) => w.id === webhookId);
   if (!existing) throw new AppError(404, 'Webhook endpoint not found.');
-  const updated: StoreWebhook = { ...existing, ...body, id: existing.id, organizationId: existing.organizationId };
+  const updated: StoreWebhook = {
+    ...existing,
+    name: body.name !== undefined ? String(body.name).trim() : existing.name,
+    url: body.url !== undefined ? String(body.url).trim() : existing.url,
+    events: Array.isArray(body.events) ? body.events : existing.events,
+    enabled: body.enabled !== undefined ? Boolean(body.enabled) : existing.enabled,
+    lastDeliveryStatus:
+      body.lastDeliveryStatus !== undefined ? body.lastDeliveryStatus : existing.lastDeliveryStatus,
+    lastDeliveryAt: body.lastDeliveryAt !== undefined ? body.lastDeliveryAt : existing.lastDeliveryAt,
+  };
   if (isDbConnected() && (await ensureEnterpriseTablesReady())) {
     await getDb().$executeRawUnsafe(
       `UPDATE "webhook_endpoints" SET "enabled"=$2,"last_delivery_status"=$3,"last_delivery_at"=$4 WHERE "id"=$1`,
@@ -1377,7 +1461,11 @@ export async function deleteWebhook(orgId: string, webhookId: string): Promise<v
     throw new AppError(404, 'Webhook endpoint not found.');
   }
   if (isDbConnected() && (await ensureEnterpriseTablesReady())) {
-    await getDb().$executeRawUnsafe(`DELETE FROM "webhook_endpoints" WHERE "id" = $1`, webhookId);
+    await getDb().$executeRawUnsafe(
+      `DELETE FROM "webhook_endpoints" WHERE "id" = $1 AND "organization_id" = ANY($2::text[])`,
+      webhookId,
+      getOrgIds(orgId)
+    );
   }
   const store = getFallbackStore();
   store.webhooks = store.webhooks.filter((w) => w.id !== webhookId);
@@ -1545,7 +1633,11 @@ export async function deleteKnowledgeArticle(orgId: string, articleId: string): 
     throw new AppError(404, 'Knowledge article not found.');
   }
   if (isDbConnected() && (await ensureEnterpriseTablesReady())) {
-    await getDb().$executeRawUnsafe(`DELETE FROM "knowledge_articles" WHERE "id" = $1`, articleId);
+    await getDb().$executeRawUnsafe(
+      `DELETE FROM "knowledge_articles" WHERE "id" = $1 AND "organization_id" = ANY($2::text[])`,
+      articleId,
+      getOrgIds(orgId)
+    );
   }
   const store = getFallbackStore();
   store.knowledge = store.knowledge.filter((a) => a.id !== articleId);

@@ -1,5 +1,10 @@
+const FORMULA_PREFIX_REGEX = /^[\s]*[=+\-@\t\r]/;
+
 export function escapeCsvCell(value: string | number | boolean | null | undefined): string {
-  const str = String(value ?? '');
+  let str = String(value ?? '');
+  if (str && FORMULA_PREFIX_REGEX.test(str)) {
+    str = `'${str}`;
+  }
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }

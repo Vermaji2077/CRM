@@ -1,5 +1,6 @@
 import { Router, Response } from 'express';
 import { authenticateToken, requireRole, AuthenticatedRequest } from '../middleware/auth';
+import { aiRateLimiter } from '../middleware/rateLimit';
 import { asyncHandler, AppError } from '../utils/httpHelpers';
 import {
   getProviderStatuses,
@@ -47,6 +48,7 @@ async function loadOrgUsersForQuota(orgId?: string) {
 
 const router = Router();
 router.use(authenticateToken);
+router.use(aiRateLimiter);
 
 router.get(
   '/providers',

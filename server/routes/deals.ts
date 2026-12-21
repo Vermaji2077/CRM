@@ -6,7 +6,7 @@ import {
   updateDealStageSchema,
   markDealLostSchema,
 } from '../validators/crmValidators';
-import { authenticateToken, enforceMethodRbac, AuthenticatedRequest } from '../middleware/auth';
+import { authenticateToken, enforceMethodRbac, requireRole, AuthenticatedRequest } from '../middleware/auth';
 import { asyncHandler } from '../utils/httpHelpers';
 import {
   createDeal,
@@ -20,17 +20,13 @@ import {
 
 const router = Router();
 router.use(authenticateToken);
-router.use((req, res, next) => {
-  if (req.path.endsWith('/stage') || req.path.endsWith('/lost')) {
-    next();
-    return;
-  }
+router.use(
   enforceMethodRbac({
     createRoles: ['Super Admin', 'Admin', 'Manager', 'Sales'],
     updateRoles: ['Super Admin', 'Admin', 'Manager', 'Sales'],
     deleteRoles: ['Super Admin', 'Admin'],
-  })(req, res, next);
-});
+  })
+);
 
 router.get(
   '/',
@@ -68,6 +64,7 @@ router.put(
 
 router.patch(
   '/:id/stage',
+  requireRole('Super Admin', 'Admin', 'Manager', 'Sales'),
   validateBody(updateDealStageSchema),
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const updated = await transitionDealStage(req.user, req.params.id, req.body);
@@ -81,6 +78,7 @@ router.patch(
 
 router.post(
   '/:id/lost',
+  requireRole('Super Admin', 'Admin', 'Manager', 'Sales'),
   validateBody(markDealLostSchema),
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const updated = await markDealLost(req.user, req.params.id, req.body);
