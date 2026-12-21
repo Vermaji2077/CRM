@@ -322,6 +322,7 @@ export const settingsService = {
     let csvText = '';
     try {
       const res = await fetch(`${API_BASE_URL}/settings/export/csv`, {
+        credentials: 'include',
         headers: getAuthHeaders(),
       });
       if (res.ok) {
@@ -384,6 +385,7 @@ export const settingsService = {
     let jsonText = '';
     try {
       const res = await fetch(`${API_BASE_URL}/settings/export/json`, {
+        credentials: 'include',
         headers: getAuthHeaders(),
       });
       if (res.ok) {
@@ -477,6 +479,7 @@ export const settingsService = {
     try {
       const res = await fetch(`${API_BASE_URL}/settings/organizations`, {
         method: 'POST',
+        credentials: 'include',
         headers: getAuthHeaders(),
         body: JSON.stringify({ ...payload, currency: currencyCode }),
       });
@@ -579,6 +582,7 @@ export const settingsService = {
   async getAuditLogs(): Promise<ApiResponse<AuditLogEntry[]>> {
     try {
       const res = await fetch(`${API_BASE_URL}/settings/audit-logs`, {
+        credentials: 'include',
         headers: getAuthHeaders(),
       });
       if (res.ok) {

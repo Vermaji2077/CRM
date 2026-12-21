@@ -12,6 +12,7 @@ import {
   parsePaginationParams,
 } from '../utils/queryHelpers';
 import { asyncHandler, AppError } from '../utils/httpHelpers';
+import { assertOwnerReassignmentAllowed, assertRecordOwnership, hasOrgWideWriteAccess } from '../utils/ownershipAcl';
 import { normalizeCompanyAnnualRevenueInput } from '../../src/utils/companyRevenue';
 
 const router = Router();
@@ -91,13 +92,20 @@ router.post(
     if (typeof payload.annualRevenue === 'string') {
       payload.annualRevenue = normalizeCompanyAnnualRevenueInput(payload.annualRevenue);
     }
+    assertOwnerReassignmentAllowed(req.user, payload.ownerId, undefined, 'company');
+    const resolvedOwnerId = hasOrgWideWriteAccess(req.user?.role)
+      ? payload.ownerId || req.user?.id || 'usr_1'
+      : req.user?.id || 'usr_1';
+    const resolvedOwnerName = hasOrgWideWriteAccess(req.user?.role)
+      ? payload.ownerName || req.user?.name || 'Account Executive'
+      : req.user?.name || 'Account Executive';
     const company = await getDb().company.create({
       data: {
         ...payload,
         id,
         organizationId: orgId,
-        ownerId: payload.ownerId || req.user?.id || 'usr_1',
-        ownerName: payload.ownerName || req.user?.name || 'Account Executive',
+        ownerId: resolvedOwnerId,
+        ownerName: resolvedOwnerName,
       },
     });
     res.status(201).json({ success: true, data: company, message: 'Company account created.' });
@@ -112,9 +120,11 @@ router.put(
     const orgWhere = getOrgWhere(req.user?.organizationId);
     const existing = await prisma.company.findFirst({
       where: { id: req.params.id, organizationId: orgWhere },
-      select: { id: true },
+      select: { id: true, ownerId: true },
     });
     if (!existing) throw new AppError(404, 'Company not found.');
+    assertRecordOwnership(req.user, existing.ownerId, 'company');
+    assertOwnerReassignmentAllowed(req.user, req.body.ownerId, existing.ownerId, 'company');
 
     const payload = { ...req.body };
     if (typeof payload.annualRevenue === 'string') {

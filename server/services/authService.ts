@@ -9,6 +9,12 @@ import { hashPassword, verifyPassword } from '../utils/passwordHash';
 import { extractClientIp, recordAuditLog } from '../utils/auditLogger';
 import { parsePaginationParams } from '../utils/queryHelpers';
 import { AppError } from '../utils/httpHelpers';
+import {
+  extractAuthToken,
+  generateJwtId,
+  revokeToken,
+  revokeUserSessions,
+} from '../utils/sessionSecurity';
 
 const AUTH_USER_TTL_MS = 30 * 60_000;
 let dbWarmed = false;
@@ -66,7 +72,7 @@ export async function warmAuthCache(): Promise<void> {
   }
 }
 
-function signAuthToken(user: {
+export function signAuthToken(user: {
   id: string;
   email: string;
   role: string;
@@ -80,10 +86,58 @@ function signAuthToken(user: {
       role: user.role,
       organizationId: user.organizationId,
       name: user.name,
+      jti: generateJwtId(),
+      iatMs: Date.now(),
     },
     config.jwtSecret,
     { expiresIn: config.jwtExpiresIn as any }
   );
+}
+
+export async function logoutSession(req: Request): Promise<void> {
+  const { token } = extractAuthToken(req);
+  if (!token) return;
+  try {
+    const decoded = jwt.verify(token, config.jwtSecret) as {
+      id?: string;
+      email?: string;
+      organizationId?: string;
+      name?: string;
+      jti?: string;
+      exp?: number;
+    };
+    await revokeToken(decoded.jti, decoded.exp);
+    void recordAuditLog({
+      organizationId: decoded.organizationId || 'org_inbox_01',
+      action: 'Session Terminated (Token Revoked)',
+      actorName: decoded.name || decoded.email || 'User',
+      actorEmail: decoded.email,
+      target: 'Authentication Gateway',
+      ip: extractClientIp(req),
+      status: 'INFO',
+    });
+  } catch {
+    // Token already invalid/expired — still clear cookie cleanly in route handler
+  }
+}
+
+export async function refreshAuthSession(
+  req: Request,
+  user: { id: string; email: string; role: string; organizationId: string; name: string },
+  previousTokenPayload?: { jti?: string; exp?: number }
+) {
+  await revokeToken(previousTokenPayload?.jti, previousTokenPayload?.exp);
+  const token = signAuthToken(user);
+  void recordAuditLog({
+    organizationId: user.organizationId,
+    action: 'Session Token Rotated',
+    actorName: user.name,
+    actorEmail: user.email,
+    target: 'Authentication Gateway',
+    ip: extractClientIp(req),
+    status: 'INFO',
+  });
+  return { user, token };
 }
 
 export async function loginUser(
@@ -221,11 +275,10 @@ export async function registerUser(
 
   let invokerAdmin: any = null;
   let invokerRole: string | null = null;
-  const authHeader = req.headers['authorization'];
-  const bearer = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
-  if (bearer) {
+  const { token: invokerToken } = extractAuthToken(req);
+  if (invokerToken) {
     try {
-      const decoded = jwt.verify(bearer, config.jwtSecret) as { id: string };
+      const decoded = jwt.verify(invokerToken, config.jwtSecret) as { id: string };
       const cachedInvoker = performanceCache.get<any>(`auth:user:id:${decoded.id}`);
       let invoker = cachedInvoker || usersDb.findById(decoded.id);
       if (!invoker && isDbConnected()) {
@@ -386,7 +439,7 @@ export async function registerUser(
     name: safeUser.name,
   });
 
-  return { user: safeUser, token };
+  return { user: safeUser, token, isAdminProvision: Boolean(invokerAdmin) };
 }
 
 export async function listTeamUsers(orgIdInput: string | undefined, query: Record<string, unknown>) {
@@ -545,6 +598,7 @@ export async function updateUserAccess(
   };
 
   clearUserAuthCaches(targetUserId, normalized.email, normalized.organizationId);
+  await revokeUserSessions(targetUserId);
 
   const changeParts: string[] = [];
   if (requestedRole !== undefined) changeParts.push(`Role -> ${normalized.role}`);
@@ -600,6 +654,7 @@ export async function deleteUserAccount(
 
   usersDb.remove(targetUserId);
   clearUserAuthCaches(targetUserId, existingUser.email, existingUser.organizationId);
+  await revokeUserSessions(targetUserId);
 
   void recordAuditLog({
     organizationId: existingUser.organizationId,

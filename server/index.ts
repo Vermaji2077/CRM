@@ -25,6 +25,7 @@ import marketingRoutes from './routes/marketing';
 import enterpriseRoutes from './routes/enterprise';
 import { authenticateToken, requireRole } from './middleware/auth';
 import { gzipCompression } from './middleware/compression';
+import { verifyCsrfOrigin } from './utils/sessionSecurity';
 import {
   apiLatencyTracker,
   apiResponseCache,
@@ -70,7 +71,9 @@ app.use(
       if (!origin || (!config.isProd && isLocalOrLan) || config.allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
-        callback(new Error(`Origin ${origin} not allowed by CORS`));
+        const corsErr: any = new Error(`Origin ${origin} not allowed by CORS`);
+        corsErr.status = 403;
+        callback(corsErr);
       }
     },
     credentials: true,
@@ -79,6 +82,7 @@ app.use(
 app.use(gzipCompression());
 app.use(express.json({ limit: '8mb' }));
 app.use(express.urlencoded({ extended: true, limit: '8mb' }));
+app.use('/api', verifyCsrfOrigin);
 
 // Request Logging & Sub-300ms Performance Layer
 app.use('/api', apiLatencyTracker, apiResponseCache);

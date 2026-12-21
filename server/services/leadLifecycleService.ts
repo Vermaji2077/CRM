@@ -14,6 +14,11 @@ import {
   parseSortParams,
 } from '../utils/queryHelpers';
 import { AppError } from '../utils/httpHelpers';
+import {
+  assertOwnerReassignmentAllowed,
+  assertRecordOwnership,
+  hasOrgWideWriteAccess,
+} from '../utils/ownershipAcl';
 
 const inflightRecalcAll = new Map<string, Promise<{ count: number; leads: any[] }>>();
 
@@ -138,7 +143,7 @@ export async function getLeadById(orgId: string | undefined, leadId: string) {
 }
 
 export async function createLead(
-  user: { id?: string; name?: string; organizationId?: string } | undefined,
+  user: { id?: string; name?: string; role?: string; organizationId?: string } | undefined,
   body: Record<string, any>
 ) {
   const prisma = getDb();
@@ -158,6 +163,14 @@ export async function createLead(
     notes: body.notes,
   });
 
+  assertOwnerReassignmentAllowed(user, body.ownerId, undefined, 'lead');
+  const resolvedOwnerId = hasOrgWideWriteAccess(user?.role)
+    ? body.ownerId || user?.id || 'usr_1'
+    : user?.id || 'usr_1';
+  const resolvedOwnerName = hasOrgWideWriteAccess(user?.role)
+    ? body.ownerName || user?.name || 'Administrator'
+    : user?.name || 'Account Executive';
+
   const newLead = await prisma.lead.create({
     data: {
       ...(body as any),
@@ -167,8 +180,8 @@ export async function createLead(
       leadScore: aiInsight.score,
       aiInsight: aiInsight as unknown as Prisma.InputJsonValue,
       scoreFactors: aiInsight.factors as unknown as Prisma.InputJsonValue,
-      ownerId: body.ownerId || user?.id || 'usr_1',
-      ownerName: body.ownerName || user?.name || 'Administrator',
+      ownerId: resolvedOwnerId,
+      ownerName: resolvedOwnerName,
     },
   });
 
@@ -203,13 +216,19 @@ export async function createLead(
   return newLead;
 }
 
-export async function updateLead(orgId: string | undefined, leadId: string, body: Record<string, any>) {
+export async function updateLead(
+  orgId: string | undefined,
+  leadId: string,
+  body: Record<string, any>,
+  actor?: { id?: string; role?: string }
+) {
   const prisma = getDb();
   const orgWhere = getOrgWhere(orgId);
   const existing = await prisma.lead.findFirst({
     where: { id: leadId, organizationId: orgWhere, isDeleted: false },
     select: {
       id: true,
+      ownerId: true,
       title: true,
       companySize: true,
       source: true,
@@ -223,6 +242,11 @@ export async function updateLead(orgId: string | undefined, leadId: string, body
     },
   });
   if (!existing) throw new AppError(404, 'Lead not found.');
+
+  if (actor) {
+    assertRecordOwnership(actor, existing.ownerId, 'lead');
+    assertOwnerReassignmentAllowed(actor, body.ownerId, existing.ownerId, 'lead');
+  }
 
   const merged: any = { ...existing, ...body };
   const aiInsight = calculatePredictiveLeadScore({

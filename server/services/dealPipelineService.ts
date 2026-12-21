@@ -11,6 +11,11 @@ import {
   parseSortParams,
 } from '../utils/queryHelpers';
 import { AppError } from '../utils/httpHelpers';
+import {
+  assertOwnerReassignmentAllowed,
+  assertRecordOwnership,
+  hasOrgWideWriteAccess,
+} from '../utils/ownershipAcl';
 
 const DEFAULT_STAGE_PROBABILITIES: Record<string, number> = {
   New: 10,
@@ -171,7 +176,7 @@ export async function getDealById(orgId: string | undefined, dealId: string) {
 }
 
 export async function createDeal(
-  user: { id?: string; name?: string; organizationId?: string } | undefined,
+  user: { id?: string; name?: string; role?: string; organizationId?: string } | undefined,
   body: Record<string, any>
 ) {
   const prisma = getDb();
@@ -184,14 +189,22 @@ export async function createDeal(
       ? body.probability
       : DEFAULT_STAGE_PROBABILITIES[stage] ?? 10;
 
+  assertOwnerReassignmentAllowed(user, body.ownerId, undefined, 'deal');
+  const resolvedOwnerId = hasOrgWideWriteAccess(user?.role)
+    ? body.ownerId || user?.id || 'usr_1'
+    : user?.id || 'usr_1';
+  const resolvedOwnerName = hasOrgWideWriteAccess(user?.role)
+    ? body.ownerName || user?.name || 'Administrator'
+    : user?.name || 'Account Executive';
+
   const newDeal = await prisma.deal.create({
     data: {
       ...(body as any),
       id,
       organizationId: orgId,
       probability,
-      ownerId: body.ownerId || user?.id || 'usr_1',
-      ownerName: body.ownerName || user?.name || 'Administrator',
+      ownerId: resolvedOwnerId,
+      ownerName: resolvedOwnerName,
       stageUpdatedAt: body.stageUpdatedAt || nowIso,
       actualCloseDate:
         stage === 'Won' || stage === 'Lost' ? body.actualCloseDate || nowIso : body.actualCloseDate,
@@ -226,16 +239,22 @@ export async function createDeal(
 export async function updateDeal(
   orgId: string | undefined,
   dealId: string,
-  body: Record<string, any>
+  body: Record<string, any>,
+  actor?: { id?: string; role?: string }
 ) {
   const prisma = getDb();
   const orgWhere = getOrgWhere(orgId);
   const existing = await prisma.deal.findFirst({
     where: { id: dealId, organizationId: orgWhere },
-    select: { id: true, stage: true },
+    select: { id: true, stage: true, ownerId: true },
   });
   if (!existing) {
     throw new AppError(404, 'Deal not found.');
+  }
+
+  if (actor) {
+    assertRecordOwnership(actor, existing.ownerId, 'deal');
+    assertOwnerReassignmentAllowed(actor, body.ownerId, existing.ownerId, 'deal');
   }
 
   const nowIso = new Date().toISOString();
@@ -254,13 +273,24 @@ export async function updateDeal(
 }
 
 export async function transitionDealStage(
-  user: { id?: string; name?: string; organizationId?: string } | undefined,
+  user: { id?: string; name?: string; role?: string; organizationId?: string } | undefined,
   dealId: string,
   body: { stage: string; probability?: number; lostReason?: string; notes?: string }
 ) {
   const prisma = getDb();
   const orgWhere = getOrgWhere(user?.organizationId);
   const orgList = typeof orgWhere === 'string' ? [orgWhere] : orgWhere.in;
+
+  if (user && !hasOrgWideWriteAccess(user.role)) {
+    const ownerCheck = await prisma.deal.findFirst({
+      where: { id: dealId, organizationId: orgWhere },
+      select: { id: true, ownerId: true },
+    });
+    if (!ownerCheck) {
+      throw new AppError(404, 'Deal not found.');
+    }
+    assertRecordOwnership(user, ownerCheck.ownerId, 'deal');
+  }
 
   const { stage, probability, lostReason, notes } = body;
   const nowIso = new Date().toISOString();
@@ -353,13 +383,24 @@ export async function transitionDealStage(
 }
 
 export async function markDealLost(
-  user: { id?: string; name?: string; organizationId?: string } | undefined,
+  user: { id?: string; name?: string; role?: string; organizationId?: string } | undefined,
   dealId: string,
   body: { lostReason: string; notes?: string }
 ) {
   const prisma = getDb();
   const orgWhere = getOrgWhere(user?.organizationId);
   const orgList = typeof orgWhere === 'string' ? [orgWhere] : orgWhere.in;
+
+  if (user && !hasOrgWideWriteAccess(user.role)) {
+    const ownerCheck = await prisma.deal.findFirst({
+      where: { id: dealId, organizationId: orgWhere },
+      select: { id: true, ownerId: true },
+    });
+    if (!ownerCheck) {
+      throw new AppError(404, 'Deal not found.');
+    }
+    assertRecordOwnership(user, ownerCheck.ownerId, 'deal');
+  }
 
   const { lostReason, notes } = body;
   const nowIso = new Date().toISOString();

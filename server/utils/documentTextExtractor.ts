@@ -4,6 +4,91 @@ import { pathToFileURL } from 'url';
 import zlib from 'zlib';
 
 const MAX_EXTRACTED_CHARS = 24_000;
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB decoded limit
+const MAX_DOCX_ENTRIES = 200;
+const MAX_DOCX_COMPRESSED_ENTRY_BYTES = 4 * 1024 * 1024;
+const MAX_DOCX_INFLATED_BYTES = 5 * 1024 * 1024;
+const MAX_DOCX_COMPRESSION_RATIO = 50;
+const MAX_PDF_INFLATED_STREAM_BYTES = 2 * 1024 * 1024;
+
+function isExecutableOrScriptMagic(buffer: Buffer): boolean {
+  if (buffer.length >= 2 && buffer[0] === 0x4d && buffer[1] === 0x5a) return true; // PE / EXE / DLL (MZ)
+  if (buffer.length >= 4 && buffer[0] === 0x7f && buffer[1] === 0x45 && buffer[2] === 0x4c && buffer[3] === 0x46) {
+    return true; // ELF
+  }
+  if (buffer.length >= 4) {
+    const u32 = buffer.readUInt32BE(0);
+    if (u32 === 0xfeedface || u32 === 0xfeedfacf || u32 === 0xcafebabe || u32 === 0xcefaedfe || u32 === 0xcffaedfe) {
+      return true; // Mach-O / Java class
+    }
+  }
+  if (buffer.length >= 2 && buffer[0] === 0x23 && buffer[1] === 0x21) return true; // #! shebang script
+  return false;
+}
+
+export function validateUploadedFileSignature(params: {
+  buffer: Buffer;
+  fileName: string;
+  mimeType: string;
+  kind?: 'image' | 'document';
+}): { ok: boolean; reason?: string } {
+  const { buffer, fileName, mimeType, kind } = params;
+  if (!buffer || buffer.length === 0) {
+    return { ok: false, reason: 'Uploaded file is empty.' };
+  }
+  if (buffer.length > MAX_UPLOAD_BYTES) {
+    return { ok: false, reason: 'Uploaded file exceeds maximum allowed size (5 MB).' };
+  }
+  if (isExecutableOrScriptMagic(buffer)) {
+    return { ok: false, reason: 'Executable or script file signatures are strictly rejected.' };
+  }
+
+  const lower = (fileName || '').toLowerCase();
+  const mime = (mimeType || '').toLowerCase();
+
+  if (lower.endsWith('.pdf') || mime === 'application/pdf') {
+    const header = buffer.subarray(0, 5).toString('ascii');
+    if (header !== '%PDF-') {
+      return { ok: false, reason: 'Invalid PDF signature (file header does not match %PDF-).' };
+    }
+    return { ok: true };
+  }
+
+  if (lower.endsWith('.docx') || mime.includes('wordprocessingml')) {
+    if (
+      buffer.length < 4 ||
+      buffer[0] !== 0x50 ||
+      buffer[1] !== 0x4b ||
+      buffer[2] !== 0x03 ||
+      buffer[3] !== 0x04
+    ) {
+      return { ok: false, reason: 'Invalid DOCX signature (file is not a valid ZIP/OOXML container).' };
+    }
+    return { ok: true };
+  }
+
+  if (kind === 'image' || mime.startsWith('image/')) {
+    const isJpeg = buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    const isPng =
+      buffer.length >= 8 &&
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47;
+    const isGif = buffer.length >= 4 && buffer.subarray(0, 4).toString('ascii') === 'GIF8';
+    const isWebp =
+      buffer.length >= 12 &&
+      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.subarray(8, 12).toString('ascii') === 'WEBP';
+    const isBmp = buffer.length >= 2 && buffer[0] === 0x42 && buffer[1] === 0x4d;
+    if (!isJpeg && !isPng && !isGif && !isWebp && !isBmp) {
+      return { ok: false, reason: 'Invalid or unsupported image file signature.' };
+    }
+    return { ok: true };
+  }
+
+  return { ok: true };
+}
 
 function cleanReadableText(input: string): string {
   return input
@@ -18,10 +103,11 @@ function cleanReadableText(input: string): string {
 /**
  * Extracts word/document.xml from a standard ZIP (.docx) buffer using built-in zlib.
  */
-function extractDocxText(buffer: Buffer): string {
+export function extractDocxText(buffer: Buffer): string {
   const xmlName = Buffer.from('word/document.xml', 'utf8');
   let offset = 0;
-  while (offset + 30 < buffer.length) {
+  let scannedEntries = 0;
+  while (offset + 30 < buffer.length && scannedEntries < MAX_DOCX_ENTRIES) {
     if (buffer.readUInt32LE(offset) !== 0x04034b50) {
       const nextSig = buffer.indexOf(Buffer.from([0x50, 0x4b, 0x03, 0x04]), offset + 1);
       if (nextSig < 0) break;
@@ -29,8 +115,10 @@ function extractDocxText(buffer: Buffer): string {
       continue;
     }
 
+    scannedEntries += 1;
     const compression = buffer.readUInt16LE(offset + 8);
     const compSize = buffer.readUInt32LE(offset + 18);
+    const uncompSize = buffer.readUInt32LE(offset + 22);
     const nameLen = buffer.readUInt16LE(offset + 26);
     const extraLen = buffer.readUInt16LE(offset + 28);
     const nameStart = offset + 30;
@@ -40,10 +128,18 @@ function extractDocxText(buffer: Buffer): string {
 
     const entryName = buffer.subarray(nameStart, nameStart + nameLen);
     if (entryName.equals(xmlName) && compSize > 0 && dataStart + compSize <= buffer.length) {
+      if (compSize > MAX_DOCX_COMPRESSED_ENTRY_BYTES) break;
+      if (uncompSize > MAX_DOCX_INFLATED_BYTES) break;
+      if (uncompSize > 0 && uncompSize / compSize > MAX_DOCX_COMPRESSION_RATIO) break;
+
       const compressedSlice = buffer.subarray(dataStart, dataStart + compSize);
       try {
         const xmlBuf =
-          compression === 0 ? compressedSlice : zlib.inflateRawSync(compressedSlice);
+          compression === 0
+            ? compressedSlice
+            : zlib.inflateRawSync(compressedSlice, { maxOutputLength: MAX_DOCX_INFLATED_BYTES });
+        if (xmlBuf.length > MAX_DOCX_INFLATED_BYTES) break;
+        if (compression !== 0 && xmlBuf.length / compSize > MAX_DOCX_COMPRESSION_RATIO) break;
         const xml = xmlBuf.toString('utf8');
         const text = xml
           .replace(/<\/w:p>/g, '\n')
@@ -124,12 +220,12 @@ function extractPdfStreamsFallback(buffer: Buffer): string {
     const rawStream = buffer.subarray(dataStart, endIdx);
     let textChunk = '';
     try {
-      textChunk = zlib.inflateSync(rawStream).toString('latin1');
+      textChunk = zlib.inflateSync(rawStream, { maxOutputLength: MAX_PDF_INFLATED_STREAM_BYTES }).toString('latin1');
     } catch {
       try {
-        textChunk = zlib.inflateRawSync(rawStream).toString('latin1');
+        textChunk = zlib.inflateRawSync(rawStream, { maxOutputLength: MAX_PDF_INFLATED_STREAM_BYTES }).toString('latin1');
       } catch {
-        textChunk = rawStream.toString('latin1');
+        textChunk = rawStream.subarray(0, MAX_PDF_INFLATED_STREAM_BYTES).toString('latin1');
       }
     }
 
@@ -309,6 +405,16 @@ export async function extractTextFromUploadedDocument(params: {
   const buffer = Buffer.from(params.base64Data, 'base64');
   const lower = (params.fileName || '').toLowerCase();
   const mime = (params.mimeType || '').toLowerCase();
+
+  const sigCheck = validateUploadedFileSignature({
+    buffer,
+    fileName: params.fileName,
+    mimeType: params.mimeType,
+    kind: 'document',
+  });
+  if (!sigCheck.ok) {
+    return '';
+  }
 
   if (lower.endsWith('.docx') || mime.includes('wordprocessingml')) {
     return extractDocxText(buffer);

@@ -9,10 +9,13 @@ import {
   listPublicOrganizations,
   listTeamUsers,
   loginUser,
+  logoutSession,
+  refreshAuthSession,
   registerUser,
   updateUserAccess,
   warmAuthCache,
 } from '../services/authService';
+import { clearSessionCookie, setSessionCookie } from '../utils/sessionSecurity';
 
 export { warmAuthCache };
 
@@ -33,6 +36,7 @@ router.post(
   asyncHandler(async (req, res: Response) => {
     try {
       const { user, token, message } = await loginUser(req, req.body);
+      setSessionCookie(res, token, req);
       res.json({ success: true, data: { user, token }, message });
     } catch (err: any) {
       if (err?.statusCode) throw err;
@@ -48,10 +52,13 @@ router.post(
   validateBody(registerSchema),
   asyncHandler(async (req, res: Response) => {
     try {
-      const data = await registerUser(req, req.body);
+      const { user, token, isAdminProvision } = await registerUser(req, req.body);
+      if (!isAdminProvision) {
+        setSessionCookie(res, token, req);
+      }
       res.status(201).json({
         success: true,
-        data,
+        data: { user, token },
         message: 'Account created successfully with strong credentials!',
       });
     } catch (err: any) {
@@ -66,9 +73,28 @@ router.get('/me', authenticateToken, (req: AuthenticatedRequest, res: Response):
   res.json({ success: true, data: req.user, message: 'Active session validated.' });
 });
 
-router.post('/logout', (_req, res): void => {
-  res.json({ success: true, data: null, message: 'Logged out successfully.' });
-});
+router.post(
+  '/refresh',
+  authenticateToken,
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    if (!req.user) {
+      res.status(401).json({ success: false, message: 'Authentication required.' });
+      return;
+    }
+    const { user, token } = await refreshAuthSession(req, req.user, req.tokenPayload);
+    setSessionCookie(res, token, req);
+    res.json({ success: true, data: { user, token }, message: 'Session refreshed.' });
+  })
+);
+
+router.post(
+  '/logout',
+  asyncHandler(async (req, res: Response) => {
+    await logoutSession(req);
+    clearSessionCookie(res, req);
+    res.json({ success: true, data: null, message: 'Logged out successfully.' });
+  })
+);
 
 router.get(
   '/users',

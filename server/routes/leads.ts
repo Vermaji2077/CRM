@@ -62,7 +62,7 @@ router.put(
   '/:id',
   validateBody(updateLeadSchema),
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
-    const data = await updateLead(req.user?.organizationId, req.params.id, req.body);
+    const data = await updateLead(req.user?.organizationId, req.params.id, req.body, req.user);
     res.json({ success: true, data, message: 'Lead updated and re-scored successfully.' });
   })
 );

@@ -238,6 +238,7 @@ export const leadsService = {
     try {
       const response = await fetch(`${API_BASE_URL}/leads`, {
         method: 'POST',
+        credentials: 'include',
         headers: getAuthHeaders(),
         body: JSON.stringify(leadData),
       });
@@ -285,6 +286,7 @@ export const leadsService = {
     try {
       const response = await fetch(`${API_BASE_URL}/leads/${id}`, {
         method: 'PUT',
+        credentials: 'include',
         headers: getAuthHeaders(),
         body: JSON.stringify(updates),
       });
@@ -328,6 +330,7 @@ export const leadsService = {
     try {
       const response = await fetch(`${API_BASE_URL}/leads/${id}/recalculate`, {
         method: 'POST',
+        credentials: 'include',
         headers: getAuthHeaders(),
       });
       if (response.ok) {
@@ -389,6 +392,7 @@ export const leadsService = {
     try {
       const response = await fetch(`${API_BASE_URL}/leads/recalculate-all`, {
         method: 'POST',
+        credentials: 'include',
         headers: getAuthHeaders(),
       });
       if (response.ok) {
@@ -452,6 +456,7 @@ export const leadsService = {
     try {
       const response = await fetch(`${API_BASE_URL}/leads/${id}`, {
         method: 'DELETE',
+        credentials: 'include',
         headers: getAuthHeaders(),
       });
       if (response.ok) {
@@ -522,6 +527,7 @@ export const leadsService = {
     try {
       const response = await fetch(`${API_BASE_URL}/leads/${leadId}/convert`, {
         method: 'POST',
+        credentials: 'include',
         headers: getAuthHeaders(),
         body: JSON.stringify({
           createDeal: options.createDeal ?? true,

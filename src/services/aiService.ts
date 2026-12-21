@@ -485,6 +485,7 @@ async function callAiEndpoint(
   try {
     const res = await fetch(`${API_BASE_URL}/ai/${endpoint}`, {
       method: 'POST',
+      credentials: 'include',
       headers: getAuthHeaders(),
       body: JSON.stringify(initialContext ? { ...body, context: initialContext } : body),
     });
@@ -550,6 +551,7 @@ export const aiService = {
   async getProviders(): Promise<AiProviderInfo[]> {
     try {
       const res = await fetch(`${API_BASE_URL}/ai/providers`, {
+        credentials: 'include',
         headers: getAuthHeaders(),
       });
       if (res.ok) {
@@ -637,6 +639,7 @@ export const aiService = {
     try {
       const res = await fetch(`${API_BASE_URL}/ai/analyze-document`, {
         method: 'POST',
+        credentials: 'include',
         headers: getAuthHeaders(),
         body: JSON.stringify(initialContext ? { ...params, context: initialContext } : params),
       });
@@ -714,6 +717,7 @@ export const aiService = {
   > {
     const res = await fetch(`${API_BASE_URL}/ai/classify-ticket`, {
       method: 'POST',
+      credentials: 'include',
       headers: getAuthHeaders(),
       body: JSON.stringify({ subject, description }),
     });
@@ -731,6 +735,7 @@ export const aiService = {
   > {
     const res = await fetch(`${API_BASE_URL}/ai/sentiment`, {
       method: 'POST',
+      credentials: 'include',
       headers: getAuthHeaders(),
       body: JSON.stringify({ text }),
     });
@@ -740,6 +745,7 @@ export const aiService = {
   async summarizeConversation(text: string, title?: string): Promise<ApiResponse<AiChatMessage>> {
     const res = await fetch(`${API_BASE_URL}/ai/summarize-conversation`, {
       method: 'POST',
+      credentials: 'include',
       headers: getAuthHeaders(),
       body: JSON.stringify({ text, title }),
     });
@@ -771,6 +777,7 @@ export const aiService = {
   > {
     const res = await fetch(`${API_BASE_URL}/ai/churn-prediction`, {
       method: 'POST',
+      credentials: 'include',
       headers: getAuthHeaders(),
       body: JSON.stringify({}),
     });
@@ -780,6 +787,7 @@ export const aiService = {
   async getRevenueIntelligence(): Promise<ApiResponse<RevenueIntelligenceReport>> {
     try {
       const res = await fetch(`${API_BASE_URL}/ai/revenue-intelligence`, {
+        credentials: 'include',
         headers: getAuthHeaders(),
       });
       const contentType = res.headers.get('content-type') || '';
@@ -813,6 +821,7 @@ export const aiService = {
   async getTokenUsage(): Promise<ApiResponse<AiTokenQuotaSummary>> {
     try {
       const res = await fetch(`${API_BASE_URL}/ai/token-usage`, {
+        credentials: 'include',
         headers: getAuthHeaders(),
         cache: 'no-store',
       });
@@ -835,6 +844,7 @@ export const aiService = {
   async getAdminTokenUsage(): Promise<ApiResponse<AiTokenQuotaSummary>> {
     try {
       const res = await fetch(`${API_BASE_URL}/ai/token-usage/admin`, {
+        credentials: 'include',
         headers: getAuthHeaders(),
         cache: 'no-store',
       });
@@ -877,6 +887,7 @@ export const aiService = {
     try {
       const res = await fetch(`${API_BASE_URL}/ai/token-usage/limit`, {
         method: 'PUT',
+        credentials: 'include',
         headers: getAuthHeaders(),
         cache: 'no-store',
         body: JSON.stringify(options),
@@ -954,6 +965,7 @@ export const aiService = {
   > {
     const res = await fetch(`${API_BASE_URL}/ai/kb-ask`, {
       method: 'POST',
+      credentials: 'include',
       headers: getAuthHeaders(),
       body: JSON.stringify({ question }),
     });

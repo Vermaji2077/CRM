@@ -5,6 +5,7 @@ import { usersDb, SafeUser, Role } from '../db/usersDb';
 import { getDb, isDbConnected, safeUserSelect } from '../db/connection';
 import { performanceCache } from '../utils/performanceCache';
 import { verifyApiKeyToken } from '../services/enterpriseService';
+import { extractAuthToken, isTokenRevoked } from '../utils/sessionSecurity';
 
 const BUILTIN_TENANT_IDS = new Set([
   'org_inbox_01',
@@ -37,6 +38,10 @@ export interface AuthenticatedRequest extends Request {
     email: string;
     role: Role;
     organizationId: string;
+    jti?: string;
+    iat?: number;
+    iatMs?: number;
+    exp?: number;
   };
 }
 
@@ -64,10 +69,7 @@ export async function authenticateToken(
   res: Response,
   next: NextFunction
 ): Promise<void> {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.startsWith('Bearer ')
-    ? authHeader.substring(7)
-    : null;
+  const { token } = extractAuthToken(req);
   const apiKeyHeader = typeof req.headers['x-api-key'] === 'string' ? req.headers['x-api-key'].trim() : '';
 
   if (!token && apiKeyHeader) {
@@ -104,7 +106,19 @@ export async function authenticateToken(
       email: string;
       role: Role;
       organizationId: string;
+      jti?: string;
+      iat?: number;
+      iatMs?: number;
+      exp?: number;
     };
+
+    if (await isTokenRevoked(decoded.jti, decoded.id, decoded.iat, decoded.iatMs)) {
+      res.status(401).json({
+        success: false,
+        message: 'Session has been revoked. Please log in again.',
+      });
+      return;
+    }
 
     const userCacheKey = `auth:user:id:${decoded.id}`;
     let safeUser: SafeUser | null = performanceCache.get<SafeUser>(userCacheKey) || null;

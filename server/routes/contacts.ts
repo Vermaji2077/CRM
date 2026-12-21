@@ -12,6 +12,7 @@ import {
   parsePaginationParams,
 } from '../utils/queryHelpers';
 import { asyncHandler, AppError } from '../utils/httpHelpers';
+import { assertOwnerReassignmentAllowed, assertRecordOwnership, hasOrgWideWriteAccess } from '../utils/ownershipAcl';
 
 const router = Router();
 router.use(authenticateToken);
@@ -104,6 +105,14 @@ router.post(
       if (comp) companyName = comp.name;
     }
 
+    assertOwnerReassignmentAllowed(req.user, req.body.ownerId, undefined, 'contact');
+    const resolvedOwnerId = hasOrgWideWriteAccess(req.user?.role)
+      ? req.body.ownerId || req.user?.id || 'usr_1'
+      : req.user?.id || 'usr_1';
+    const resolvedOwnerName = hasOrgWideWriteAccess(req.user?.role)
+      ? req.body.ownerName || req.user?.name || 'Account Executive'
+      : req.user?.name || 'Account Executive';
+
     const contact = await prisma.contact.create({
       data: {
         ...req.body,
@@ -111,8 +120,8 @@ router.post(
         organizationId: orgId,
         email: String(req.body.email).trim().toLowerCase(),
         companyName: companyName || req.body.companyName || '',
-        ownerId: req.body.ownerId || req.user?.id || 'usr_1',
-        ownerName: req.body.ownerName || req.user?.name || 'Account Executive',
+        ownerId: resolvedOwnerId,
+        ownerName: resolvedOwnerName,
       },
     });
 
@@ -144,7 +153,7 @@ router.put(
     const [existing, comp] = await Promise.all([
       prisma.contact.findFirst({
         where: { id: req.params.id, organizationId: orgWhere },
-        select: { id: true },
+        select: { id: true, ownerId: true },
       }),
       shouldLookupCompany
         ? prisma.company.findFirst({
@@ -154,6 +163,8 @@ router.put(
         : Promise.resolve(null),
     ]);
     if (!existing) throw new AppError(404, 'Contact not found.');
+    assertRecordOwnership(req.user, existing.ownerId, 'contact');
+    assertOwnerReassignmentAllowed(req.user, req.body.ownerId, existing.ownerId, 'contact');
 
     const updateData: Record<string, any> = { ...req.body };
     if (typeof updateData.email === 'string') {

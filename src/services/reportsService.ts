@@ -646,6 +646,7 @@ export const reportsService = {
       const res = await fetch(
         `${API_BASE_URL}/reports/export/csv?period=${encodeURIComponent(period)}`,
         {
+          credentials: 'include',
           headers: getAuthHeaders(),
         }
       );

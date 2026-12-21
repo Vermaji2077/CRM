@@ -6,6 +6,10 @@ import dealsRoutes from '../../server/routes/deals';
 import { escapeCsvCell as escapeServerCsvCell } from '../../server/utils/csv';
 import { escapeCsvCell as escapeClientCsvCell } from '../../src/utils/csvExport';
 import { sanitizeExternalUrl } from '../../src/utils/urlSafety';
+import { AUTH_COOKIE_NAME } from '../../server/utils/sessionSecurity';
+import { assertOwnerReassignmentAllowed, assertRecordOwnership } from '../../server/utils/ownershipAcl';
+import { extractDocxText, validateUploadedFileSignature } from '../../server/utils/documentTextExtractor';
+import zlib from 'zlib';
 
 describe('Security, RBAC, Injection & Negative Suite', () => {
   let adminToken = '';
@@ -229,5 +233,161 @@ describe('Security, RBAC, Injection & Negative Suite', () => {
     expect(sanitizeExternalUrl('file:///etc/passwd')).toBeUndefined();
     expect(sanitizeExternalUrl('https://inbox-infotech.com')).toBe('https://inbox-infotech.com/');
     expect(sanitizeExternalUrl('inbox-infotech.com')).toBe('https://inbox-infotech.com/');
+  });
+
+  it('sets HttpOnly SameSite=Lax cookie on login, authenticates via cookie, and clears on logout (SEC-HIGH-05)', async () => {
+    const loginRes = await request(app).post('/api/auth/login').send({
+      email: 'sales@inboxinfotech.com',
+      password: 'sales@inbox2025',
+      targetRole: 'user',
+    });
+    expect(loginRes.status).toBe(200);
+    const setCookies = ([] as string[]).concat(loginRes.headers['set-cookie'] || []);
+    const sessionCookie = setCookies.find((c) => c.startsWith(`${AUTH_COOKIE_NAME}=`));
+    expect(sessionCookie).toBeDefined();
+    expect(sessionCookie).toContain('HttpOnly');
+    expect(sessionCookie).toContain('SameSite=Lax');
+
+    const cookiePair = sessionCookie!.split(';')[0];
+    const meRes = await request(app).get('/api/auth/me').set('Cookie', cookiePair);
+    expect(meRes.status).toBe(200);
+    expect(meRes.body.data.email).toBe('sales@inboxinfotech.com');
+
+    // CSRF origin check rejects disallowed cross-origin POST authenticated via cookie
+    const csrfBlocked = await request(app)
+      .post('/api/auth/logout')
+      .set('Cookie', cookiePair)
+      .set('Origin', 'https://evil-attacker.example');
+    expect(csrfBlocked.status).toBe(403);
+
+    // Logout succeeds same-origin, clears cookie, and revokes the token server-side
+    const logoutRes = await request(app).post('/api/auth/logout').set('Cookie', cookiePair);
+    expect(logoutRes.status).toBe(200);
+    const logoutCookies = ([] as string[]).concat(logoutRes.headers['set-cookie'] || []);
+    expect(logoutCookies.some((c) => c.startsWith(`${AUTH_COOKIE_NAME}=`) && c.includes('Max-Age=0'))).toBe(true);
+
+    const revokedUse = await request(app).get('/api/auth/me').set('Cookie', cookiePair);
+    expect(revokedUse.status).toBe(401);
+  });
+
+  it('rotates tokens on /api/auth/refresh and revokes old tokens on logout & access changes (SEC-HIGH-04)', async () => {
+    const qaEmail = `revoke_qa_${Date.now()}@inboxinfotech.com`;
+    const reg = await request(app)
+      .post('/api/auth/register')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        name: 'Revoke QA User',
+        email: qaEmail,
+        password: 'Password@123',
+        role: 'Sales',
+      });
+    expect(reg.status).toBe(201);
+    const userId = reg.body.data.user.id;
+    const token1 = reg.body.data.token;
+
+    // Refresh rotates to token2 and invalidates token1
+    const refreshRes = await request(app)
+      .post('/api/auth/refresh')
+      .set('Authorization', `Bearer ${token1}`);
+    expect(refreshRes.status).toBe(200);
+    const token2 = refreshRes.body.data.token;
+    expect(token2).toBeDefined();
+    expect(token2).not.toBe(token1);
+
+    expect(
+      (await request(app).get('/api/auth/me').set('Authorization', `Bearer ${token1}`)).status
+    ).toBe(401);
+    expect(
+      (await request(app).get('/api/auth/me').set('Authorization', `Bearer ${token2}`)).status
+    ).toBe(200);
+
+    // Updating role/status revokes all previously issued sessions for that user
+    const roleChange = await request(app)
+      .patch(`/api/auth/users/${userId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'Inactive' });
+    expect(roleChange.status).toBe(200);
+
+    expect(
+      (await request(app).get('/api/auth/me').set('Authorization', `Bearer ${token2}`)).status
+    ).toBe(401);
+
+    // Reactivate & log in fresh — new token issued after cutoff must succeed
+    await request(app)
+      .patch(`/api/auth/users/${userId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'Active' });
+    const reLogin = await request(app).post('/api/auth/login').send({
+      email: qaEmail,
+      password: 'Password@123',
+      targetRole: 'user',
+    });
+    expect(reLogin.status).toBe(200);
+    expect(
+      (await request(app).get('/api/auth/me').set('Authorization', `Bearer ${reLogin.body.data.token}`)).status
+    ).toBe(200);
+  });
+
+  it('enforces row-level ownership ACL for Sales while allowing Manager/Admin org-wide (SEC-HIGH-07)', () => {
+    const salesUser = { id: 'usr_4', role: 'Sales' as const };
+    const managerUser = { id: 'usr_3', role: 'Manager' as const };
+    const adminUser = { id: 'usr_1', role: 'Super Admin' as const };
+
+    expect(() => assertRecordOwnership(salesUser, 'usr_4', 'deal')).not.toThrow();
+    expect(() => assertRecordOwnership(salesUser, 'usr_5', 'deal')).toThrow(/only modify deal/i);
+    expect(() => assertRecordOwnership(managerUser, 'usr_5', 'deal')).not.toThrow();
+    expect(() => assertRecordOwnership(adminUser, 'usr_5', 'deal')).not.toThrow();
+
+    expect(() => assertOwnerReassignmentAllowed(salesUser, 'usr_5', 'usr_4', 'lead')).toThrow(/reassign/i);
+    expect(() => assertOwnerReassignmentAllowed(salesUser, 'usr_4', 'usr_4', 'lead')).not.toThrow();
+    expect(() => assertOwnerReassignmentAllowed(managerUser, 'usr_5', 'usr_4', 'lead')).not.toThrow();
+  });
+
+  it('blocks spoofed executables, invalid file signatures, and DOCX zip bombs (SEC-MED-06)', async () => {
+    const exeSpoof = Buffer.from('MZ\x90\x00fake-executable', 'latin1');
+    expect(
+      validateUploadedFileSignature({
+        buffer: exeSpoof,
+        fileName: 'report.pdf',
+        mimeType: 'application/pdf',
+        kind: 'document',
+      }).ok
+    ).toBe(false);
+
+    const apiExeRes = await request(app)
+      .post('/api/ai/analyze-document')
+      .set('Authorization', `Bearer ${salesToken}`)
+      .send({
+        fileName: 'card.png',
+        mimeType: 'image/png',
+        kind: 'image',
+        dataUrl: `data:image/png;base64,${exeSpoof.toString('base64')}`,
+      });
+    expect(apiExeRes.status).toBe(400);
+
+    // Valid PNG magic header passes signature check
+    const validPng = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00]);
+    expect(
+      validateUploadedFileSignature({
+        buffer: validPng,
+        fileName: 'ok.png',
+        mimeType: 'image/png',
+        kind: 'image',
+      }).ok
+    ).toBe(true);
+
+    // Craft a minimal DOCX ZIP entry claiming high compression ratio (zip bomb) -> safely returns ''
+    const hugeXml = Buffer.alloc(200_000, 'A');
+    const compressed = zlib.deflateRawSync(hugeXml);
+    const nameBuf = Buffer.from('word/document.xml', 'utf8');
+    const header = Buffer.alloc(30);
+    header.writeUInt32LE(0x04034b50, 0);
+    header.writeUInt16LE(8, 8); // deflate
+    header.writeUInt32LE(compressed.length, 18);
+    header.writeUInt32LE(hugeXml.length, 22);
+    header.writeUInt16LE(nameBuf.length, 26);
+    header.writeUInt16LE(0, 28);
+    const zipBomb = Buffer.concat([header, nameBuf, compressed]);
+    expect(extractDocxText(zipBomb)).toBe('');
   });
 });

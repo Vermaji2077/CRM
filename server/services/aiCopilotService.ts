@@ -58,7 +58,9 @@ import {
   extractEmbeddedJpegFromPdf,
   extractTextFromImageDataUrl,
   extractTextFromUploadedDocument,
+  validateUploadedFileSignature,
 } from '../utils/documentTextExtractor';
+import { AppError } from '../utils/httpHelpers';
 import { listKnowledgeArticles, listTickets } from './enterpriseService';
 
 export type AiProviderId = string;
@@ -1900,6 +1902,25 @@ export async function runAnalyzeDocumentCopilot(req: AuthenticatedRequest) {
   const fileName = String(req.body?.fileName || 'uploaded-file').trim();
   const mimeType = String(req.body?.mimeType || 'application/octet-stream').trim();
   const kind: 'image' | 'document' = req.body?.kind === 'image' ? 'image' : 'document';
+
+  // Reject spoofed/executable signatures and oversized uploads before parsing or forwarding to AI
+  if (typeof req.body?.base64Data === 'string' && req.body.base64Data.trim()) {
+    const rawBuf = Buffer.from(req.body.base64Data.trim(), 'base64');
+    const check = validateUploadedFileSignature({ buffer: rawBuf, fileName, mimeType, kind });
+    if (!check.ok) {
+      throw new AppError(400, check.reason || 'Uploaded file failed security validation.');
+    }
+  } else if (kind === 'image' && typeof req.body?.dataUrl === 'string' && req.body.dataUrl.trim()) {
+    const m = req.body.dataUrl.trim().match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/s);
+    if (!m) {
+      throw new AppError(400, 'Invalid image data URL payload.');
+    }
+    const rawBuf = Buffer.from(m[2], 'base64');
+    const check = validateUploadedFileSignature({ buffer: rawBuf, fileName, mimeType: m[1], kind: 'image' });
+    if (!check.ok) {
+      throw new AppError(400, check.reason || 'Uploaded image failed security validation.');
+    }
+  }
   const requestedLanguage = typeof req.body?.language === 'string' ? req.body.language : undefined;
   const resolvedLang = resolveAiChatLanguage(requestedLanguage, prompt);
   const languageName = getAiLanguageLlmName(resolvedLang);

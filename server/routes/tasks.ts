@@ -18,6 +18,7 @@ import {
 } from '../utils/queryHelpers';
 import { recordNotification } from '../utils/notificationLogger';
 import { asyncHandler, AppError } from '../utils/httpHelpers';
+import { assertOwnerReassignmentAllowed, assertRecordOwnership, hasOrgWideWriteAccess } from '../utils/ownershipAcl';
 
 const router = Router();
 router.use(authenticateToken);
@@ -114,13 +115,21 @@ router.post(
     const id = `tsk_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     const normalized = normalizeEntityBinding(req.body);
 
+    assertOwnerReassignmentAllowed(req.user, normalized.assignedToId, undefined, 'task');
+    const resolvedAssigneeId = hasOrgWideWriteAccess(req.user?.role)
+      ? normalized.assignedToId || req.user?.id || 'usr_1'
+      : req.user?.id || 'usr_1';
+    const resolvedAssigneeName = hasOrgWideWriteAccess(req.user?.role)
+      ? normalized.assignedToName || req.user?.name || 'Administrator'
+      : req.user?.name || 'Account Executive';
+
     const task = await getDb().task.create({
       data: {
         ...normalized,
         id,
         organizationId: orgId,
-        assignedToName: normalized.assignedToName || req.user?.name || 'Administrator',
-        assignedToId: normalized.assignedToId || req.user?.id || 'usr_1',
+        assignedToName: resolvedAssigneeName,
+        assignedToId: resolvedAssigneeId,
       },
     });
 
@@ -145,9 +154,11 @@ router.put(
     const orgWhere = getOrgWhere(req.user?.organizationId);
     const existing = await prisma.task.findFirst({
       where: { id: req.params.id, organizationId: orgWhere },
-      select: { id: true, status: true },
+      select: { id: true, status: true, assignedToId: true },
     });
     if (!existing) throw new AppError(404, 'Task not found.');
+    assertRecordOwnership(req.user, existing.assignedToId, 'task');
+    assertOwnerReassignmentAllowed(req.user, req.body.assignedToId, existing.assignedToId, 'task');
 
     const normalized = normalizeEntityBinding(req.body);
     const updatePayload: Record<string, any> = { ...normalized };
@@ -187,6 +198,15 @@ router.patch(
     const orgWhere = getOrgWhere(req.user?.organizationId);
     const orgList = typeof orgWhere === 'string' ? [orgWhere] : orgWhere.in;
     const nowIso = new Date().toISOString();
+
+    if (!hasOrgWideWriteAccess(req.user?.role)) {
+      const ownerCheck = await prisma.task.findFirst({
+        where: { id: req.params.id, organizationId: orgWhere },
+        select: { id: true, assignedToId: true },
+      });
+      if (!ownerCheck) throw new AppError(404, 'Task not found.');
+      assertRecordOwnership(req.user, ownerCheck.assignedToId, 'task');
+    }
 
     const rows = await prisma.$queryRaw<
       Array<{

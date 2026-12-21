@@ -11,7 +11,17 @@ import {
 } from './api';
 
 const AUTH_USER_KEY = 'inbox_current_user_v2';
-const AUTH_TOKEN_KEY = 'inbox_crm_auth_token_v2';
+const LEGACY_AUTH_TOKEN_KEY = 'inbox_crm_auth_token_v2';
+
+function clearLegacyTokenStorage(): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(LEGACY_AUTH_TOKEN_KEY);
+    }
+  } catch {
+    // Ignore storage restrictions
+  }
+}
 
 export interface UserCredentialConfig {
   email: string;
@@ -25,7 +35,7 @@ async function requestUserMutation<T>(
   actionVerb: string
 ): Promise<ApiResponse<T>> {
   try {
-    const res = await fetch(url, init);
+    const res = await fetch(url, { credentials: 'include', ...init });
     const contentType = res.headers.get('content-type') || '';
     if (contentType.includes('application/json')) {
       const data: ApiResponse<T> = await res.json();
@@ -56,14 +66,15 @@ async function requestUserMutation<T>(
 
 export const authService = {
   /**
-   * Synchronously reads the cached user session if a token exists in localStorage.
+   * Synchronously reads the cached user profile for instant UI bootstrap.
+   * Authoritative authentication is enforced via HttpOnly session cookie on /api/auth/me.
    */
   getCachedCurrentUser(): User | null {
     try {
+      clearLegacyTokenStorage();
       if (typeof localStorage === 'undefined') return null;
-      const token = localStorage.getItem(AUTH_TOKEN_KEY);
       const stored = localStorage.getItem(AUTH_USER_KEY);
-      if (!token || !stored) return null;
+      if (!stored) return null;
       return JSON.parse(stored) as User;
     } catch {
       return null;
@@ -72,13 +83,13 @@ export const authService = {
 
   /**
    * Retrieves the currently authenticated user.
-   * Validates the JWT with the backend /api/auth/me endpoint.
+   * Validates the HttpOnly session cookie with the backend /api/auth/me endpoint.
    */
   async getCurrentUser(): Promise<ApiResponse<User | null>> {
-    const token = localStorage.getItem(AUTH_TOKEN_KEY);
-    const stored = localStorage.getItem(AUTH_USER_KEY);
+    clearLegacyTokenStorage();
+    const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(AUTH_USER_KEY) : null;
 
-    if (!token) {
+    if (!stored) {
       return {
         success: false,
         data: null,
@@ -86,8 +97,9 @@ export const authService = {
     }
 
     try {
-      // Validate token with live backend (including active X-Organization-Id)
+      // Validate HttpOnly cookie session with live backend (including active X-Organization-Id)
       const res = await fetch('/api/auth/me', {
+        credentials: 'include',
         headers: getAuthHeaders(),
       });
 
@@ -103,9 +115,8 @@ export const authService = {
         }
       }
 
-      // If token expired (401), clear local session
+      // If session expired or revoked (401), clear cached user profile
       if (res.status === 401) {
-        localStorage.removeItem(AUTH_TOKEN_KEY);
         localStorage.removeItem(AUTH_USER_KEY);
         return {
           success: false,
@@ -185,6 +196,7 @@ export const authService = {
       // Attempt backend login via Express API
       const res = await fetch('/api/auth/login', {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -196,9 +208,9 @@ export const authService = {
       });
 
       const data = await res.json();
-      if (res.ok && data.success && data.data?.token) {
+      if (res.ok && data.success && data.data?.user) {
         invalidateClientApiCache();
-        localStorage.setItem(AUTH_TOKEN_KEY, data.data.token);
+        clearLegacyTokenStorage();
         localStorage.setItem(AUTH_USER_KEY, JSON.stringify(data.data.user));
         return {
           success: true,
@@ -263,14 +275,15 @@ export const authService = {
     try {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
+        credentials: 'include',
         headers: getAuthHeaders(),
         body: JSON.stringify({ ...data, organizationId: activeOrgId }),
       });
 
       const body = await res.json();
       if (res.ok && body.success && body.data?.user) {
-        if (autoLogin && body.data.token) {
-          localStorage.setItem(AUTH_TOKEN_KEY, body.data.token);
+        if (autoLogin) {
+          clearLegacyTokenStorage();
           localStorage.setItem(AUTH_USER_KEY, JSON.stringify(body.data.user));
         }
         notifyCrmDataChanged();
@@ -316,20 +329,18 @@ export const authService = {
   },
 
   async logout(): Promise<ApiResponse<null>> {
-    const token = localStorage.getItem(AUTH_TOKEN_KEY);
-    if (token) {
-      try {
-        await fetch('/api/auth/logout', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-        });
-      } catch {
-        // Ignore network errors on logout
-      }
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+        headers: getAuthHeaders(),
+      });
+    } catch {
+      // Ignore network errors on logout
     }
 
     invalidateClientApiCache();
-    localStorage.removeItem(AUTH_TOKEN_KEY);
+    clearLegacyTokenStorage();
     localStorage.removeItem(AUTH_USER_KEY);
     return {
       success: true,
@@ -339,21 +350,22 @@ export const authService = {
   },
 
   isAuthenticated(): boolean {
-    return !!localStorage.getItem(AUTH_TOKEN_KEY);
+    return typeof localStorage !== 'undefined' && !!localStorage.getItem(AUTH_USER_KEY);
   },
 
   getToken(): string | null {
-    return localStorage.getItem(AUTH_TOKEN_KEY);
+    // Raw JWTs are stored exclusively in HttpOnly session cookies and never exposed to JS.
+    return null;
   },
 
   /**
    * Fetch all registered organization users from backend API.
    */
   async getUsers(): Promise<ApiResponse<User[]>> {
-    const token = this.getToken();
-    if (token) {
+    if (this.isAuthenticated()) {
       try {
         const res = await fetch('/api/auth/users', {
+          credentials: 'include',
           headers: getAuthHeaders(),
         });
         if (res.ok) {

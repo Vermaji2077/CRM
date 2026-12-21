@@ -57,7 +57,7 @@ router.put(
   '/:id',
   validateBody(updateDealSchema),
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
-    const data = await updateDeal(req.user?.organizationId, req.params.id, req.body);
+    const data = await updateDeal(req.user?.organizationId, req.params.id, req.body, req.user);
     res.json({ success: true, data, message: 'Deal updated successfully.' });
   })
 );

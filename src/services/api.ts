@@ -121,11 +121,9 @@ export function setActiveOrganizationStorage(orgId: string): void {
 }
 
 export const getAuthHeaders = (): Record<string, string> => {
-  const token = localStorage.getItem('inbox_crm_auth_token_v2');
   return {
     'Content-Type': 'application/json',
     'X-Organization-Id': getActiveOrganizationId(),
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 };
 
@@ -163,7 +161,7 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
         ...(options.headers || {}),
       };
 
-      const res = await fetch(url, { ...options, headers });
+      const res = await fetch(url, { credentials: 'include', ...options, headers });
       const contentType = res.headers.get('content-type') || '';
       if (!contentType.includes('application/json')) {
         throw new ApiHttpError(
