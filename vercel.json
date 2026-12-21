@@ -67,7 +67,7 @@
       "destination": "/api"
     },
     {
-      "source": "/((?!api(?:/|$)|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|llms-full\\.txt$|manifest\\.webmanifest$|sw\\.js$|favicon\\.svg$|inbox-logo\\.svg$|og-image\\.jpg$|icon-180\\.png$|icon-192\\.png$|icon-512\\.png$|assets(?:/|$)).*)",
+      "source": "/((?!api(?:/|$)|\\.well-known(?:/|$)|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|llms-full\\.txt$|manifest\\.webmanifest$|sw\\.js$|favicon\\.svg$|inbox-logo\\.svg$|og-image\\.jpg$|icon-180\\.png$|icon-192\\.png$|icon-512\\.png$|assets(?:/|$)).*)",
       "destination": "/index.html"
     }
   ]
