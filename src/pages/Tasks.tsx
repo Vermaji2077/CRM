@@ -116,8 +116,9 @@ export const Tasks: React.FC = () => {
       await tasksService.deleteTask(id);
       showToast('Task deleted');
       setTasks((prev) => prev.filter((tk) => tk.id !== id));
-    } catch {
-      showToast('Failed to delete task', 'error');
+    } catch (err: unknown) {
+      const msg = err instanceof Error && err.message ? err.message : 'Failed to delete task';
+      showToast(msg, 'error');
     }
   });
 
@@ -496,6 +497,7 @@ export const Tasks: React.FC = () => {
         message="Are you sure you want to delete this scheduled task? This action cannot be undone."
         confirmLabel="Delete"
         isDestructive={true}
+        isLoading={deleteConfirm.isConfirming}
       />
     </div>
   );

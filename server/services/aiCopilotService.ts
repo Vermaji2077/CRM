@@ -12,7 +12,15 @@ import {
   sanitizeAiOutputForConfidentiality,
 } from '../../src/utils/crmAiGuardrails';
 import { ROLE_PERMISSIONS } from '../../src/constants/crmDefaults';
-import { CrmFormType, Role } from '../../src/types';
+import { CrmFormType, RevenueIntelligenceReport, Role } from '../../src/types';
+import { getOrganizationRevenueIntelligence } from './revenueIntelligenceService';
+import {
+  canDeliverTokenUsage,
+  ensureOrgTokenStoreLoaded,
+  estimateRequiredMessageTokens,
+  hasRemainingTokenQuota,
+  recordOrgTokenUsage,
+} from './aiTokenUsageService';
 import {
   CRM_FORM_SCHEMAS,
   buildAiFormExtractionPrompt,
@@ -179,6 +187,26 @@ export interface AiHistoryTurn {
   content: string;
 }
 
+interface ProviderCompletionResult {
+  text: string;
+  provider: string;
+  usage?: {
+    promptTokens?: number;
+    completionTokens?: number;
+    totalTokens?: number;
+  };
+}
+
+function extractOpenAiUsage(data: any): ProviderCompletionResult['usage'] {
+  const u = data?.usage;
+  if (!u || typeof u.total_tokens !== 'number') return undefined;
+  return {
+    promptTokens: Number(u.prompt_tokens || 0),
+    completionTokens: Number(u.completion_tokens || 0),
+    totalTokens: Number(u.total_tokens || 0),
+  };
+}
+
 async function callGroqCompletion(
   apiKey: string,
   model: string,
@@ -187,7 +215,7 @@ async function callGroqCompletion(
   timeoutMs: number = 3200,
   maxTokens: number = 1100,
   historyMessages?: AiHistoryTurn[]
-): Promise<{ text: string; provider: string } | null> {
+): Promise<ProviderCompletionResult | null> {
   const endpoint = 'https://api.groq.com/openai/v1/chat/completions';
   const messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [
     { role: 'system', content: systemInstruction },
@@ -230,7 +258,7 @@ async function callGroqCompletion(
       const data: any = await res.json();
       const rawContent = String(data?.choices?.[0]?.message?.content || '');
       const text = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-      if (text) return { text, provider: `groq:${model}` };
+      if (text) return { text, provider: `groq:${model}`, usage: extractOpenAiUsage(data) };
       return null;
     } catch (err: any) {
       if (process.env.NODE_ENV !== 'test') {
@@ -792,7 +820,8 @@ async function buildLiveCrmContext(
 function buildSystemInstruction(
   ctx: CrmAiContextSnapshot,
   requestedLanguage?: string,
-  userPrompt?: string
+  userPrompt?: string,
+  intel?: RevenueIntelligenceReport | null
 ): string {
   const closedCount = ctx.wonCount + ctx.lostCount;
   const winRate = closedCount > 0 ? Math.round((ctx.wonCount / closedCount) * 100) : 0;
@@ -1013,6 +1042,50 @@ ${ctx.recentTouchpoints.length > 0
           .join('\n')
       : 'No recent touchpoints logged.'
     }
+${
+  intel
+    ? `
+AI REVENUE INTELLIGENCE & PREDICTIVE SIGNALS:
+- AI-Adjusted Forecast: ${formatAiMoney(intel.forecast.aiAdjustedForecast, ctx.currency)} vs Manual Weighted ${formatAiMoney(
+        intel.forecast.manualWeightedForecast,
+        ctx.currency
+      )} (${intel.forecast.forecastDeltaPercent >= 0 ? '+' : ''}${intel.forecast.forecastDeltaPercent}%) | Confidence Range: ${formatAiMoney(
+        intel.forecast.confidenceInterval.low,
+        ctx.currency
+      )} – ${formatAiMoney(intel.forecast.confidenceInterval.high, ctx.currency)}
+- Forecasting Drivers: Avg Cycle ${intel.forecast.avgSalesCycleDays}d | Avg Stage Velocity ${intel.forecast.avgStageVelocityDays}d | Org Win Rate ${intel.forecast.orgHistoricalWinRate}% | Seasonality: ${intel.forecast.seasonalityLabel}
+- Slippage & Win-Probability Alerts (${intel.slippageAlerts.length}):
+${
+  intel.slippageAlerts
+    .slice(0, 4)
+    .map(
+      (d) =>
+        `  * ${d.dealName} (${d.companyName}): AI Win Prob ${d.aiWinProbability}% (Stage ${d.stageProbability}%) | Risk: ${d.riskTier} (${d.slippageRiskScore}/100) | ${d.slippageReasons.join('; ')}`
+    )
+    .join('\n') || '  * None'
+}
+- Account Scoring & Churn/Expansion Signals:
+${
+  intel.churnAndExpansion
+    .slice(0, 4)
+    .map(
+      (a) =>
+        `  * ${a.company}: Churn ${a.riskScore}% (${a.tier}) | Open Tickets ${a.openTickets}${a.usageDropDetected ? ' | Usage/Engagement Drop' : ''} | Renewal: ${a.renewalWindowLabel} | Expansion: ${a.expansionPlay} (${a.expansionScore}/100)`
+    )
+    .join('\n') || '  * None'
+}
+- Next-Best-Action Routing:
+${
+  intel.nextBestActions
+    .slice(0, 4)
+    .map(
+      (nba) =>
+        `  * [${nba.targetType}] ${nba.entityName}: ${nba.actionTitle} via ${nba.recommendedChannel} (${nba.recommendedTiming}) -> Owner: ${nba.recommendedOwnerName}`
+    )
+    .join('\n') || '  * None'
+}`
+    : ''
+}
 
 SMART RESPONSE & FORMATTING RULES:
 - Open with a sharp 1-2 sentence executive takeaway grounded directly in the live numbers above.
@@ -1042,7 +1115,7 @@ async function callAiWithFailover(
     userRole?: string;
     historyMessages?: AiHistoryTurn[];
   }
-): Promise<{ text: string; provider: string }> {
+): Promise<ProviderCompletionResult> {
   const orgKey = normalizeOrgKey(orgId);
   const userKey = userScope?.userId || 'anon';
   const roleKey = userScope?.userRole || 'role';
@@ -1060,7 +1133,7 @@ async function callAiWithFailover(
   const inflight = inflightAiCalls.get(promptCacheKey);
   if (inflight) return inflight;
 
-  const runPromise = (async (): Promise<{ text: string; provider: string }> => {
+  const runPromise = (async (): Promise<ProviderCompletionResult> => {
     const apiKey = process.env.GROQ_API_KEY?.trim();
     if (process.env.NODE_ENV !== 'test' && !isPlaceholderKey(apiKey)) {
       const budgetMs = fastSlaMode ? 210 : 9000;
@@ -1142,7 +1215,95 @@ function buildAiMessagePayload(
   };
 }
 
+function buildQuotaGuardMessage(
+  idPrefix: string,
+  reason: 'org_cycle' | 'org_daily' | 'user_daily' | undefined,
+  summary: ReturnType<typeof hasRemainingTokenQuota>['summary'],
+  requiredTokens: number
+) {
+  let text: string;
+  if (reason === 'user_daily' && summary.currentUserDaily) {
+    const remaining = summary.currentUserDaily.tokensRemainingToday;
+    text =
+      remaining <= 0
+        ? `### Daily AI Limit Reached\n\nYou have used **${summary.currentUserDaily.tokensUsedToday.toLocaleString()} / ${summary.currentUserDaily.dailyLimit.toLocaleString()}** tokens today (**0** remaining until UTC midnight reset).\n\n- An **Admin** or **Super Admin** can increase your daily limit under **System Control → AI Limits & Cost**.`
+        : `### Not Enough Tokens Remaining\n\nYou have **${remaining.toLocaleString()}** tokens left today (out of **${summary.currentUserDaily.dailyLimit.toLocaleString()}**), which is not enough to complete this reply (~**${requiredTokens.toLocaleString()}** tokens needed).\n\n- To avoid cutting off mid-message, this response was not sent. Wait until UTC midnight reset or ask an **Admin** / **Super Admin** to increase your limit in **System Control → AI Limits & Cost**.`;
+  } else if (reason === 'org_daily') {
+    const remaining = summary.dailyOrgTokensRemaining ?? 0;
+    text =
+      remaining <= 0
+        ? `### Daily Organization AI Limit Reached\n\nYour organization has reached its daily AI allowance until UTC midnight reset.\n\n- An **Admin** or **Super Admin** can raise or reset the daily limit under **System Control → AI Limits & Cost**.`
+        : `### Insufficient Organization Tokens for This Reply\n\nRemaining organization tokens today are too low to complete this response (~**${requiredTokens.toLocaleString()}** tokens needed), so it was blocked before starting.\n\n- An **Admin** or **Super Admin** can raise the daily limit in **System Control → AI Limits & Cost**.`;
+  } else {
+    const remaining = summary.tokensRemaining;
+    text =
+      remaining <= 0
+        ? `### Chatbot Token Limit Reached\n\nWorkspace usage has reached the configured cycle limit.\n\n- An **Admin** or **Super Admin** can raise or reset the limit under **System Control → AI Limits & Cost**.`
+        : `### Insufficient Tokens to Complete This Reply\n\nRemaining cycle tokens (**${remaining.toLocaleString()}**) are below the estimated **${requiredTokens.toLocaleString()}** tokens needed, so the message was not sent.\n\n- An **Admin** or **Super Admin** can raise the limit under **System Control → AI Limits & Cost**.`;
+  }
+  return {
+    ...buildAiMessagePayload(idPrefix, text, 'crm-token-limit-guard', [], []),
+    tokenUsage: {
+      promptTokens: 0,
+      completionTokens: 0,
+      totalTokens: 0,
+      isEstimated: true,
+    },
+    tokenQuota: summary,
+  };
+}
+
+function buildTokenLimitBlockedPayload(
+  orgId: string | undefined,
+  idPrefix: string,
+  actor?: AuthenticatedRequest['user'],
+  minRequiredTokens: number = 1
+) {
+  const { allowed, reason, requiredTokens, summary } = hasRemainingTokenQuota(
+    orgId,
+    actor,
+    minRequiredTokens
+  );
+  if (allowed) return null;
+  return buildQuotaGuardMessage(idPrefix, reason, summary, requiredTokens);
+}
+
+function attachTokenMetrics<T extends { text: string }>(
+  orgId: string | undefined,
+  promptText: string,
+  payload: T,
+  providerUsage?: ProviderCompletionResult['usage'],
+  actor?: AuthenticatedRequest['user']
+): T & { tokenUsage: ReturnType<typeof recordOrgTokenUsage>['usage']; tokenQuota: ReturnType<typeof recordOrgTokenUsage>['quota'] } {
+  const deliveryCheck = canDeliverTokenUsage(orgId, actor, promptText, payload.text, providerUsage);
+  if (!deliveryCheck.allowed) {
+    return buildQuotaGuardMessage(
+      (payload as any).id?.split('_')[0] || 'ai',
+      deliveryCheck.reason,
+      deliveryCheck.summary,
+      deliveryCheck.requiredTokens
+    ) as any;
+  }
+
+  const { usage, quota } = recordOrgTokenUsage(orgId, promptText, payload.text, providerUsage, actor);
+  return {
+    ...payload,
+    tokenUsage: usage,
+    tokenQuota: quota,
+  };
+}
+
 export async function runChatCopilot(req: AuthenticatedRequest, prompt: string) {
+  await ensureOrgTokenStoreLoaded(req.user?.organizationId);
+  const requiredReserve = estimateRequiredMessageTokens(prompt, req.user?.organizationId, 200);
+  const blockedQuota = buildTokenLimitBlockedPayload(
+    req.user?.organizationId,
+    'ai',
+    req.user,
+    requiredReserve
+  );
+  if (blockedQuota) return blockedQuota;
+
   const historyMessages: AiHistoryTurn[] = Array.isArray(req.body?.history)
     ? req.body.history
         .slice(-8)
@@ -1182,7 +1343,13 @@ export async function runChatCopilot(req: AuthenticatedRequest, prompt: string) 
             guardUi.quickActions.draftEmail.label,
             guardUi.quickActions.pipelineAudit.label,
           ];
-    return buildAiMessagePayload('ai', roleMutationGuard.message, 'crm-rbac-guard', [], safeActions);
+    return attachTokenMetrics(
+      req.user?.organizationId,
+      prompt,
+      buildAiMessagePayload('ai', roleMutationGuard.message, 'crm-rbac-guard', [], safeActions),
+      undefined,
+      req.user
+    );
   }
 
   const hasPriorCrmHistory = historyMessages.length > 0;
@@ -1214,15 +1381,21 @@ export async function runChatCopilot(req: AuthenticatedRequest, prompt: string) 
             guardUi.quickActions.draftEmail.label,
             guardUi.quickActions.pipelineAudit.label,
           ];
-    return buildAiMessagePayload(
-      'ai',
-      isGreeting
-        ? scopeCheck.message ||
-            buildCrmGreetingMessage(ctx.organizationName, resolvedLang, ctx.userName, ctx.userRole)
-        : scopeCheck.message || getCrmScopeRefusalMessage(resolvedLang),
-      isGreeting ? 'crm-greeting-dummy' : 'crm-scope-guard',
-      [],
-      quickChips
+    return attachTokenMetrics(
+      req.user?.organizationId,
+      prompt,
+      buildAiMessagePayload(
+        'ai',
+        isGreeting
+          ? scopeCheck.message ||
+              buildCrmGreetingMessage(ctx.organizationName, resolvedLang, ctx.userName, ctx.userRole)
+          : scopeCheck.message || getCrmScopeRefusalMessage(resolvedLang),
+        isGreeting ? 'crm-greeting-dummy' : 'crm-scope-guard',
+        [],
+        quickChips
+      ),
+      undefined,
+      req.user
     );
   }
 
@@ -1287,24 +1460,34 @@ export async function runChatCopilot(req: AuthenticatedRequest, prompt: string) 
       formIntent.autoApply
     );
     const markdown = buildFormFillMarkdown(formFill, resolvedLang);
-    return {
-      ...buildAiMessagePayload(
-        'ai_form',
-        markdown,
-        provider,
-        [],
-        getNextStepSuggestions(prompt, resolvedLang)
-      ),
-      formFill,
-    };
+    return attachTokenMetrics(
+      req.user?.organizationId,
+      prompt,
+      {
+        ...buildAiMessagePayload(
+          'ai_form',
+          markdown,
+          provider,
+          [],
+          getNextStepSuggestions(prompt, resolvedLang)
+        ),
+        formFill,
+      },
+      undefined,
+      req.user
+    );
   }
 
-  const systemInstruction = buildSystemInstruction(ctx, requestedLanguage, prompt);
+  const fastMode = req.headers['x-latency-mode'] === 'instant';
+  const intel = fastMode
+    ? null
+    : await getOrganizationRevenueIntelligence(req.user?.organizationId).catch(() => null);
+  const systemInstruction = buildSystemInstruction(ctx, requestedLanguage, prompt, intel);
 
   const isAutoMode = !requestedLanguage || requestedLanguage === 'auto';
   const cacheLangKey = isAutoMode ? 'auto' : resolvedLang;
 
-  const { text, provider } = await callAiWithFailover(
+  const { text, provider, usage } = await callAiWithFailover(
     systemInstruction,
     prompt,
     () => buildSmartCrmFallback(prompt, ctx, historyMessages),
@@ -1319,16 +1502,35 @@ export async function runChatCopilot(req: AuthenticatedRequest, prompt: string) 
     }
   );
 
-  return buildAiMessagePayload(
-    'ai',
-    text,
-    provider,
-    buildContextualEntityCards(ctx, `${prompt}\n${text}`, 'chat'),
-    getNextStepSuggestions(`${prompt}\n${text}`, resolvedLang)
+  return attachTokenMetrics(
+    req.user?.organizationId,
+    prompt,
+    buildAiMessagePayload(
+      'ai',
+      text,
+      provider,
+      buildContextualEntityCards(ctx, `${prompt}\n${text}`, 'chat'),
+      getNextStepSuggestions(`${prompt}\n${text}`, resolvedLang)
+    ),
+    usage,
+    req.user
   );
 }
 
 export async function runDraftEmailCopilot(req: AuthenticatedRequest) {
+  await ensureOrgTokenStoreLoaded(req.user?.organizationId);
+  const draftReserve = estimateRequiredMessageTokens(
+    String(req.body?.prompt || req.body?.context || 'draft email'),
+    req.user?.organizationId,
+    300
+  );
+  const blockedQuota = buildTokenLimitBlockedPayload(
+    req.user?.organizationId,
+    'ai_email',
+    req.user,
+    draftReserve
+  );
+  if (blockedQuota) return blockedQuota;
   const customPrompt = String(req.body?.prompt || '').trim();
   const historyMessages: AiHistoryTurn[] = Array.isArray(req.body?.history)
     ? req.body.history
@@ -1401,7 +1603,7 @@ export async function runDraftEmailCopilot(req: AuthenticatedRequest) {
 
   const prompt = `Draft a hyper-personalized, high-converting executive sales follow-up email addressed to ${targetName} at ${companyName} regarding "${dealName}". Focus on: ${customFocus}. Format the entire email inside a \`\`\`email fenced code block, preceded by 2 crisp bullet points on send timing and negotiation leverage.`;
 
-  const { text, provider } = await callAiWithFailover(
+  const { text, provider, usage } = await callAiWithFailover(
     buildSystemInstruction(ctx, requestedLanguage, customPrompt),
     prompt,
     () =>
@@ -1417,64 +1619,110 @@ export async function runDraftEmailCopilot(req: AuthenticatedRequest) {
     { userId: req.user?.id, userRole: ctx.userRole, historyMessages }
   );
 
-  return buildAiMessagePayload(
-    'ai_email',
-    text,
-    provider,
-    buildContextualEntityCards(ctx, `${targetName}\n${companyName}\n${dealName}\n${customPrompt}\n${text}`, 'draft-email'),
-    getNextStepSuggestions('email', resolvedLang)
+  return attachTokenMetrics(
+    req.user?.organizationId,
+    prompt,
+    buildAiMessagePayload(
+      'ai_email',
+      text,
+      provider,
+      buildContextualEntityCards(ctx, `${targetName}\n${companyName}\n${dealName}\n${customPrompt}\n${text}`, 'draft-email'),
+      getNextStepSuggestions('email', resolvedLang)
+    ),
+    usage,
+    req.user
   );
 }
 
 export async function runPipelineAuditCopilot(req: AuthenticatedRequest) {
-  const ctx = await buildLiveCrmContext(req);
+  await ensureOrgTokenStoreLoaded(req.user?.organizationId);
+  const auditReserve = estimateRequiredMessageTokens('pipeline audit', req.user?.organizationId, 400);
+  const blockedQuota = buildTokenLimitBlockedPayload(
+    req.user?.organizationId,
+    'ai_audit',
+    req.user,
+    auditReserve
+  );
+  if (blockedQuota) return blockedQuota;
+
+  const fastMode = req.headers['x-latency-mode'] === 'instant';
+  const [ctx, intel] = await Promise.all([
+    buildLiveCrmContext(req),
+    fastMode ? Promise.resolve(null) : getOrganizationRevenueIntelligence(req.user?.organizationId).catch(() => null),
+  ]);
   const requestedLanguage = typeof req.body?.language === 'string' ? req.body.language : undefined;
   const resolvedLang = resolveAiChatLanguage(requestedLanguage);
-  const prompt = `Generate an executive Pipeline Health Audit including: (1) a Key Metrics Markdown table, (2) a Stage Breakdown Markdown table, (3) concise SWOT bullets citing live deal values and top leads, and (4) 3 concrete 7-day execution priorities.`;
+  const prompt = `Generate an executive Pipeline Health Audit including: (1) a Key Metrics Markdown table comparing Raw Pipeline vs Manual Weighted Forecast vs AI-Adjusted Forecast (deal age, stage velocity, rep history, seasonality), (2) a Stage Breakdown Markdown table, (3) concise SWOT bullets citing live deal values and top leads, and (4) 3 concrete Next-Best-Action execution priorities.`;
 
-  const { text, provider } = await callAiWithFailover(
-    buildSystemInstruction(ctx, requestedLanguage),
+  const { text, provider, usage } = await callAiWithFailover(
+    buildSystemInstruction(ctx, requestedLanguage, undefined, intel),
     prompt,
     () => buildPipelineAuditMarkdown(ctx),
     req.body?.provider,
-    req.headers['x-latency-mode'] === 'instant',
+    fastMode,
     req.user?.organizationId,
     resolvedLang,
     { userId: req.user?.id, userRole: ctx.userRole }
   );
 
-  return buildAiMessagePayload(
-    'ai_audit',
-    text,
-    provider,
-    buildContextualEntityCards(ctx, text, 'pipeline-audit'),
-    getNextStepSuggestions('pipeline audit', resolvedLang)
+  return attachTokenMetrics(
+    req.user?.organizationId,
+    prompt,
+    buildAiMessagePayload(
+      'ai_audit',
+      text,
+      provider,
+      buildContextualEntityCards(ctx, text, 'pipeline-audit'),
+      getNextStepSuggestions('pipeline audit', resolvedLang)
+    ),
+    usage,
+    req.user
   );
 }
 
 export async function runRiskAnalysisCopilot(req: AuthenticatedRequest) {
-  const ctx = await buildLiveCrmContext(req);
+  await ensureOrgTokenStoreLoaded(req.user?.organizationId);
+  const riskReserve = estimateRequiredMessageTokens('risk analysis', req.user?.organizationId, 400);
+  const blockedQuota = buildTokenLimitBlockedPayload(
+    req.user?.organizationId,
+    'ai_risk',
+    req.user,
+    riskReserve
+  );
+  if (blockedQuota) return blockedQuota;
+
+  const fastMode = req.headers['x-latency-mode'] === 'instant';
+  const [ctx, intel] = await Promise.all([
+    buildLiveCrmContext(req),
+    fastMode ? Promise.resolve(null) : getOrganizationRevenueIntelligence(req.user?.organizationId).catch(() => null),
+  ]);
   const requestedLanguage = typeof req.body?.language === 'string' ? req.body.language : undefined;
   const resolvedLang = resolveAiChatLanguage(requestedLanguage);
-  const prompt = `Evaluate negotiation blockers, close-date slippage risks, and single-threaded exposure across our top stalled deals. Present a Markdown table with columns | Deal | Account | Stage | Value | Close Date | Risk | Recommended Countermove | followed by concrete playbook next steps.`;
+  const prompt = `Evaluate negotiation blockers, close-date / quarter-end slippage risks, stage dwell velocity, and missing stakeholder engagement across our top open deals. Present a Markdown table with columns | Deal | Account | Stage | AI Win Prob | Close Date | Slippage Risk | Next-Best-Action & Countermove | followed by concrete playbook routing steps.`;
 
-  const { text, provider } = await callAiWithFailover(
-    buildSystemInstruction(ctx, requestedLanguage),
+  const { text, provider, usage } = await callAiWithFailover(
+    buildSystemInstruction(ctx, requestedLanguage, undefined, intel),
     prompt,
     () => buildRiskAnalysisMarkdown(ctx),
     req.body?.provider,
-    req.headers['x-latency-mode'] === 'instant',
+    fastMode,
     req.user?.organizationId,
     resolvedLang,
     { userId: req.user?.id, userRole: ctx.userRole }
   );
 
-  return buildAiMessagePayload(
-    'ai_risk',
-    text,
-    provider,
-    buildContextualEntityCards(ctx, text, 'risk-analysis'),
-    getNextStepSuggestions('risk analysis', resolvedLang)
+  return attachTokenMetrics(
+    req.user?.organizationId,
+    prompt,
+    buildAiMessagePayload(
+      'ai_risk',
+      text,
+      provider,
+      buildContextualEntityCards(ctx, text, 'risk-analysis'),
+      getNextStepSuggestions('risk analysis', resolvedLang)
+    ),
+    usage,
+    req.user
   );
 }
 
@@ -1500,7 +1748,7 @@ async function callGroqVisionCompletion(
   userPrompt: string,
   dataUrl: string,
   timeoutMs: number = 20000
-): Promise<{ text: string; provider: string } | null> {
+): Promise<ProviderCompletionResult | null> {
   const endpoint = 'https://api.groq.com/openai/v1/chat/completions';
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
@@ -1542,7 +1790,7 @@ async function callGroqVisionCompletion(
 
     const data: any = await res.json();
     const text = data?.choices?.[0]?.message?.content?.trim();
-    if (text) return { text, provider: `groq:${model}` };
+    if (text) return { text, provider: `groq:${model}`, usage: extractOpenAiUsage(data) };
     return null;
   } catch (err: any) {
     if (process.env.NODE_ENV !== 'test') {
@@ -1557,7 +1805,7 @@ async function callGeminiVisionCompletion(
   systemInstruction: string,
   userPrompt: string,
   dataUrl: string
-): Promise<{ text: string; provider: string } | null> {
+): Promise<ProviderCompletionResult | null> {
   const match = normalizeServerImageDataUrl(dataUrl).match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/s);
   if (!match) return null;
 
@@ -1577,7 +1825,16 @@ async function callGeminiVisionCompletion(
       ],
     });
     const text = response?.text?.trim();
-    if (text) return { text, provider: 'gemini-vision' };
+    const gm: any = (response as any)?.usageMetadata;
+    const usage =
+      gm && typeof gm.totalTokenCount === 'number'
+        ? {
+            promptTokens: Number(gm.promptTokenCount || 0),
+            completionTokens: Number(gm.candidatesTokenCount || 0),
+            totalTokens: Number(gm.totalTokenCount || 0),
+          }
+        : undefined;
+    if (text) return { text, provider: 'gemini-vision', usage };
   } catch (err: any) {
     if (process.env.NODE_ENV !== 'test') {
       console.warn('Gemini Vision fallback error:', err?.message || err);
@@ -1624,6 +1881,20 @@ Your task:
 }
 
 export async function runAnalyzeDocumentCopilot(req: AuthenticatedRequest) {
+  await ensureOrgTokenStoreLoaded(req.user?.organizationId);
+  const docReserve = estimateRequiredMessageTokens(
+    String(req.body?.prompt || req.body?.fileName || 'analyze document'),
+    req.user?.organizationId,
+    350
+  );
+  const blockedQuota = buildTokenLimitBlockedPayload(
+    req.user?.organizationId,
+    'ai_doc',
+    req.user,
+    docReserve
+  );
+  if (blockedQuota) return blockedQuota;
+
   const prompt = String(req.body?.prompt || '').trim();
   const ctx = await buildLiveCrmContext(req, prompt);
   const fileName = String(req.body?.fileName || 'uploaded-file').trim();
@@ -1652,7 +1923,7 @@ export async function runAnalyzeDocumentCopilot(req: AuthenticatedRequest) {
     process.env.NODE_ENV !== 'test' && geminiKey && !isPlaceholderKey(geminiKey)
   );
 
-  let rawResult: { text: string; provider: string } | null = null;
+  let rawResult: ProviderCompletionResult | null = null;
   const sysInstruction = buildDocumentSystemInstruction(languageName);
 
   const imageDataUrl =
@@ -1756,18 +2027,24 @@ export async function runAnalyzeDocumentCopilot(req: AuthenticatedRequest) {
     finalText = `${finalText}\n\n> **Read-Only Access (${ctx.userRole}):** Extracted details are displayed for inspection only. Record creation and CRM progress actions are disabled for your role.`;
   }
 
-  return {
-    ...buildAiMessagePayload(
-      'ai_doc',
-      finalText,
-      provider,
-      hasCrmData
-        ? buildContextualEntityCards(ctx, `${prompt}\n${extractedText}\n${finalText}`, 'document')
-        : [],
-      hasCrmData ? getNextStepSuggestions(`${prompt}\n${finalText}`, resolvedLang) : []
-    ),
-    extractedData: hasCrmData ? extractedData : undefined,
-  };
+  return attachTokenMetrics(
+    req.user?.organizationId,
+    `${prompt}\n${extractedText.slice(0, 12000)}`,
+    {
+      ...buildAiMessagePayload(
+        'ai_doc',
+        finalText,
+        provider,
+        hasCrmData
+          ? buildContextualEntityCards(ctx, `${prompt}\n${extractedText}\n${finalText}`, 'document')
+          : [],
+        hasCrmData ? getNextStepSuggestions(`${prompt}\n${finalText}`, resolvedLang) : []
+      ),
+      extractedData: hasCrmData ? extractedData : undefined,
+    },
+    rawResult?.usage,
+    req.user
+  );
 }
 
 export async function runClassifyTicketCopilot(req: AuthenticatedRequest) {
@@ -1883,69 +2160,55 @@ export async function runSummarizeConversationCopilot(req: AuthenticatedRequest)
 }
 
 export async function runChurnPredictionCopilot(req: AuthenticatedRequest) {
-  const orgId = req.user?.organizationId;
-  const tickets = await listTickets(orgId, {});
-  let companies: Array<{ name: string; status: string }> = [];
-  if (isDbConnected()) {
-    companies = await getDb().company.findMany({
-      where: { organizationId: getOrgWhere(orgId) },
-      select: { name: true, status: true },
-      take: 30,
-    });
-  } else {
-    const { MOCK_COMPANIES } = await import('../../src/mock/companies');
-    const orgIds = getOrgIds(orgId);
-    companies = MOCK_COMPANIES.filter((c) => orgIds.includes(c.organizationId)).map((c) => ({
-      name: c.name,
-      status: c.status,
-    }));
-  }
-
-  const atRiskAccounts = companies.map((c) => {
-    const openOrEscalated = tickets.filter(
-      (t) =>
-        (t.relatedCompanyName && t.relatedCompanyName.toLowerCase() === String(c.name).toLowerCase()) &&
-        t.status !== 'Resolved' &&
-        t.status !== 'Closed'
-    );
-    const hasNegSentiment = openOrEscalated.some((t) => t.sentiment === 'Negative');
-    let riskScore = c.status === 'Churned' ? 92 : c.status === 'Prospect' ? 30 : 22;
-    riskScore += openOrEscalated.length * 18 + (hasNegSentiment ? 16 : 0);
-    riskScore = Math.min(96, riskScore);
-    const tier = riskScore >= 70 ? 'High Risk' : riskScore >= 45 ? 'Medium Risk' : 'Healthy';
-    return {
-      company: c.name,
-      status: c.status,
-      openTickets: openOrEscalated.length,
-      riskScore,
-      tier,
-      action:
-        riskScore >= 70
-          ? 'Schedule immediate executive QBR & resolve open escalations'
-          : riskScore >= 45
-          ? 'Proactive Customer Success check-in within 72h'
-          : 'Maintain standard adoption cadence',
-    };
-  });
-
-  atRiskAccounts.sort((a, b) => b.riskScore - a.riskScore);
-  const topRows = atRiskAccounts.slice(0, 8);
-  const table = [
-    '| Account | Status | Open Tickets | Churn Risk | Tier | Retention Playbook |',
-    '| :--- | :--- | :---: | :---: | :--- | :--- |',
+  const intel = await getOrganizationRevenueIntelligence(req.user?.organizationId);
+  const topRows = intel.churnAndExpansion.slice(0, 10);
+  const churnTable = [
+    '| Account | Status | Open Tickets | Engagement / Usage | Renewal Window | Churn Risk | Tier | Save / Expansion Play |',
+    '| :--- | :--- | :---: | :--- | :--- | :---: | :--- | :--- |',
     ...topRows.map(
-      (r) => `| ${r.company} | ${r.status} | ${r.openTickets} | ${r.riskScore}% | ${r.tier} | ${r.action} |`
+      (r) =>
+        `| ${r.company} | ${r.status} | ${r.openTickets}${r.recentTicketSpike ? ' (Spike)' : ''} | ${
+          r.usageDropDetected
+            ? 'Drop (' + (r.daysSinceLastTouch !== null ? `${r.daysSinceLastTouch}d idle` : 'no touch') + ')'
+            : 'Active'
+        } | ${r.renewalWindowLabel} | ${r.riskScore}% | ${r.tier} | ${
+          r.tier === 'High Risk' || r.tier === 'Medium Risk'
+            ? r.action
+            : r.expansionPlay !== 'None'
+            ? `${r.expansionPlay} (${r.expansionScore}/100)`
+            : r.action
+        } |`
     ),
   ].join('\n');
 
-  const text = `### Predictive Customer Churn & Retention Forecast\n\nEvaluated **${atRiskAccounts.length}** organization accounts against open support escalations, negative ticket sentiment, and lifecycle status.\n\n${table}`;
-  return {
-    ...buildAiMessagePayload('ai_churn', text, 'crm-churn-predictor', [], []),
-    accounts: topRows,
-  };
+  const text = `### Predictive Customer Churn & Expansion Forecast\n\nEvaluated **${intel.churnAndExpansion.length}** accounts across ticket spikes, negative sentiment, SLA breaches, engagement/usage drops, renewal timing, and expansion readiness.\n\n${churnTable}`;
+  return attachTokenMetrics(
+    req.user?.organizationId,
+    'churn prediction',
+    {
+      ...buildAiMessagePayload('ai_churn', text, 'crm-churn-predictor', [], []),
+      accounts: topRows,
+    },
+    undefined,
+    req.user
+  );
 }
 
 export async function runKnowledgeBaseAssistantCopilot(req: AuthenticatedRequest) {
+  await ensureOrgTokenStoreLoaded(req.user?.organizationId);
+  const kbReserve = estimateRequiredMessageTokens(
+    String(req.body?.question || req.body?.prompt || 'knowledge base'),
+    req.user?.organizationId,
+    300
+  );
+  const blockedQuota = buildTokenLimitBlockedPayload(
+    req.user?.organizationId,
+    'ai_kb',
+    req.user,
+    kbReserve
+  );
+  if (blockedQuota) return blockedQuota;
+
   const question = String(req.body?.question || req.body?.prompt || '').trim();
   const articles = await listKnowledgeArticles(req.user?.organizationId);
   const published = articles.filter((a) => a.status === 'Published');
@@ -1975,6 +2238,8 @@ export async function runKnowledgeBaseAssistantCopilot(req: AuthenticatedRequest
       : 'No published Knowledge Base articles were found for this organization yet. Publish an article to ground AI answers.';
   let provider = 'crm-kb-rag';
 
+  let kbUsage: ProviderCompletionResult['usage'];
+
   if (process.env.NODE_ENV !== 'test' && apiKey && !isPlaceholderKey(apiKey) && sources.length > 0) {
     const res = await callGroqCompletion(
       apiKey,
@@ -1987,11 +2252,18 @@ export async function runKnowledgeBaseAssistantCopilot(req: AuthenticatedRequest
     if (res?.text) {
       answerText = res.text;
       provider = res.provider;
+      kbUsage = res.usage;
     }
   }
 
-  return {
-    ...buildAiMessagePayload('ai_kb', answerText, provider, [], []),
-    sources: sources.map((s) => ({ id: s.id, title: s.title, category: s.category })),
-  };
+  return attachTokenMetrics(
+    req.user?.organizationId,
+    `${question}\n${contextBlock}`,
+    {
+      ...buildAiMessagePayload('ai_kb', answerText, provider, [], []),
+      sources: sources.map((s) => ({ id: s.id, title: s.title, category: s.category })),
+    },
+    kbUsage,
+    req.user
+  );
 }

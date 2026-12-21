@@ -13,6 +13,7 @@ import {
   Linkedin,
   Mail,
   PhoneCall,
+  Trash2,
   Twitter,
 } from 'lucide-react';
 import { Activity, Contact, Role, SupportTicket, Task } from '../../types';
@@ -35,8 +36,10 @@ interface ContactDetailDrawerProps {
   drawerLoading: boolean;
   role: Role | null | undefined;
   canUpdate: boolean;
+  canDelete?: boolean;
   canCreateTask: boolean;
   onEdit: (contact: Contact) => void;
+  onDelete?: (contactId: string) => void;
   onLogCall: (contact: Contact) => void;
   onQuickTask: (contact: Contact) => void;
 }
@@ -50,8 +53,10 @@ export const ContactDetailDrawer: React.FC<ContactDetailDrawerProps> = React.mem
   drawerLoading,
   role,
   canUpdate,
+  canDelete = false,
   canCreateTask,
   onEdit,
+  onDelete,
   onLogCall,
   onQuickTask,
 }) => {
@@ -134,15 +139,30 @@ export const ContactDetailDrawer: React.FC<ContactDetailDrawerProps> = React.mem
               </div>
             </div>
 
-            {canUpdate && (
-              <button
-                type="button"
-                onClick={() => onEdit(contact)}
-                className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 transition-colors"
-              >
-                <Edit className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                <span>Edit</span>
-              </button>
+            {(canUpdate || canDelete) && (
+              <div className="flex items-center gap-1.5 shrink-0">
+                {canUpdate && (
+                  <button
+                    type="button"
+                    onClick={() => onEdit(contact)}
+                    className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 transition-colors cursor-pointer"
+                  >
+                    <Edit className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                    <span>Edit</span>
+                  </button>
+                )}
+                {canDelete && onDelete && (
+                  <button
+                    type="button"
+                    onClick={() => onDelete(contact.id)}
+                    aria-label={`Delete ${contact.name}`}
+                    title="Delete Contact"
+                    className="p-1.5 text-rose-600 dark:text-rose-400 rounded-lg border border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             )}
           </div>
 

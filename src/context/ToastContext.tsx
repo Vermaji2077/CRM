@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
 import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 
@@ -15,16 +15,41 @@ interface ToastContextType {
 }
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
+const TOAST_DEDUPE_MS = 1500;
 
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const recentToastsRef = useRef<Map<string, number>>(new Map());
 
   const showToast = useCallback((message: string, type: ToastType = 'success') => {
-    const id = `toast_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-    setToasts(prev => [...prev, { id, message, type }]);
+    const normalizedMsg = message.trim();
+    const dedupeKey = `${type}:${normalizedMsg}`;
+    const now = Date.now();
+    const lastShownAt = recentToastsRef.current.get(dedupeKey);
+    if (lastShownAt !== undefined && now - lastShownAt < TOAST_DEDUPE_MS) {
+      return;
+    }
+    recentToastsRef.current.set(dedupeKey, now);
+
+    // Prune stale dedupe keys opportunistically
+    if (recentToastsRef.current.size > 40) {
+      for (const [k, ts] of recentToastsRef.current.entries()) {
+        if (now - ts >= TOAST_DEDUPE_MS) {
+          recentToastsRef.current.delete(k);
+        }
+      }
+    }
+
+    const id = `toast_${now}_${Math.random().toString(36).substring(2, 6)}`;
+    setToasts((prev) => {
+      if (prev.some((t) => t.type === type && t.message === normalizedMsg)) {
+        return prev;
+      }
+      return [...prev, { id, message: normalizedMsg, type }];
+    });
 
     setTimeout(() => {
-      setToasts(prev => prev.filter(t => t.id !== id));
+      setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 4000);
   }, []);
 

@@ -126,12 +126,12 @@ export const CompanyFormModal: React.FC<CompanyFormModalProps> = ({
     try {
       await onSubmit({
         ...values,
-        name: values.name.trim(),
+        name: collapseMultipleSpaces(values.name).trim(),
         website: values.website.trim(),
-        location: values.location.trim(),
+        location: collapseMultipleSpaces(values.location).trim(),
         annualRevenue: normalizeCompanyAnnualRevenueInput(values.annualRevenue, currencySymbol),
         phone: values.phone.trim(),
-        email: values.email.trim(),
+        email: stripWhitespace(values.email).toLowerCase(),
         notes: values.notes.trim(),
       });
     } finally {

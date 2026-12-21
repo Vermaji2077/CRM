@@ -17,11 +17,12 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { aiService } from '../services/aiService';
-import { AiChatMessage } from '../types';
+import { AiChatMessage, AiTokenQuotaSummary } from '../types';
 import { Avatar } from '../components/common/Avatar';
 import { AiMarkdownRenderer } from '../components/ai/AiMarkdownRenderer';
 import { AiExtractedActionsPanel } from '../components/ai/AiExtractedActionsPanel';
 import { AiFormFillPanel } from '../components/ai/AiFormFillPanel';
+import { AiTokenUsageBar } from '../components/ai/AiTokenUsageBar';
 import { AiPendingAttachmentBar, AiUserAttachmentsView } from '../components/ai/AiAttachmentBlocks';
 import { copyFormattedMarkdown } from '../utils/aiClipboardFormatter';
 import {
@@ -111,11 +112,35 @@ export const AiAssistant: React.FC = () => {
   );
   const [isTyping, setIsTyping] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [tokenQuota, setTokenQuota] = useState<AiTokenQuotaSummary | null>(null);
+  const canManageTokenLimit =
+    currentUser?.role === 'Super Admin' || currentUser?.role === 'Admin';
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const lastScopeKeyRef = useRef<string>(sessionScopeKey);
   const lastSavedScopeKeyRef = useRef<string>(sessionScopeKey);
+
+  useEffect(() => {
+    let cancelled = false;
+    const refreshQuota = () => {
+      aiService
+        .getTokenUsage()
+        .then((res) => {
+          if (!cancelled && res.success && res.data) {
+            setTokenQuota(res.data);
+          }
+        })
+        .catch(() => {});
+    };
+    refreshQuota();
+    const onQuotaUpdated = () => refreshQuota();
+    window.addEventListener('inbox:ai-quota-updated', onQuotaUpdated);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('inbox:ai-quota-updated', onQuotaUpdated);
+    };
+  }, [currentOrg?.id, currentUser?.id]);
 
   useEffect(() => {
     if (lastScopeKeyRef.current !== sessionScopeKey) {
@@ -245,6 +270,9 @@ export const AiAssistant: React.FC = () => {
         ) {
           attachedFormFill = undefined;
         }
+        if (res.data.tokenQuota) {
+          setTokenQuota(res.data.tokenQuota);
+        }
         setMessages((prev) => [
           ...prev,
           {
@@ -312,6 +340,9 @@ export const AiAssistant: React.FC = () => {
         !hasPermission(CRM_FORM_SCHEMAS[nextMsg.formFill.formType].permission)
       ) {
         delete nextMsg.formFill;
+      }
+      if (nextMsg.tokenQuota) {
+        setTokenQuota(nextMsg.tokenQuota);
       }
       setMessages((prev) => [...prev, nextMsg]);
     } catch (err: any) {
@@ -466,6 +497,9 @@ export const AiAssistant: React.FC = () => {
               try {
                 const res = await aiService.predictChurn();
                 if (res.success && res.data) {
+                  if (res.data.tokenQuota) {
+                    setTokenQuota(res.data.tokenQuota);
+                  }
                   setMessages((prev) => [...prev, res.data]);
                 }
               } finally {
@@ -489,6 +523,12 @@ export const AiAssistant: React.FC = () => {
           </button>
         </div>
       </div>
+
+      <AiTokenUsageBar
+        quota={tokenQuota}
+        canManageLimit={canManageTokenLimit}
+        onManageLimits={() => navigate('/admin?tab=ai')}
+      />
 
       {/* 4 Pre-Built Executive Quick Suggestion Chips */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
@@ -554,7 +594,12 @@ export const AiAssistant: React.FC = () => {
                         </span>
                       )}
                     </span>
-                    <span className="text-[10px] opacity-60 font-mono">{msg.timestamp}</span>
+                    <span className="text-[10px] opacity-60 font-mono">
+                      {msg.timestamp}
+                      {isAssistant && !msg.isError && msg.tokenUsage && msg.tokenUsage.totalTokens > 0
+                        ? ` • ${msg.tokenUsage.totalTokens.toLocaleString()} tok`
+                        : ''}
+                    </span>
                   </div>
 
                   {isAssistant ? (

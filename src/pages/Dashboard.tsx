@@ -15,6 +15,8 @@ import { DashboardActionFeeds } from '../components/dashboard/DashboardActionFee
 import { DashboardPulseWidgets } from '../components/dashboard/DashboardPulseWidgets';
 import { DashboardCustomizeModal } from '../components/dashboard/DashboardCustomizeModal';
 import { reportsService, resolveAnchoredPeriodStart, ReportsData } from '../services/reportsService';
+import { aiService } from '../services/aiService';
+import { RevenueIntelligenceStrip } from '../components/ai/RevenueIntelligenceStrip';
 import { ticketsService } from '../services/ticketsService';
 import { marketingService } from '../services/marketingService';
 import { dealsService } from '../services/dealsService';
@@ -29,7 +31,7 @@ import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 import { useCrmActions } from '../context/CrmStoreContext';
 import { useLanguage } from '../context/LanguageContext';
-import { Activity, DashboardWidgetConfig, Deal, Lead, Task } from '../types';
+import { Activity, DashboardWidgetConfig, Deal, Lead, RevenueIntelligenceReport, Task } from '../types';
 
 const DEFAULT_WIDGETS: DashboardWidgetConfig[] = [
   { id: 'kpis', label: 'Executive KPI Ribbon', visible: true },
@@ -50,6 +52,7 @@ export const Dashboard: React.FC = () => {
   const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
   const [supportSummary, setSupportSummary] = useState<{ openTickets: number; slaComplianceRate: number; avgResolutionHours: number } | null>(null);
   const [marketingSummary, setMarketingSummary] = useState<{ activeCampaigns: number; totalSegmentedAudience: number; totalCampaignConversions: number } | null>(null);
+  const [intelligence, setIntelligence] = useState<RevenueIntelligenceReport | null>(null);
 
   const navigate = useNavigate();
   const { showToast } = useToast();
@@ -121,6 +124,15 @@ export const Dashboard: React.FC = () => {
       setTasks(openTasks);
       setActivities(actRes.data || []);
       setTopLeads(leadRes.data || []);
+      void aiService
+        .getRevenueIntelligence()
+        .then((intelRes) => {
+          if (reqId !== requestIdRef.current) return;
+          if (intelRes.success && intelRes.data) {
+            setIntelligence(intelRes.data);
+          }
+        })
+        .catch(() => {});
 
       if (repRes.data?.supportMetrics || repRes.data?.marketingMetrics) {
         if (repRes.data.supportMetrics) setSupportSummary(repRes.data.supportMetrics);
@@ -456,23 +468,30 @@ export const Dashboard: React.FC = () => {
             );
           }
           return (
-            <DashboardActionFeeds
-              key={w.id}
-              dateRange={dateRange}
-              reports={reports}
-              urgentDealAlerts={urgentDealAlerts}
-              activities={filteredActivities}
-              topLeads={filteredTopLeads}
-              tasks={filteredTasks}
-              totalOpenTasks={filteredOpenTasksAll.length || totalOpenTasks}
-              busyIds={busyIds}
-              canConvertLeads={canConvertLeads}
-              canUpdateTasks={canUpdateTasks}
-              canViewDeals={canViewDeals}
-              onNavigate={navigate}
-              onConvertLead={handleConvertLead}
-              onToggleTask={handleToggleTask}
-            />
+            <React.Fragment key={w.id}>
+              <RevenueIntelligenceStrip
+                intelligence={intelligence}
+                loading={loading}
+                compact={true}
+                onNavigate={navigate}
+              />
+              <DashboardActionFeeds
+                dateRange={dateRange}
+                reports={reports}
+                urgentDealAlerts={urgentDealAlerts}
+                activities={filteredActivities}
+                topLeads={filteredTopLeads}
+                tasks={filteredTasks}
+                totalOpenTasks={filteredOpenTasksAll.length || totalOpenTasks}
+                busyIds={busyIds}
+                canConvertLeads={canConvertLeads}
+                canUpdateTasks={canUpdateTasks}
+                canViewDeals={canViewDeals}
+                onNavigate={navigate}
+                onConvertLead={handleConvertLead}
+                onToggleTask={handleToggleTask}
+              />
+            </React.Fragment>
           );
         })}
 

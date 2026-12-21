@@ -142,6 +142,9 @@ function mapNotificationRow(row: any): NotificationItem {
   };
 }
 
+const recentNotifDedupe = new Map<string, number>();
+const NOTIF_DEDUPE_WINDOW_MS = 10_000;
+
 export async function recordNotification(input: {
   organizationId?: string;
   userId?: string | null;
@@ -152,17 +155,40 @@ export async function recordNotification(input: {
   severity?: NotificationSeverity;
 }): Promise<NotificationItem> {
   const organizationId = input.organizationId || 'org_inbox_01';
+  const title = input.title.slice(0, 180);
+  const detail = input.detail.slice(0, 350);
+  const to = (input.to || '/dashboard').slice(0, 180);
+  const dedupeKey = `${organizationId}|${title}|${detail}|${to}`;
+  const now = Date.now();
+  const prevAt = recentNotifDedupe.get(dedupeKey);
+  if (prevAt !== undefined && now - prevAt < NOTIF_DEDUPE_WINDOW_MS) {
+    const existing = memoryNotifStore.find(
+      (n) =>
+        n.organizationId === organizationId &&
+        n.title === title &&
+        n.detail === detail &&
+        n.to === to
+    );
+    if (existing) return existing;
+  }
+  recentNotifDedupe.set(dedupeKey, now);
+  if (recentNotifDedupe.size > 100) {
+    for (const [k, ts] of recentNotifDedupe.entries()) {
+      if (now - ts >= NOTIF_DEDUPE_WINDOW_MS) recentNotifDedupe.delete(k);
+    }
+  }
+
   const entry: NotificationItem = {
-    id: `ntf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    id: `ntf_${now}_${Math.random().toString(36).slice(2, 7)}`,
     organizationId,
     userId: input.userId ?? null,
-    title: input.title.slice(0, 180),
-    detail: input.detail.slice(0, 350),
+    title,
+    detail,
     meta: input.meta.slice(0, 120),
-    to: (input.to || '/dashboard').slice(0, 180),
+    to,
     severity: input.severity || 'info',
     isRead: false,
-    createdAt: new Date().toISOString(),
+    createdAt: new Date(now).toISOString(),
   };
 
   memoryNotifStore = [entry, ...memoryNotifStore].slice(0, 200);

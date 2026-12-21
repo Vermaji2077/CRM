@@ -376,6 +376,9 @@ export function extractFormFillFromPrompt(
   const dateMatch = prompt.match(/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[/-]\d{1,2}[/-]\d{4}\b|\b(?:today|tomorrow|next week)\b/i);
 
   // Heuristic natural-language extraction when fields weren't explicitly key:value labeled
+  const plainNameMatch = prompt.match(
+    /\b(?:full\s+)?name\s+(?:is\s+)?([A-Z][A-Za-z.'-]*(?:\s+[A-Z][A-Za-z.'-]*){0,3})(?=\s*(?:,|;|\bemail\b|\bphone\b|\bcompany\b|\btitle\b|\bat\b|\bfrom\b|\bwith\b|$))/
+  );
   const fromCompanyMatch = prompt.match(/\b(?:from|at|company)\s+([A-Z][A-Za-z0-9&.,' -]{1,50}?)(?=\s*(?:,|;|\bemail\b|\bphone\b|\bwith\b|\bfor\b|\bvalue\b|\bdue\b|$))/);
   const forCompanyMatch = prompt.match(/\bfor\s+([A-Z][A-Za-z0-9&.,' -]{1,50}?)(?=\s*(?:,|;|\bwith\b|\bvalue\b|\bdue\b|\bcontact\b|\bpriority\b|:|$))/);
 
@@ -396,6 +399,8 @@ export function extractFormFillFromPrompt(
         rawVal = linkedinMatch[0].trim();
       } else if (def.key === 'website' && urlMatch && !urlMatch[0].toLowerCase().includes('linkedin.com')) {
         rawVal = urlMatch[0].trim();
+      } else if (def.key === 'name' && plainNameMatch?.[1]) {
+        rawVal = collapseSpaces(plainNameMatch[1]);
       } else if (def.key === 'companyName' && (fromCompanyMatch?.[1] || forCompanyMatch?.[1])) {
         rawVal = collapseSpaces(fromCompanyMatch?.[1] || forCompanyMatch?.[1]);
       } else if (def.key === 'relatedCompanyName' && (fromCompanyMatch?.[1] || forCompanyMatch?.[1])) {

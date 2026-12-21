@@ -284,7 +284,7 @@ function getAffectedCachePrefixes(urlPath: string): string[] | null {
     return [];
   }
   if (urlPath.startsWith('/api/ai')) {
-    return [];
+    return ['/api/ai/token-usage'];
   }
   if (urlPath.startsWith('/api/notifications')) {
     return ['/api/notifications'];
@@ -302,27 +302,73 @@ function getAffectedCachePrefixes(urlPath: string): string[] | null {
         '/api/activities',
         '/api/notifications',
         '/api/reports',
+        '/api/ai/revenue-intelligence',
+        ':ai:revenue_intelligence',
       ];
     }
-    return ['/api/leads', '/api/activities', '/api/notifications', '/api/reports'];
+    return [
+      '/api/leads',
+      '/api/activities',
+      '/api/notifications',
+      '/api/reports',
+      '/api/ai/revenue-intelligence',
+      ':ai:revenue_intelligence',
+    ];
   }
   if (urlPath.startsWith('/api/deals')) {
-    return ['/api/deals', '/api/companies', '/api/activities', '/api/notifications', '/api/reports'];
+    return [
+      '/api/deals',
+      '/api/companies',
+      '/api/activities',
+      '/api/notifications',
+      '/api/reports',
+      '/api/ai/revenue-intelligence',
+      ':ai:revenue_intelligence',
+    ];
   }
   if (urlPath.startsWith('/api/contacts')) {
-    return ['/api/contacts', '/api/companies', '/api/activities', '/api/notifications', '/api/reports'];
+    return [
+      '/api/contacts',
+      '/api/companies',
+      '/api/activities',
+      '/api/notifications',
+      '/api/reports',
+      '/api/ai/revenue-intelligence',
+      ':ai:revenue_intelligence',
+    ];
   }
   if (urlPath.startsWith('/api/companies')) {
-    return ['/api/companies', '/api/activities', '/api/notifications', '/api/reports'];
+    return [
+      '/api/companies',
+      '/api/activities',
+      '/api/notifications',
+      '/api/reports',
+      '/api/ai/revenue-intelligence',
+      ':ai:revenue_intelligence',
+    ];
   }
   if (urlPath.startsWith('/api/tasks')) {
     return ['/api/tasks', '/api/contacts', '/api/activities', '/api/notifications', '/api/reports'];
   }
   if (urlPath.startsWith('/api/activities')) {
-    return ['/api/activities', '/api/leads', '/api/deals', '/api/contacts', '/api/reports'];
+    return [
+      '/api/activities',
+      '/api/leads',
+      '/api/deals',
+      '/api/contacts',
+      '/api/reports',
+      '/api/ai/revenue-intelligence',
+      ':ai:revenue_intelligence',
+    ];
   }
   if (urlPath.startsWith('/api/tickets')) {
-    return ['/api/tickets', '/api/notifications', '/api/reports'];
+    return [
+      '/api/tickets',
+      '/api/notifications',
+      '/api/reports',
+      '/api/ai/revenue-intelligence',
+      ':ai:revenue_intelligence',
+    ];
   }
   if (urlPath.startsWith('/api/marketing')) {
     return ['/api/marketing', '/api/notifications', '/api/reports'];
@@ -347,6 +393,8 @@ function getAffectedCachePrefixes(urlPath: string): string[] | null {
       '/api/marketing',
       '/api/notifications',
       '/api/reports',
+      '/api/ai/revenue-intelligence',
+      ':ai:revenue_intelligence',
     ];
   }
   return null;
@@ -363,8 +411,12 @@ export function apiResponseCache(req: Request, res: Response, next: NextFunction
       : 'org_inbox_01';
   const orgKey = normalizeOrgKey(requestedOrg);
 
-  // Skip caching health probes & large file exports
-  if (urlPath.startsWith('/api/health') || urlPath.includes('/export/')) {
+  // Skip caching health probes, live AI quota telemetry & large file exports
+  if (
+    urlPath.startsWith('/api/health') ||
+    urlPath.startsWith('/api/ai/token-usage') ||
+    urlPath.includes('/export/')
+  ) {
     res.setHeader('X-Cache', 'BYPASS');
     next();
     return;

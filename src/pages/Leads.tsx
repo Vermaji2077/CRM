@@ -104,6 +104,8 @@ export const Leads: React.FC = () => {
 
   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
   const [leadToDelete, setLeadToDelete] = useState<string | null>(null);
+  const [isDeletingLead, setIsDeletingLead] = useState(false);
+  const deletingLeadRef = useRef(false);
 
   // Convert Lead Modal state
   const [isConvertModalOpen, setIsConvertModalOpen] = useState(false);
@@ -255,7 +257,7 @@ export const Leads: React.FC = () => {
     setIsLeadModalOpen(true);
   };
 
-  const handleSaveLead = async (values: LeadFormValues, predictedScore: number) => {
+  const handleSaveLead = async (values: LeadFormValues) => {
     try {
       if (editingLead) {
         const res = await leadsService.updateLead(editingLead.id, values);
@@ -275,7 +277,6 @@ export const Leads: React.FC = () => {
         title: values.title || 'Decision Maker',
         location: values.location || 'India',
         status: 'New',
-        leadScore: predictedScore,
         ownerId: currentUser?.id || 'usr_3',
         ownerName: currentUser?.name || 'Vikramaditya Rao',
         lastContactedAt: new Date().toISOString(),
@@ -411,6 +412,9 @@ export const Leads: React.FC = () => {
   };
 
   const handleDeleteConfirmed = async () => {
+    if (deletingLeadRef.current) return;
+    deletingLeadRef.current = true;
+    setIsDeletingLead(true);
     try {
       if (leadToDelete) {
         await leadsService.deleteLead(leadToDelete);
@@ -424,8 +428,12 @@ export const Leads: React.FC = () => {
       }
       setIsConfirmDeleteOpen(false);
       fetchLeads();
-    } catch {
-      showToast('Failed to delete leads', 'error');
+    } catch (err: unknown) {
+      const msg = err instanceof Error && err.message ? err.message : 'Failed to delete leads';
+      showToast(msg, 'error');
+    } finally {
+      deletingLeadRef.current = false;
+      setIsDeletingLead(false);
     }
   };
 
@@ -714,8 +722,13 @@ export const Leads: React.FC = () => {
         lead={activeLead}
         insight={activeLead ? getComputedInsight(activeLead) : null}
         canUpdateLead={canUpdateLead}
+        canDeleteLead={canDeleteLead}
         isRecalculating={isRecalculating}
         onEdit={handleOpenEdit}
+        onDelete={(id) => {
+          setLeadToDelete(id);
+          setIsConfirmDeleteOpen(true);
+        }}
         onOpenScoreBreakdown={handleOpenScoreBreakdown}
         onRecalculateScore={handleRecalculateScore}
         onConvert={handleOpenConvertModal}
@@ -766,7 +779,9 @@ export const Leads: React.FC = () => {
       {/* Confirm Deletion Dialog */}
       <ConfirmDialog
         isOpen={isConfirmDeleteOpen}
-        onClose={() => setIsConfirmDeleteOpen(false)}
+        onClose={() => {
+          if (!deletingLeadRef.current) setIsConfirmDeleteOpen(false);
+        }}
         onConfirm={handleDeleteConfirmed}
         title={t('common.delete', 'Delete Lead Record(s)')}
         message={
@@ -776,6 +791,7 @@ export const Leads: React.FC = () => {
         }
         confirmLabel={t('common.delete', 'Delete')}
         isDestructive={true}
+        isLoading={isDeletingLead}
       />
     </div>
   );

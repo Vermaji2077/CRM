@@ -27,7 +27,7 @@ router.use((req, res, next) => {
   }
   enforceMethodRbac({
     createRoles: ['Super Admin', 'Admin', 'Manager', 'Sales'],
-    updateRoles: ['Super Admin', 'Admin', 'Manager', 'Sales', 'Viewer'],
+    updateRoles: ['Super Admin', 'Admin', 'Manager', 'Sales'],
     deleteRoles: ['Super Admin', 'Admin'],
   })(req, res, next);
 });

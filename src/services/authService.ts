@@ -197,6 +197,7 @@ export const authService = {
 
       const data = await res.json();
       if (res.ok && data.success && data.data?.token) {
+        invalidateClientApiCache();
         localStorage.setItem(AUTH_TOKEN_KEY, data.data.token);
         localStorage.setItem(AUTH_USER_KEY, JSON.stringify(data.data.user));
         return {
@@ -327,6 +328,7 @@ export const authService = {
       }
     }
 
+    invalidateClientApiCache();
     localStorage.removeItem(AUTH_TOKEN_KEY);
     localStorage.removeItem(AUTH_USER_KEY);
     return {

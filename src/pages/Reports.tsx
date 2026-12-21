@@ -11,6 +11,9 @@ import {
   Award,
 } from 'lucide-react';
 import { reportsService, ReportsData } from '../services/reportsService';
+import { aiService } from '../services/aiService';
+import { RevenueIntelligenceReport } from '../types';
+import { RevenueIntelligenceStrip } from '../components/ai/RevenueIntelligenceStrip';
 import { CRM_DATA_CHANGED_EVENT } from '../services/api';
 import { LoadingSkeleton } from '../components/common/LoadingSkeleton';
 import { ReportsChartsSection } from '../components/reports/ReportsChartsSection';
@@ -29,6 +32,7 @@ export const Reports: React.FC = () => {
   const navigate = useNavigate();
   const [dateRange, setDateRange] = useState<ReportPeriodTab>('This Quarter');
   const [data, setData] = useState<ReportsData | null>(null);
+  const [intelligence, setIntelligence] = useState<RevenueIntelligenceReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
 
@@ -48,10 +52,16 @@ export const Reports: React.FC = () => {
     const reqId = ++requestIdRef.current;
     setLoading(true);
     try {
-      const res = await reportsService.getReportsData(dateRange);
+      const [res, intelRes] = await Promise.all([
+        reportsService.getReportsData(dateRange),
+        aiService.getRevenueIntelligence().catch(() => null),
+      ]);
       if (reqId !== requestIdRef.current) return;
       if (res.success && res.data) {
         setData(res.data);
+      }
+      if (intelRes?.success && intelRes.data) {
+        setIntelligence(intelRes.data);
       }
     } catch (err) {
       if (reqId !== requestIdRef.current) return;
@@ -395,6 +405,12 @@ export const Reports: React.FC = () => {
           )}
         </div>
       )}
+
+      <RevenueIntelligenceStrip
+        intelligence={intelligence}
+        loading={loading}
+        onNavigate={navigate}
+      />
 
       <ReportsChartsSection data={data} onNavigate={navigate} />
 

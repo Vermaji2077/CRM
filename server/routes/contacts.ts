@@ -15,7 +15,13 @@ import { asyncHandler, AppError } from '../utils/httpHelpers';
 
 const router = Router();
 router.use(authenticateToken);
-router.use(enforceMethodRbac());
+router.use(
+  enforceMethodRbac({
+    createRoles: ['Super Admin', 'Admin', 'Manager', 'Sales', 'Marketing Executive'],
+    updateRoles: ['Super Admin', 'Admin', 'Manager', 'Sales', 'Marketing Executive'],
+    deleteRoles: ['Super Admin', 'Admin'],
+  })
+);
 
 router.get(
   '/',

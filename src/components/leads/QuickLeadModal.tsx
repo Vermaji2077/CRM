@@ -2,8 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Modal } from '../common/Modal';
 import { FormModalFooter } from '../common/FormModalFooter';
 import { LeadSource, User } from '../../types';
-import { calculatePredictiveLeadScore } from '../../utils/leadScoring';
-import { AiScoreIntentBadge } from './AiScoreIntentBadge';
 
 export interface QuickLeadFormValues {
   name: string;
@@ -59,17 +57,6 @@ export const QuickLeadModal: React.FC<QuickLeadModalProps> = ({
     setSubmitting(false);
   }, [isOpen]);
 
-  const previewScore = calculatePredictiveLeadScore({
-    title,
-    companySize,
-    source,
-    status: 'New',
-    estimatedValue,
-    email,
-    phone,
-    notes,
-  });
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !companyName.trim() || !email.trim()) return;
@@ -99,14 +86,10 @@ export const QuickLeadModal: React.FC<QuickLeadModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title="Quick Capture Lead"
-      subtitle={`Live AI Lead Score Preview: ${previewScore.score}/100 (${previewScore.intentLevel} Intent)`}
+      subtitle="Capture prospect details — AI Lead Score is calculated automatically after creation."
       maxWidth="md"
     >
       <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
-        <div className="p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 flex items-center justify-between gap-2">
-          <span className="font-semibold text-slate-700 dark:text-slate-300">Live AI Score &amp; Intent</span>
-          <AiScoreIntentBadge score={previewScore.score} />
-        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label htmlFor="quick-lead-name" className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">

@@ -302,7 +302,11 @@ class MockDatabase {
     return this.leads.find(l => l.id === id);
   }
 
-  public createLead(leadData: Omit<Lead, 'id' | 'createdAt' | 'updatedAt' | 'organizationId'>): Lead {
+  public createLead(
+    leadData: Omit<Lead, 'id' | 'createdAt' | 'updatedAt' | 'organizationId' | 'leadScore'> & {
+      leadScore?: number;
+    }
+  ): Lead {
     const aiInsight = calculatePredictiveLeadScore({
       title: leadData.title,
       companySize: leadData.companySize,

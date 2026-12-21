@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Activity,
   Building2,
@@ -7,6 +7,7 @@ import {
   Cpu,
   Database,
   Download,
+  Gauge,
   Lock,
   Plus,
   Users,
@@ -21,15 +22,17 @@ import { Organization, Role } from '../types';
 import { AdminUsersTab } from '../components/admin/AdminUsersTab';
 import { AdminAuditTab } from '../components/admin/AdminAuditTab';
 import { AdminTenantTab } from '../components/admin/AdminTenantTab';
+import { AdminAiUsageTab } from '../components/admin/AdminAiUsageTab';
 import { InviteUserModal } from '../components/admin/InviteUserModal';
 import { AddOrganizationModal } from '../components/admin/AddOrganizationModal';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { LoadingSkeleton } from '../components/common/LoadingSkeleton';
 
-type AdminTabId = 'users' | 'security' | 'tenant';
+type AdminTabId = 'users' | 'ai' | 'security' | 'tenant';
 
 const ADMIN_TABS: Array<{ id: AdminTabId; label: string; icon: React.FC<{ className?: string }> }> = [
   { id: 'users', label: 'User Management & RBAC', icon: Users },
+  { id: 'ai', label: 'AI Limits & Cost', icon: Gauge },
   { id: 'security', label: 'Security & Audit Stream', icon: Activity },
   { id: 'tenant', label: 'Organization Profile', icon: Building2 },
 ];
@@ -46,8 +49,34 @@ export const AdminPanel: React.FC = () => {
   const { showToast } = useToast();
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [activeTab, setActiveTab] = useState<AdminTabId>('users');
+  const resolveTabFromParam = (val: string | null): AdminTabId => {
+    if (val === 'ai' || val === 'security' || val === 'tenant' || val === 'users') return val;
+    return 'users';
+  };
+
+  const [activeTab, setActiveTab] = useState<AdminTabId>(() =>
+    resolveTabFromParam(searchParams.get('tab'))
+  );
+
+  useEffect(() => {
+    const paramTab = searchParams.get('tab');
+    if (paramTab) {
+      setActiveTab(resolveTabFromParam(paramTab));
+    }
+  }, [searchParams]);
+
+  const handleSelectTab = (tabId: AdminTabId) => {
+    setActiveTab(tabId);
+    const next = new URLSearchParams(searchParams);
+    if (tabId === 'users') {
+      next.delete('tab');
+    } else {
+      next.set('tab', tabId);
+    }
+    setSearchParams(next, { replace: true });
+  };
   const [isAddUserOpen, setIsAddUserOpen] = useState(false);
   const [isAddOrgOpen, setIsAddOrgOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<OrganizationUser | null>(null);
@@ -341,14 +370,14 @@ export const AdminPanel: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 overflow-x-auto">
         {ADMIN_TABS.map((tab) => {
           const Icon = tab.icon;
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+              onClick={() => handleSelectTab(tab.id)}
+              className={`px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === tab.id
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -378,6 +407,8 @@ export const AdminPanel: React.FC = () => {
           onDeleteUser={(user) => setUserToDelete(user)}
         />
       )}
+
+      {activeTab === 'ai' && <AdminAiUsageTab orgId={currentOrg?.id} />}
 
       {activeTab === 'security' && (
         <AdminAuditTab

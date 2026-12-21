@@ -16,7 +16,13 @@ import { normalizeCompanyAnnualRevenueInput } from '../../src/utils/companyReven
 
 const router = Router();
 router.use(authenticateToken);
-router.use(enforceMethodRbac());
+router.use(
+  enforceMethodRbac({
+    createRoles: ['Super Admin', 'Admin', 'Manager', 'Sales'],
+    updateRoles: ['Super Admin', 'Admin', 'Manager', 'Sales'],
+    deleteRoles: ['Super Admin', 'Admin'],
+  })
+);
 
 router.get(
   '/',

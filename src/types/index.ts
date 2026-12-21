@@ -362,6 +362,99 @@ export interface AiFormFillPayload {
   fields: Record<string, string | number | null>;
 }
 
+export interface AiTokenUsageMetrics {
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+  isEstimated?: boolean;
+}
+
+export type AiTokenForecastStatus =
+  | 'Healthy'
+  | 'Approaching Limit'
+  | 'Critical'
+  | 'Limit Reached';
+
+export interface AiTokenPricing {
+  inputCostPer1MUsd: number;
+  outputCostPer1MUsd: number;
+  usdToInrRate: number;
+}
+
+export interface AiTokenCostSummary {
+  promptCostUsd: number;
+  completionCostUsd: number;
+  totalCostUsd: number;
+  dailyCostUsd: number;
+  projectedMonthlyCostUsd: number;
+  avgCostPerRequestUsd: number;
+  pricing: AiTokenPricing;
+}
+
+export interface AiCurrentUserDailyQuota {
+  userId: string;
+  userName: string;
+  dailyLimit: number;
+  tokensUsedToday: number;
+  tokensRemainingToday: number;
+  usagePercent: number;
+  requestsToday: number;
+  costTodayUsd: number;
+  hasCustomLimit: boolean;
+}
+
+export interface AiUserTokenUsageRow {
+  userId: string;
+  userName: string;
+  userEmail: string;
+  role: Role | string;
+  dailyLimit: number;
+  hasCustomLimit: boolean;
+  promptTokensToday: number;
+  completionTokensToday: number;
+  tokensUsedToday: number;
+  tokensRemainingToday: number;
+  usagePercentToday: number;
+  requestsToday: number;
+  costTodayUsd: number;
+  totalTokensUsed: number;
+  totalRequests: number;
+  totalCostUsd: number;
+  lastUsedAt?: string;
+}
+
+export interface AiTokenQuotaSummary {
+  tokenLimit: number;
+  tokensUsed: number;
+  promptTokensUsed: number;
+  completionTokensUsed: number;
+  tokensRemaining: number;
+  usagePercent: number;
+  requestCount: number;
+  avgTokensPerRequest: number;
+  estimatedRequestsRemaining: number;
+  projectedPeriodTokens: number;
+  projectedUsagePercent: number;
+  projectedDaysUntilExhaustion: number | null;
+  forecastStatus: AiTokenForecastStatus;
+  forecastSummary: string;
+  lastRequestUsage?: AiTokenUsageMetrics;
+  resetPeriodLabel: string;
+  updatedAt: string;
+  currentDayKey?: string;
+  dailyOrgLimit?: number;
+  dailyOrgPromptTokensUsed?: number;
+  dailyOrgCompletionTokensUsed?: number;
+  dailyOrgTokensUsed?: number;
+  dailyOrgTokensRemaining?: number;
+  dailyOrgUsagePercent?: number;
+  dailyOrgRequests?: number;
+  dailyUserLimit?: number;
+  costSummary?: AiTokenCostSummary;
+  currentUserDaily?: AiCurrentUserDailyQuota;
+  userUsage?: AiUserTokenUsageRow[];
+}
+
 export interface AiChatMessage {
   id: string;
   sender: 'user' | 'assistant';
@@ -376,6 +469,8 @@ export interface AiChatMessage {
   executedRecords?: AiExtractedExecutedState;
   autoActions?: Array<'lead' | 'contact' | 'deal' | 'task' | 'all'>;
   formFill?: AiFormFillPayload;
+  tokenUsage?: AiTokenUsageMetrics;
+  tokenQuota?: AiTokenQuotaSummary;
   cards?: {
     type: 'deal' | 'lead' | 'company' | 'contact' | 'task' | 'ticket' | 'campaign' | 'kb' | 'stats';
     title: string;
@@ -552,4 +647,153 @@ export interface DashboardWidgetConfig {
   id: 'kpis' | 'charts' | 'support_marketing' | 'top_leads' | 'action_feeds';
   label: string;
   visible: boolean;
+}
+
+export interface PipelineForecastRepBreakdown {
+  ownerId: string;
+  ownerName: string;
+  openDeals: number;
+  rawPipeline: number;
+  manualWeighted: number;
+  aiForecast: number;
+  historicalWinRate: number;
+  closedSampleSize: number;
+  repMultiplier: number;
+}
+
+export interface PipelineForecastSummary {
+  rawPipelineValue: number;
+  manualWeightedForecast: number;
+  aiAdjustedForecast: number;
+  forecastDeltaPercent: number;
+  quarterEndForecast: number;
+  confidenceInterval: {
+    low: number;
+    expected: number;
+    high: number;
+  };
+  avgSalesCycleDays: number;
+  avgStageVelocityDays: number;
+  orgHistoricalWinRate: number;
+  seasonalityLabel: string;
+  seasonalityMultiplier: number;
+  methodologyFactors: {
+    dealAgeAdjustmentPct: number;
+    stageVelocityAdjustmentPct: number;
+    repHistoryAdjustmentPct: number;
+    seasonalityAdjustmentPct: number;
+  };
+  repForecasts: PipelineForecastRepBreakdown[];
+}
+
+export interface DealIntelligenceInsight {
+  dealId: string;
+  dealName: string;
+  companyId: string;
+  companyName: string;
+  ownerName: string;
+  stage: DealStage;
+  value: number;
+  stageProbability: number;
+  aiWinProbability: number;
+  probabilityDelta: number;
+  aiForecastValue: number;
+  dealAgeDays: number;
+  daysInStage: number;
+  daysSinceLastTouch: number | null;
+  recentTouchpoints14d: number;
+  missingStakeholderEngagement: boolean;
+  stuckInStage: boolean;
+  isOverdue: boolean;
+  slipsPastQuarterEnd: boolean;
+  slippageRiskScore: number;
+  riskTier: 'Critical' | 'High' | 'Medium' | 'Low';
+  slippageReasons: string[];
+  recommendedAction: string;
+}
+
+export interface RankedLeadInsight {
+  leadId: string;
+  name: string;
+  companyName: string;
+  ownerName: string;
+  source: LeadSource;
+  status: LeadStatus;
+  estimatedValue: number;
+  score: number;
+  intentLevel: 'High' | 'Medium' | 'Low';
+  recommendedAction: string;
+  topFactors: string[];
+}
+
+export interface AccountScoreInsight {
+  companyId: string;
+  companyName: string;
+  industry: string;
+  status: Company['status'];
+  ownerName: string;
+  score: number;
+  tier: 'Strategic' | 'High Growth' | 'Core' | 'Nurture';
+  conversionLikelihood: 'High' | 'Medium' | 'Low';
+  activePipelineValue: number;
+  wonRevenue: number;
+  executiveContacts: number;
+  recentTouchpoints30d: number;
+  signals: string[];
+}
+
+export interface ChurnExpansionAccountInsight {
+  companyId: string;
+  company: string;
+  status: Company['status'];
+  ownerName: string;
+  openTickets: number;
+  escalatedTickets: number;
+  recentTicketSpike: boolean;
+  negativeSentimentTickets: number;
+  slaBreaches: number;
+  daysSinceLastTouch: number | null;
+  usageDropDetected: boolean;
+  renewalDaysRemaining: number | null;
+  renewalWindowLabel: string;
+  riskScore: number;
+  tier: 'High Risk' | 'Medium Risk' | 'Healthy';
+  action: string;
+  expansionScore: number;
+  expansionPlay: 'Upsell Enterprise Tier' | 'Cross-Sell Add-On' | 'Multi-Team Seat Expansion' | 'Renewal Lock-In' | 'None';
+  estimatedExpansionValue: number;
+  expansionRationale: string;
+}
+
+export interface NextBestActionRecommendation {
+  id: string;
+  targetType: 'Deal' | 'Lead' | 'Account';
+  entityId: string;
+  entityName: string;
+  companyName: string;
+  priority: 'Urgent' | 'High' | 'Medium';
+  actionTitle: string;
+  recommendedChannel: 'Demo' | 'Call' | 'Email' | 'Meeting' | 'Executive QBR';
+  recommendedTiming: string;
+  currentOwnerName: string;
+  recommendedOwnerName: string;
+  ownerRoutingChanged: boolean;
+  historicalEvidence: string;
+  expectedImpact: string;
+}
+
+export interface RevenueIntelligenceReport {
+  generatedAt: string;
+  forecast: PipelineForecastSummary;
+  dealInsights: DealIntelligenceInsight[];
+  slippageAlerts: DealIntelligenceInsight[];
+  leadQueue: RankedLeadInsight[];
+  accountScores: AccountScoreInsight[];
+  churnAndExpansion: ChurnExpansionAccountInsight[];
+  nextBestActions: NextBestActionRecommendation[];
+  winningChannelStats: Array<{
+    channel: string;
+    wonAppearances: number;
+    winSharePercent: number;
+  }>;
 }

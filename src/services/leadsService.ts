@@ -230,7 +230,9 @@ export const leadsService = {
   },
 
   async createLead(
-    leadData: Omit<Lead, 'id' | 'createdAt' | 'updatedAt' | 'organizationId'>
+    leadData: Omit<Lead, 'id' | 'createdAt' | 'updatedAt' | 'organizationId' | 'leadScore'> & {
+      leadScore?: number;
+    }
   ): Promise<ApiResponse<Lead>> {
     let apiError: Error | null = null;
     try {

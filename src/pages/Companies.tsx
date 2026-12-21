@@ -1,13 +1,14 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Plus, Upload } from 'lucide-react';
 import { companiesService } from '../services/companiesService';
+import { aiService } from '../services/aiService';
 import { CRM_DATA_CHANGED_EVENT } from '../services/api';
 import { contactsService } from '../services/contactsService';
 import { dealsService } from '../services/dealsService';
 import { activitiesService } from '../services/activitiesService';
 import { tasksService } from '../services/tasksService';
-import { Company, Contact, Deal } from '../types';
+import { AccountScoreInsight, Company, Contact, Deal } from '../types';
 import { PageHeader } from '../components/common/PageHeader';
 import { FilterToolbar } from '../components/common/FilterToolbar';
 import { LogCallModal, LogCallPayload } from '../components/common/LogCallModal';
@@ -36,6 +37,7 @@ export const Companies: React.FC = () => {
   const lastOrgIdRef = useRef<string | undefined>(currentOrg?.id);
 
   const [companies, setCompanies] = useState<Company[]>([]);
+  const [accountScores, setAccountScores] = useState<AccountScoreInsight[]>([]);
   const [isBulkImportOpen, setIsBulkImportOpen] = useState(false);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -118,13 +120,38 @@ export const Companies: React.FC = () => {
   const fetchCompaniesRef = useRef(fetchCompanies);
   fetchCompaniesRef.current = fetchCompanies;
 
+  const loadAccountScores = useCallback(async () => {
+    try {
+      const res = await aiService.getRevenueIntelligence();
+      if (res.success && Array.isArray(res.data?.accountScores)) {
+        setAccountScores(res.data.accountScores);
+      }
+    } catch {
+      // Optional enrichment
+    }
+  }, [currentOrg?.id]);
+
+  useEffect(() => {
+    void loadAccountScores();
+  }, [loadAccountScores]);
+
   useEffect(() => {
     const onDataChanged = () => {
       void fetchCompaniesRef.current();
+      void loadAccountScores();
     };
     window.addEventListener(CRM_DATA_CHANGED_EVENT, onDataChanged);
     return () => window.removeEventListener(CRM_DATA_CHANGED_EVENT, onDataChanged);
-  }, []);
+  }, [loadAccountScores]);
+
+  const accountScoresMap = useMemo(() => {
+    const map: Record<string, AccountScoreInsight> = {};
+    for (const s of accountScores) {
+      map[s.companyId] = s;
+      map[s.companyName.trim().toLowerCase()] = s;
+    }
+    return map;
+  }, [accountScores]);
 
   useUrlDeepLink({
     currentSearch: search,
@@ -135,7 +162,12 @@ export const Companies: React.FC = () => {
     onOpenId: async (openId) => {
       const res = await companiesService.getCompanyById(openId);
       if (res.success && res.data) {
-        handleOpenDrawer(res.data, 'overview');
+        if (searchParams.get('edit') === '1' && hasPermission('companies.update')) {
+          setEditingCompany(res.data);
+          setIsCompanyModalOpen(true);
+        } else {
+          handleOpenDrawer(res.data, 'overview');
+        }
       }
     },
   });
@@ -180,8 +212,9 @@ export const Companies: React.FC = () => {
     try {
       if (editingCompany) {
         const res = await companiesService.updateCompany(editingCompany.id, {
-          ...editingCompany,
           ...values,
+          ownerId: editingCompany.ownerId || currentUser?.id || 'usr_1',
+          ownerName: editingCompany.ownerName || currentUser?.name || 'Account Executive',
         });
         if (res.success) {
           showToast(`Account "${values.name}" updated successfully!`, 'success');
@@ -205,8 +238,12 @@ export const Companies: React.FC = () => {
       setStatusFilter('All');
       setCurrentPage(1);
       fetchCompanies({ search: '', industry: 'All', status: 'All', page: 1 });
-    } catch {
-      showToast(`Failed to ${editingCompany ? 'update company account' : 'create account'}`, 'error');
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : `Failed to ${editingCompany ? 'update company account' : 'create account'}`;
+      showToast(msg, 'error');
     }
   };
 
@@ -216,8 +253,9 @@ export const Companies: React.FC = () => {
       showToast('Account deleted successfully');
       if (activeCompany?.id === id) setIsDetailOpen(false);
       fetchCompanies();
-    } catch {
-      showToast('Failed to delete account', 'error');
+    } catch (err: unknown) {
+      const msg = err instanceof Error && err.message ? err.message : 'Failed to delete account';
+      showToast(msg, 'error');
     }
   });
 
@@ -377,6 +415,7 @@ export const Companies: React.FC = () => {
       >
         <CompaniesTable
           companies={companies}
+          accountScoresMap={accountScoresMap}
           currencySymbol={currentOrg?.currencySymbol || '₹'}
           canLogCall={role !== 'Viewer'}
           canUpdate={hasPermission('companies.update')}
@@ -400,8 +439,10 @@ export const Companies: React.FC = () => {
         drawerLoading={drawerLoading}
         role={role}
         canUpdate={hasPermission('companies.update')}
+        canDelete={hasPermission('companies.delete')}
         canCreateTask={hasPermission('tasks.create')}
         onEdit={handleOpenEdit}
+        onDelete={deleteConfirm.requestDelete}
         onLogCall={handleOpenLogCall}
         onQuickTask={handleOpenQuickTask}
       />
@@ -466,6 +507,7 @@ export const Companies: React.FC = () => {
         message="Are you sure you want to remove this corporate account? Associated contacts and deals will remain preserved."
         confirmLabel="Delete Account"
         isDestructive={true}
+        isLoading={deleteConfirm.isConfirming}
       />
     </div>
   );

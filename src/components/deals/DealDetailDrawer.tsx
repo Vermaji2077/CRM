@@ -1,5 +1,7 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
+  ArrowUpRight,
   Building2,
   Calendar,
   Clock,
@@ -16,7 +18,7 @@ import {
 import { Drawer } from '../common/Drawer';
 import { StatusBadge } from '../common/StatusBadge';
 import { Avatar } from '../common/Avatar';
-import { Deal, DealStage } from '../../types';
+import { Deal, DealIntelligenceInsight, DealStage } from '../../types';
 import { DealDetail } from '../../services/dealsService';
 import {
   formatINR,
@@ -30,6 +32,7 @@ import {
 interface DealDetailDrawerProps {
   deal: Deal | null;
   detail: DealDetail | null;
+  dealInsight?: DealIntelligenceInsight | null;
   loadingDetail: boolean;
   isOpen: boolean;
   canUpdate: boolean;
@@ -44,6 +47,7 @@ interface DealDetailDrawerProps {
 export const DealDetailDrawer: React.FC<DealDetailDrawerProps> = ({
   deal,
   detail,
+  dealInsight,
   loadingDetail,
   isOpen,
   canUpdate,
@@ -54,6 +58,7 @@ export const DealDetailDrawer: React.FC<DealDetailDrawerProps> = ({
   onEdit,
   onDelete,
 }) => {
+  const navigate = useNavigate();
   const allowStageMove = canStageMove ?? canUpdate;
   const displayDeal = detail && deal && detail.id === deal.id ? detail : deal;
   const activities = detail?.activities || [];
@@ -86,7 +91,7 @@ export const DealDetailDrawer: React.FC<DealDetailDrawerProps> = ({
                     ({formatINR(displayDeal.value)})
                   </span>
                 </div>
-                <div className="flex items-center gap-2 mt-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+                <div className="flex items-center gap-2 mt-1.5 text-[11px] text-slate-600 dark:text-slate-300 flex-wrap">
                   <TrendingUp className="w-3.5 h-3.5 text-blue-500" />
                   <span>
                     Weighted ({displayDeal.probability}%):{' '}
@@ -94,6 +99,11 @@ export const DealDetailDrawer: React.FC<DealDetailDrawerProps> = ({
                       {formatLakhs(weightedValue, 2)}
                     </strong>
                   </span>
+                  {dealInsight && displayDeal.stage !== 'Won' && displayDeal.stage !== 'Lost' && (
+                    <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      • AI prob <strong className="font-mono text-slate-800 dark:text-slate-200">{dealInsight.aiWinProbability}%</strong>
+                    </span>
+                  )}
                 </div>
               </div>
               <div className="flex flex-col items-end gap-2">
@@ -135,6 +145,57 @@ export const DealDetailDrawer: React.FC<DealDetailDrawerProps> = ({
                   {displayDeal.actualCloseDate
                     ? ` on ${displayDeal.actualCloseDate.split('T')[0]}`
                     : ''}
+                </p>
+              </div>
+            )}
+
+            {/* AI Deal Health & Slippage Summary */}
+            {dealInsight && displayDeal.stage !== 'Won' && displayDeal.stage !== 'Lost' && (
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Deal Health &amp; Forecast
+                  </span>
+                  <span
+                    className={`text-[11px] font-semibold ${
+                      dealInsight.riskTier === 'Critical'
+                        ? 'text-rose-600 dark:text-rose-400'
+                        : dealInsight.riskTier === 'High'
+                        ? 'text-amber-600 dark:text-amber-400'
+                        : 'text-emerald-600 dark:text-emerald-400'
+                    }`}
+                  >
+                    {dealInsight.riskTier} Risk ({dealInsight.slippageRiskScore}/100)
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 pt-0.5">
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">Deal Age</span>
+                    <span className="font-mono font-semibold text-slate-900 dark:text-white">
+                      {dealInsight.dealAgeDays}d
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">14d Touches</span>
+                    <span className="font-mono font-semibold text-slate-900 dark:text-white">
+                      {dealInsight.recentTouchpoints14d}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">AI Forecast</span>
+                    <span className="font-mono font-semibold text-slate-900 dark:text-white">
+                      {formatLakhs(dealInsight.aiForecastValue, 2)}
+                    </span>
+                  </div>
+                </div>
+                {dealInsight.slippageReasons.length > 0 && (
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
+                    {dealInsight.slippageReasons.join(' • ')}
+                  </p>
+                )}
+                <p className="text-[11px] text-slate-700 dark:text-slate-200">
+                  <span className="text-slate-400">Next action: </span>
+                  {dealInsight.recommendedAction}
                 </p>
               </div>
             )}
@@ -244,23 +305,50 @@ export const DealDetailDrawer: React.FC<DealDetailDrawerProps> = ({
 
             {/* Linked Account & Primary Contact */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                  <Building2 className="w-3 h-3" /> Linked Company
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  if (displayDeal.companyId) {
+                    navigate(`/companies?open=${encodeURIComponent(displayDeal.companyId)}`);
+                  } else if (displayDeal.companyName) {
+                    navigate(`/companies?search=${encodeURIComponent(displayDeal.companyName)}`);
+                  }
+                }}
+                className="text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 hover:border-blue-400 transition-colors space-y-1 cursor-pointer group"
+              >
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between gap-1">
+                  <span className="flex items-center gap-1"><Building2 className="w-3 h-3" /> Linked Company</span>
+                  <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 text-blue-500 transition-opacity" />
                 </span>
-                <p className="font-semibold text-slate-900 dark:text-white">
+                <p className="font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">
                   {detail?.company?.name || displayDeal.companyName}
                 </p>
                 {detail?.company?.industry && (
                   <p className="text-[11px] text-slate-500">{detail.company.industry}</p>
                 )}
-              </div>
+              </button>
 
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                  <UserIcon className="w-3 h-3" /> Primary Contact
+              <button
+                type="button"
+                onClick={() => {
+                  const contactId = detail?.contact?.id || displayDeal.contactId;
+                  const contactName = detail?.contact?.name || displayDeal.contactName;
+                  if (!contactId && !contactName) return;
+                  onClose();
+                  if (contactId) {
+                    navigate(`/contacts?open=${encodeURIComponent(contactId)}`);
+                  } else if (contactName) {
+                    navigate(`/contacts?search=${encodeURIComponent(contactName)}`);
+                  }
+                }}
+                className="text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 hover:border-blue-400 transition-colors space-y-1 cursor-pointer group"
+              >
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between gap-1">
+                  <span className="flex items-center gap-1"><UserIcon className="w-3 h-3" /> Primary Contact</span>
+                  <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 text-blue-500 transition-opacity" />
                 </span>
-                <p className="font-semibold text-slate-900 dark:text-white">
+                <p className="font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">
                   {detail?.contact?.name || displayDeal.contactName || 'Unassigned'}
                 </p>
                 {detail?.contact?.email && (
@@ -275,7 +363,7 @@ export const DealDetailDrawer: React.FC<DealDetailDrawerProps> = ({
                     {detail.contact.phone}
                   </p>
                 )}
-              </div>
+              </button>
             </div>
 
             {displayDeal.notes && (

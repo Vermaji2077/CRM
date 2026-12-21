@@ -10,6 +10,9 @@ export interface DealPipelineMetrics {
   wonCount: number;
   overdueCount: number;
   winRate: number;
+  aiAdjustedForecast?: number;
+  forecastDeltaPercent?: number;
+  slippageCount?: number;
 }
 
 interface DealPipelineMetricsBarProps {
@@ -36,14 +39,18 @@ export const DealPipelineMetricsBar: React.FC<DealPipelineMetricsBarProps> = ({ 
 
     <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
       <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
-        <span>Weighted Forecast</span>
+        <span>{metrics.aiAdjustedForecast !== undefined ? 'AI Forecast' : 'Weighted Forecast'}</span>
         <TrendingUp className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
       </div>
-      <div className="mt-1 flex items-baseline gap-2">
-        <span className="text-lg font-bold font-mono text-slate-900 dark:text-white">
-          {formatLakhs(metrics.weightedTotal, 2)}
+      <div className="mt-1 flex items-baseline gap-2 min-w-0">
+        <span className="text-lg font-bold font-mono text-slate-900 dark:text-white shrink-0">
+          {formatLakhs(metrics.aiAdjustedForecast ?? metrics.weightedTotal, 2)}
         </span>
-        <span className="text-[11px] text-slate-500 dark:text-slate-400">prob-adjusted</span>
+        <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+          {metrics.aiAdjustedForecast !== undefined
+            ? `${(metrics.forecastDeltaPercent || 0) >= 0 ? '+' : ''}${metrics.forecastDeltaPercent || 0}% vs wtd`
+            : 'prob-adjusted'}
+        </span>
       </div>
     </div>
 
@@ -72,9 +79,9 @@ export const DealPipelineMetricsBar: React.FC<DealPipelineMetricsBarProps> = ({ 
           }`}
         />
       </div>
-      <div className="mt-1 flex items-baseline gap-2">
+      <div className="mt-1 flex items-baseline gap-2 min-w-0">
         <span
-          className={`text-lg font-bold font-mono ${
+          className={`text-lg font-bold font-mono shrink-0 ${
             metrics.overdueCount > 0
               ? 'text-rose-600 dark:text-rose-400'
               : 'text-slate-900 dark:text-white'
@@ -82,7 +89,9 @@ export const DealPipelineMetricsBar: React.FC<DealPipelineMetricsBarProps> = ({ 
         >
           {metrics.overdueCount}
         </span>
-        <span className="text-[11px] text-slate-500 dark:text-slate-400">overdue open deals</span>
+        <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+          overdue{typeof metrics.slippageCount === 'number' ? ` • ${metrics.slippageCount} at risk` : ''}
+        </span>
       </div>
     </div>
   </div>

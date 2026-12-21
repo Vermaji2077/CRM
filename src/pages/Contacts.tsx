@@ -157,13 +157,27 @@ export const Contacts: React.FC = () => {
     onOpenId: async (openId) => {
       const res = await contactsService.getContactById(openId);
       if (res.success && res.data) {
-        setActiveContact(res.data);
-        setContactActivities(res.data.activities || []);
-        setContactTasks(res.data.tasks || []);
-        setIsDetailOpen(true);
+        if (searchParams.get('edit') === '1' && hasPermission('contacts.update')) {
+          setEditingContact(res.data);
+          setIsContactModalOpen(true);
+        } else {
+          setActiveContact(res.data);
+          setContactActivities(res.data.activities || []);
+          setContactTasks(res.data.tasks || []);
+          setIsDetailOpen(true);
+        }
       }
     },
   });
+
+  useEffect(() => {
+    if (searchParams.get('new') === '1' && hasPermission('contacts.create')) {
+      const cid = searchParams.get('companyId') || '';
+      if (cid) setCompanyFilter(cid);
+      setEditingContact(null);
+      setIsContactModalOpen(true);
+    }
+  }, [searchParams, hasPermission]);
 
   // Open Contact Detail Drawer & Populate Interaction Timeline
   const handleOpenDetail = async (contact: Contact) => {
@@ -205,8 +219,9 @@ export const Contacts: React.FC = () => {
     try {
       if (editingContact) {
         const res = await contactsService.updateContact(editingContact.id, {
-          ...editingContact,
           ...values,
+          ownerId: editingContact.ownerId || currentUser?.id || 'usr_1',
+          ownerName: editingContact.ownerName || currentUser?.name || 'Account Executive',
         });
         if (res.success) {
           showToast(`Contact "${values.name}" updated successfully!`, 'success');
@@ -236,8 +251,14 @@ export const Contacts: React.FC = () => {
       setCompanyFilter('All');
       setCurrentPage(1);
       fetchContacts({ search: '', status: 'All', companyId: 'All', page: 1 });
-    } catch {
-      showToast(editingContact ? 'Failed to update contact' : 'Error creating contact', 'error');
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : editingContact
+          ? 'Failed to update contact'
+          : 'Error creating contact';
+      showToast(msg, 'error');
     }
   };
 
@@ -247,8 +268,9 @@ export const Contacts: React.FC = () => {
       showToast('Contact deleted successfully');
       if (activeContact?.id === id) setIsDetailOpen(false);
       fetchContacts();
-    } catch {
-      showToast('Error deleting contact', 'error');
+    } catch (err: unknown) {
+      const msg = err instanceof Error && err.message ? err.message : 'Error deleting contact';
+      showToast(msg, 'error');
     }
   });
 
@@ -430,8 +452,10 @@ export const Contacts: React.FC = () => {
         drawerLoading={drawerLoading}
         role={role}
         canUpdate={hasPermission('contacts.update')}
+        canDelete={hasPermission('contacts.delete')}
         canCreateTask={hasPermission('tasks.create')}
         onEdit={handleOpenEdit}
+        onDelete={deleteConfirm.requestDelete}
         onLogCall={handleOpenLogCall}
         onQuickTask={handleOpenQuickTask}
       />
@@ -494,6 +518,7 @@ export const Contacts: React.FC = () => {
         message="Are you sure you want to remove this contact record from the CRM database?"
         confirmLabel="Delete"
         isDestructive={true}
+        isLoading={deleteConfirm.isConfirming}
       />
     </div>
   );

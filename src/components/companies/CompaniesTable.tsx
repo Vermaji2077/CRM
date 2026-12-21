@@ -1,6 +1,6 @@
 import React from 'react';
 import { Building2, ExternalLink, MapPin, TrendingUp, Users2 } from 'lucide-react';
-import { Company } from '../../types';
+import { AccountScoreInsight, Company } from '../../types';
 import { StatusBadge } from '../common/StatusBadge';
 import { RowActionButtons } from '../common/RowActionButtons';
 import { useLanguage } from '../../context/LanguageContext';
@@ -8,6 +8,7 @@ import { formatCompanyAnnualRevenue } from '../../utils/companyRevenue';
 
 interface CompaniesTableProps {
   companies: Company[];
+  accountScoresMap?: Record<string, AccountScoreInsight>;
   currencySymbol?: string;
   canLogCall: boolean;
   canUpdate: boolean;
@@ -20,6 +21,7 @@ interface CompaniesTableProps {
 
 export const CompaniesTable: React.FC<CompaniesTableProps> = ({
   companies,
+  accountScoresMap,
   currencySymbol = '₹',
   canLogCall,
   canUpdate,
@@ -40,6 +42,7 @@ export const CompaniesTable: React.FC<CompaniesTableProps> = ({
             <th className="py-3 px-4 whitespace-nowrap">{t('companies.industry_col', 'Industry Vertical')}</th>
             <th className="py-3 px-4 whitespace-nowrap">{t('companies.employees_col', 'Headcount Tier')}</th>
             <th className="py-3 px-4 whitespace-nowrap">Annual Revenue</th>
+            <th className="py-3 px-4 whitespace-nowrap">AI Score</th>
             <th className="py-3 px-4 whitespace-nowrap">{t('contacts.location_col', 'Location')}</th>
             <th className="py-3 px-4 whitespace-nowrap">{t('common.status', 'Status')}</th>
             <th className="py-3 px-4 whitespace-nowrap">{t('companies.owner_col', 'Account Executive')}</th>
@@ -99,6 +102,34 @@ export const CompaniesTable: React.FC<CompaniesTableProps> = ({
                       <TrendingUp className="w-3 h-3 shrink-0" aria-hidden="true" />
                       <span>{formattedRev}</span>
                     </span>
+                  );
+                })()}
+              </td>
+
+              <td className="py-3 px-4 whitespace-nowrap">
+                {(() => {
+                  const score =
+                    accountScoresMap?.[comp.id] ||
+                    accountScoresMap?.[comp.name.trim().toLowerCase()];
+                  if (!score) {
+                    return <span className="text-slate-400 dark:text-slate-500">—</span>;
+                  }
+                  const dotClass =
+                    score.tier === 'Strategic'
+                      ? 'bg-emerald-500'
+                      : score.tier === 'High Growth'
+                      ? 'bg-blue-500'
+                      : score.tier === 'Core'
+                      ? 'bg-amber-500'
+                      : 'bg-slate-400';
+                  return (
+                    <div className="inline-flex items-center gap-1.5" title={`${score.tier} • ${score.conversionLikelihood} conversion likelihood`}>
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${dotClass}`} aria-hidden="true" />
+                      <span className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums">
+                        {score.score}
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-normal">/100</span>
+                    </div>
                   );
                 })()}
               </td>

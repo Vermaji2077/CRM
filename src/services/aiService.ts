@@ -1,4 +1,16 @@
-import { AiChatMessage, CrmFormType, Role } from '../types';
+import {
+  AiChatMessage,
+  AiTokenQuotaSummary,
+  CrmFormType,
+  RevenueIntelligenceReport,
+  Role,
+} from '../types';
+import { buildRevenueIntelligenceReport } from '../utils/revenueIntelligence';
+import {
+  buildTokenUsageMetrics,
+  computeTokenQuotaSummary,
+  createInitialTokenLedger,
+} from '../utils/aiTokenUsage';
 import { ROLE_PERMISSIONS } from '../constants/crmDefaults';
 import type { mockDb as MockDbType } from '../mock/db';
 import { getLoadedMockDb, loadMockDb } from '../utils/mockLoader';
@@ -45,6 +57,35 @@ import {
 } from '../utils/crmDocumentExtractor';
 
 export type AiClientContext = CrmAiContextSnapshot;
+
+const offlineTokenLedger = createInitialTokenLedger();
+
+function attachOfflineTokenMetrics(promptText: string, msg: AiChatMessage): AiChatMessage {
+  const usage = buildTokenUsageMetrics(promptText, msg.text);
+  offlineTokenLedger.promptTokensUsed += usage.promptTokens;
+  offlineTokenLedger.completionTokensUsed += usage.completionTokens;
+  offlineTokenLedger.requestCount += 1;
+  offlineTokenLedger.lastRequestUsage = usage;
+  return {
+    ...msg,
+    tokenUsage: usage,
+    tokenQuota: computeTokenQuotaSummary(offlineTokenLedger),
+  };
+}
+
+function buildOfflineLimitGuardMessage(timestamp: string): AiChatMessage | null {
+  const summary = computeTokenQuotaSummary(offlineTokenLedger);
+  if (summary.tokensRemaining > 0) return null;
+  return {
+    id: `ai_limit_${Date.now()}`,
+    sender: 'assistant',
+    provider: 'crm-token-limit-guard',
+    timestamp,
+    text: `### Chatbot Token Limit Reached\n\nWorkspace usage has reached **${summary.tokensUsed.toLocaleString()} / ${summary.tokenLimit.toLocaleString()}** tokens (**0** remaining for this ${summary.resetPeriodLabel}).`,
+    tokenUsage: { promptTokens: 0, completionTokens: 0, totalTokens: 0, isEstimated: true },
+    tokenQuota: summary,
+  };
+}
 
 function buildLocalContextSnapshot(mockDb: typeof MockDbType, searchPrompt?: string): AiClientContext {
   const deals = mockDb.getDeals();
@@ -379,10 +420,12 @@ function buildOfflineResponse(
   }
 
   const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const blockedOffline = buildOfflineLimitGuardMessage(timestamp);
+  if (blockedOffline) return blockedOffline;
 
   if (endpoint === 'draft-email') {
     const text = buildDraftEmailMarkdown(ctx);
-    return {
+    return attachOfflineTokenMetrics(prompt, {
       id: `ai_local_${Date.now()}`,
       sender: 'assistant',
       provider: 'crm-local-intelligence',
@@ -390,12 +433,12 @@ function buildOfflineResponse(
       text,
       cards: buildContextualEntityCards(ctx, `${prompt}\n${text}`, 'draft-email'),
       suggestedActions: getNextStepSuggestions('email', targetLang),
-    };
+    });
   }
 
   if (endpoint === 'pipeline-audit') {
     const text = buildPipelineAuditMarkdown(ctx);
-    return {
+    return attachOfflineTokenMetrics(prompt, {
       id: `ai_local_${Date.now()}`,
       sender: 'assistant',
       provider: 'crm-local-intelligence',
@@ -403,12 +446,12 @@ function buildOfflineResponse(
       text,
       cards: buildContextualEntityCards(ctx, text, 'pipeline-audit'),
       suggestedActions: getNextStepSuggestions('pipeline audit', targetLang),
-    };
+    });
   }
 
   if (endpoint === 'risk-analysis') {
     const text = buildRiskAnalysisMarkdown(ctx);
-    return {
+    return attachOfflineTokenMetrics(prompt, {
       id: `ai_local_${Date.now()}`,
       sender: 'assistant',
       provider: 'crm-local-intelligence',
@@ -416,11 +459,11 @@ function buildOfflineResponse(
       text,
       cards: buildContextualEntityCards(ctx, text, 'risk-analysis'),
       suggestedActions: getNextStepSuggestions('risk analysis', targetLang),
-    };
+    });
   }
 
   const text = buildSmartCrmFallback(prompt, ctx, history);
-  return {
+  return attachOfflineTokenMetrics(prompt, {
     id: `ai_local_${Date.now()}`,
     sender: 'assistant',
     provider: 'crm-local-intelligence',
@@ -428,7 +471,7 @@ function buildOfflineResponse(
     text,
     cards: buildContextualEntityCards(ctx, `${prompt}\n${text}`, 'chat'),
     suggestedActions: getNextStepSuggestions(`${prompt}\n${text}`, targetLang),
-  };
+  });
 }
 
 async function callAiEndpoint(
@@ -630,13 +673,19 @@ export const aiService = {
       resolvedLang
     );
 
+    const docOfflineTs = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const blockedDocOffline = buildOfflineLimitGuardMessage(docOfflineTs);
+    if (blockedDocOffline) {
+      return simulateNetworkLatency({ success: true, data: blockedDocOffline });
+    }
+
     return simulateNetworkLatency({
       success: true,
-      data: {
+      data: attachOfflineTokenMetrics(`${params.prompt || ''}\n${params.textContent || ''}`, {
         id: `ai_doc_local_${Date.now()}`,
         sender: 'assistant',
         provider: 'crm-document-intelligence',
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        timestamp: docOfflineTs,
         text,
         cards: hasCrmData
           ? buildContextualEntityCards(
@@ -649,7 +698,7 @@ export const aiService = {
         suggestedActions: hasCrmData
           ? getNextStepSuggestions(`${params.prompt || ''}\n${text}`, resolvedLang)
           : [],
-      },
+      }),
     });
   },
 
@@ -701,12 +750,21 @@ export const aiService = {
     ApiResponse<
       AiChatMessage & {
         accounts?: Array<{
+          companyId?: string;
           company: string;
           status: string;
           openTickets: number;
+          escalatedTickets?: number;
+          recentTicketSpike?: boolean;
+          usageDropDetected?: boolean;
+          renewalWindowLabel?: string;
           riskScore: number;
           tier: string;
           action: string;
+          expansionScore?: number;
+          expansionPlay?: string;
+          estimatedExpansionValue?: number;
+          expansionRationale?: string;
         }>;
       }
     >
@@ -717,6 +775,174 @@ export const aiService = {
       body: JSON.stringify({}),
     });
     return res.json();
+  },
+
+  async getRevenueIntelligence(): Promise<ApiResponse<RevenueIntelligenceReport>> {
+    try {
+      const res = await fetch(`${API_BASE_URL}/ai/revenue-intelligence`, {
+        headers: getAuthHeaders(),
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
+        const payload: ApiResponse<RevenueIntelligenceReport> = await res.json();
+        if (
+          payload.success &&
+          payload.data &&
+          payload.data.forecast &&
+          Array.isArray(payload.data.churnAndExpansion)
+        ) {
+          return payload;
+        }
+      }
+    } catch {
+      // Fall back to deterministic mockDb intelligence when offline
+    }
+
+    const db = getLoadedMockDb() || (await loadMockDb());
+    const report = buildRevenueIntelligenceReport({
+      deals: db.getDeals(),
+      leads: db.getLeads(),
+      companies: db.getCompanies(),
+      contacts: db.getContacts(),
+      activities: db.getActivities(),
+      users: db.getUsers(),
+    });
+    return simulateNetworkLatency({ success: true, data: report });
+  },
+
+  async getTokenUsage(): Promise<ApiResponse<AiTokenQuotaSummary>> {
+    try {
+      const res = await fetch(`${API_BASE_URL}/ai/token-usage`, {
+        headers: getAuthHeaders(),
+        cache: 'no-store',
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
+        const payload: ApiResponse<AiTokenQuotaSummary> = await res.json();
+        if (payload.success && payload.data && typeof payload.data.tokenLimit === 'number') {
+          return payload;
+        }
+      }
+    } catch {
+      // Fall back to offline token ledger when server unreachable
+    }
+    return simulateNetworkLatency({
+      success: true,
+      data: computeTokenQuotaSummary(offlineTokenLedger),
+    });
+  },
+
+  async getAdminTokenUsage(): Promise<ApiResponse<AiTokenQuotaSummary>> {
+    try {
+      const res = await fetch(`${API_BASE_URL}/ai/token-usage/admin`, {
+        headers: getAuthHeaders(),
+        cache: 'no-store',
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const payload: ApiResponse<AiTokenQuotaSummary> = await res.json();
+        if (res.ok && payload.success && payload.data && typeof payload.data.tokenLimit === 'number') {
+          return payload;
+        }
+        if (!res.ok) {
+          throw new Error(payload.message || `Failed to load AI usage (${res.status})`);
+        }
+      }
+    } catch (err) {
+      if (err instanceof Error && !/fetch|network/i.test(err.message)) {
+        throw err;
+      }
+      // Fall back to offline token ledger when server unreachable
+    }
+    return simulateNetworkLatency({
+      success: true,
+      data: { ...computeTokenQuotaSummary(offlineTokenLedger), userUsage: [] },
+    });
+  },
+
+  async updateTokenUsageLimit(options: {
+    tokenLimit?: number;
+    dailyOrgLimit?: number;
+    dailyUserLimit?: number;
+    targetUserId?: string;
+    userDailyLimit?: number | null;
+    pricing?: {
+      inputCostPer1MUsd?: number;
+      outputCostPer1MUsd?: number;
+      usdToInrRate?: number;
+    };
+    resetUsage?: boolean;
+    resetDailyUsage?: boolean;
+  }): Promise<ApiResponse<AiTokenQuotaSummary>> {
+    try {
+      const res = await fetch(`${API_BASE_URL}/ai/token-usage/limit`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        cache: 'no-store',
+        body: JSON.stringify(options),
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const payload: ApiResponse<AiTokenQuotaSummary> = await res.json();
+        if (res.ok && payload.success && payload.data && typeof payload.data.tokenLimit === 'number') {
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('inbox:ai-quota-updated', { detail: payload.data }));
+          }
+          return payload;
+        }
+        if (!res.ok) {
+          throw new Error(payload.message || `Failed to update AI limits (${res.status})`);
+        }
+      }
+    } catch (err) {
+      if (err instanceof Error && !/fetch|network/i.test(err.message)) {
+        throw err;
+      }
+      // Fall back to offline token ledger update when server unreachable
+    }
+    if (typeof options.tokenLimit === 'number' && Number.isFinite(options.tokenLimit)) {
+      offlineTokenLedger.tokenLimit = Math.max(
+        100,
+        Math.min(50_000_000, Math.round(options.tokenLimit))
+      );
+    }
+    if (typeof options.dailyOrgLimit === 'number' && Number.isFinite(options.dailyOrgLimit)) {
+      offlineTokenLedger.dailyOrgLimit = Math.max(
+        100,
+        Math.min(50_000_000, Math.round(options.dailyOrgLimit))
+      );
+    }
+    if (typeof options.dailyUserLimit === 'number' && Number.isFinite(options.dailyUserLimit)) {
+      offlineTokenLedger.dailyUserLimit = Math.max(
+        100,
+        Math.min(50_000_000, Math.round(options.dailyUserLimit))
+      );
+    }
+    if (options.pricing && offlineTokenLedger.pricing) {
+      offlineTokenLedger.pricing = {
+        ...offlineTokenLedger.pricing,
+        ...options.pricing,
+      };
+    }
+    if (options.resetDailyUsage) {
+      offlineTokenLedger.dailyPromptTokensUsed = 0;
+      offlineTokenLedger.dailyCompletionTokensUsed = 0;
+      offlineTokenLedger.dailyRequestCount = 0;
+    }
+    if (options.resetUsage) {
+      offlineTokenLedger.promptTokensUsed = 0;
+      offlineTokenLedger.completionTokensUsed = 0;
+      offlineTokenLedger.requestCount = 0;
+      offlineTokenLedger.dailyPromptTokensUsed = 0;
+      offlineTokenLedger.dailyCompletionTokensUsed = 0;
+      offlineTokenLedger.dailyRequestCount = 0;
+      offlineTokenLedger.cycleStartedAt = Date.now();
+      offlineTokenLedger.lastRequestUsage = undefined;
+    }
+    return simulateNetworkLatency({
+      success: true,
+      data: computeTokenQuotaSummary(offlineTokenLedger),
+    });
   },
 
   async askKnowledgeBase(question: string): Promise<

@@ -220,6 +220,18 @@ describe('Enterprise CRM Modules (Support, Marketing, Automation, KB & AI)', () 
       .send({});
     expect(churnRes.status).toBe(200);
     expect(churnRes.body.data.text).toContain('Predictive Customer Churn');
+    expect(Array.isArray(churnRes.body.data.accounts)).toBe(true);
+
+    const intelRes = await request(app)
+      .get('/api/ai/revenue-intelligence')
+      .set('Authorization', `Bearer ${superAdminToken}`);
+    expect(intelRes.status).toBe(200);
+    expect(intelRes.body.success).toBe(true);
+    expect(typeof intelRes.body.data.forecast.aiAdjustedForecast).toBe('number');
+    expect(Array.isArray(intelRes.body.data.dealInsights)).toBe(true);
+    expect(Array.isArray(intelRes.body.data.accountScores)).toBe(true);
+    expect(Array.isArray(intelRes.body.data.churnAndExpansion)).toBe(true);
+    expect(Array.isArray(intelRes.body.data.nextBestActions)).toBe(true);
   });
 
   it('allows authorized roles to extract & fill CRM forms with null for unprovided optional fields while blocking Viewer', async () => {
@@ -313,5 +325,58 @@ describe('Enterprise CRM Modules (Support, Marketing, Automation, KB & AI)', () 
     expect(whereEmailRes.body.data.provider).not.toBe('crm-scope-guard');
     expect(whereEmailRes.body.data.text).toContain('```email');
     expect(whereEmailRes.body.data.text).toContain('Subject:');
+  });
+
+  it('tracks chatbot token used, remaining, forecasting, and enforces admin-configured token limits', async () => {
+    const initialRes = await request(app)
+      .get('/api/ai/token-usage')
+      .set('Authorization', `Bearer ${salesToken}`);
+    expect(initialRes.status).toBe(200);
+    expect(initialRes.body.data.tokenLimit).toBeGreaterThanOrEqual(100);
+    expect(typeof initialRes.body.data.tokensUsed).toBe('number');
+    expect(typeof initialRes.body.data.tokensRemaining).toBe('number');
+    expect(typeof initialRes.body.data.projectedPeriodTokens).toBe('number');
+
+    const chatWithTokens = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${salesToken}`)
+      .send({ prompt: 'Show hot leads summary' });
+    expect(chatWithTokens.status).toBe(200);
+    expect(chatWithTokens.body.data.tokenUsage.totalTokens).toBeGreaterThan(0);
+    expect(chatWithTokens.body.data.tokenQuota.tokensUsed).toBeGreaterThan(
+      initialRes.body.data.tokensUsed
+    );
+
+    // Sales cannot modify org token limit
+    const forbiddenLimitRes = await request(app)
+      .put('/api/ai/token-usage/limit')
+      .set('Authorization', `Bearer ${salesToken}`)
+      .send({ tokenLimit: 50000 });
+    expect(forbiddenLimitRes.status).toBe(403);
+
+    // Super Admin lowers limit below used tokens -> next chat hits token limit guard
+    const tightenRes = await request(app)
+      .put('/api/ai/token-usage/limit')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({ tokenLimit: 100 });
+    expect(tightenRes.status).toBe(200);
+    expect(tightenRes.body.data.tokensRemaining).toBe(0);
+    expect(tightenRes.body.data.forecastStatus).toBe('Limit Reached');
+
+    const blockedChatRes = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${salesToken}`)
+      .send({ prompt: 'Show pipeline audit' });
+    expect(blockedChatRes.status).toBe(200);
+    expect(blockedChatRes.body.data.provider).toBe('crm-token-limit-guard');
+    expect(blockedChatRes.body.data.text).toContain('Token Limit Reached');
+
+    // Restore clean quota limit for subsequent tests
+    const restoreRes = await request(app)
+      .put('/api/ai/token-usage/limit')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({ tokenLimit: 100000, resetUsage: true });
+    expect(restoreRes.status).toBe(200);
+    expect(restoreRes.body.data.tokensRemaining).toBe(100000);
   });
 });

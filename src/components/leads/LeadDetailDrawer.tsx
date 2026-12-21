@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Briefcase,
@@ -6,6 +7,7 @@ import {
   Edit,
   ExternalLink,
   Sparkles,
+  Trash2,
   TrendingUp,
   Wand2,
 } from 'lucide-react';
@@ -22,8 +24,10 @@ interface LeadDetailDrawerProps {
   lead: Lead | null;
   insight: AiLeadScoreInsight | null;
   canUpdateLead: boolean;
+  canDeleteLead?: boolean;
   isRecalculating: boolean;
   onEdit: (lead: Lead) => void;
+  onDelete?: (leadId: string) => void;
   onOpenScoreBreakdown: (lead: Lead) => void;
   onRecalculateScore: (leadId: string) => void;
   onConvert: (lead: Lead) => void;
@@ -37,8 +41,10 @@ export const LeadDetailDrawer: React.FC<LeadDetailDrawerProps> = ({
   lead,
   insight,
   canUpdateLead,
+  canDeleteLead = false,
   isRecalculating,
   onEdit,
+  onDelete,
   onOpenScoreBreakdown,
   onRecalculateScore,
   onConvert,
@@ -46,6 +52,7 @@ export const LeadDetailDrawer: React.FC<LeadDetailDrawerProps> = ({
   onNavigateDeals,
 }) => {
   const { t } = useLanguage();
+  const navigate = useNavigate();
 
   return (
     <Drawer
@@ -63,7 +70,17 @@ export const LeadDetailDrawer: React.FC<LeadDetailDrawerProps> = ({
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">{lead.name}</h3>
                 <p className="text-slate-600 dark:text-slate-300 font-medium">
-                  {lead.title || 'Executive Lead'} • {lead.companyName}
+                  {lead.title || 'Executive Lead'} •{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      navigate(`/companies?search=${encodeURIComponent(lead.companyName)}`);
+                    }}
+                    className="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                  >
+                    {lead.companyName}
+                  </button>
                 </p>
                 <div className="mt-1.5 flex items-center gap-2 flex-wrap">
                   <StatusBadge status={lead.status} size="sm" />
@@ -73,15 +90,30 @@ export const LeadDetailDrawer: React.FC<LeadDetailDrawerProps> = ({
                 </div>
               </div>
             </div>
-            {canUpdateLead && (
-              <button
-                type="button"
-                onClick={() => onEdit(lead)}
-                className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 transition-colors cursor-pointer"
-              >
-                <Edit className="w-3.5 h-3.5" />
-                <span>Edit</span>
-              </button>
+            {(canUpdateLead || canDeleteLead) && (
+              <div className="flex items-center gap-1.5 shrink-0">
+                {canUpdateLead && (
+                  <button
+                    type="button"
+                    onClick={() => onEdit(lead)}
+                    className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 transition-colors cursor-pointer"
+                  >
+                    <Edit className="w-3.5 h-3.5" />
+                    <span>Edit</span>
+                  </button>
+                )}
+                {canDeleteLead && onDelete && (
+                  <button
+                    type="button"
+                    onClick={() => onDelete(lead.id)}
+                    aria-label={`Delete ${lead.name}`}
+                    title="Delete Lead"
+                    className="p-1.5 text-rose-600 dark:text-rose-400 rounded-lg border border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             )}
           </div>
 

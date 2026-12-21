@@ -1,10 +1,9 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Sparkles } from 'lucide-react';
 import { Lead, LeadSource, LeadStatus } from '../../types';
 import { Modal } from '../common/Modal';
 import { FormModalFooter } from '../common/FormModalFooter';
 import { AiScoreIntentBadge } from './AiScoreIntentBadge';
-import { calculatePredictiveLeadScore } from '../../utils/leadScoring';
 import { collapseMultipleSpaces, stripWhitespace } from '../../utils/inputSanitizers';
 import { useLanguage } from '../../context/LanguageContext';
 import { useRegisterOpenForm } from '../../hooks/useChatbotFormListener';
@@ -28,7 +27,7 @@ interface LeadFormModalProps {
   onClose: () => void;
   lead?: Lead | null;
   chatbotPrefill?: Record<string, string | number | null> | null;
-  onSubmit: (values: LeadFormValues, predictedScore: number) => Promise<void>;
+  onSubmit: (values: LeadFormValues) => Promise<void>;
 }
 
 const LEAD_STATUSES: LeadStatus[] = ['New', 'Contacted', 'Qualified', 'Unqualified', 'Converted'];
@@ -116,23 +115,6 @@ export const LeadFormModal: React.FC<LeadFormModalProps> = ({
     }
   }, [isOpen, lead, chatbotPrefill]);
 
-  const previewInsight = useMemo(
-    () =>
-      calculatePredictiveLeadScore({
-        title: values.title,
-        companySize: values.companySize,
-        source: values.source,
-        status: values.status,
-        estimatedValue: values.estimatedValue,
-        phone: values.phone,
-        email: values.email,
-        notes: values.notes,
-        lastContactedAt: lead?.lastContactedAt || new Date().toISOString(),
-        engagementCount: lead?.engagementCount || 0,
-      }),
-    [values, lead]
-  );
-
   const validate = (): boolean => {
     const errors: Record<string, string> = {};
     if (values.name.trim().length < 2) errors.name = 'Full name must be at least 2 characters.';
@@ -158,20 +140,17 @@ export const LeadFormModal: React.FC<LeadFormModalProps> = ({
 
     setSubmitting(true);
     try {
-      await onSubmit(
-        {
-          ...values,
-          name: values.name.trim(),
-          companyName: values.companyName.trim(),
-          email: values.email.trim().toLowerCase(),
-          phone: values.phone.trim(),
-          title: values.title.trim(),
-          location: values.location.trim(),
-          estimatedValue: Number(values.estimatedValue) || 0,
-          notes: values.notes.trim(),
-        },
-        previewInsight.score
-      );
+      await onSubmit({
+        ...values,
+        name: values.name.trim(),
+        companyName: values.companyName.trim(),
+        email: values.email.trim().toLowerCase(),
+        phone: values.phone.trim(),
+        title: values.title.trim(),
+        location: values.location.trim(),
+        estimatedValue: Number(values.estimatedValue) || 0,
+        notes: values.notes.trim(),
+      });
     } finally {
       setSubmitting(false);
     }
@@ -184,21 +163,23 @@ export const LeadFormModal: React.FC<LeadFormModalProps> = ({
       title={isEdit ? 'Edit Lead & Qualification Status' : 'Add Inbound Lead'}
       subtitle={
         isEdit && lead
-          ? `Updating ${lead.name} automatically re-evaluates AI score.`
-          : 'Record prospect details — AI Lead Score calculates automatically.'
+          ? `Updating ${lead.name} automatically re-evaluates AI score on save.`
+          : 'Record prospect details — AI Lead Score is calculated automatically after creation.'
       }
       maxWidth="lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-        <div className="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            <span className="font-semibold text-slate-800 dark:text-slate-200">
-              {isEdit ? 'Live Re-evaluated AI Score:' : 'Predicted AI Lead Score:'}
-            </span>
+        {isEdit && lead && typeof lead.leadScore === 'number' && (
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <span className="font-semibold text-slate-800 dark:text-slate-200">
+                Current AI Lead Score:
+              </span>
+            </div>
+            <AiScoreIntentBadge score={lead.leadScore} />
           </div>
-          <AiScoreIntentBadge score={previewInsight.score} />
-        </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>

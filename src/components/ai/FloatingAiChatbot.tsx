@@ -16,11 +16,12 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { aiService } from '../../services/aiService';
-import { AiChatMessage } from '../../types';
+import { AiChatMessage, AiTokenQuotaSummary } from '../../types';
 import { Avatar } from '../common/Avatar';
 import { AiMarkdownRenderer } from './AiMarkdownRenderer';
 import { AiExtractedActionsPanel } from './AiExtractedActionsPanel';
 import { AiFormFillPanel } from './AiFormFillPanel';
+import { AiTokenUsageBar } from './AiTokenUsageBar';
 import { AiPendingAttachmentBar, AiUserAttachmentsView } from './AiAttachmentBlocks';
 import { copyFormattedMarkdown } from '../../utils/aiClipboardFormatter';
 import {
@@ -122,6 +123,9 @@ export const FloatingAiChatbot: React.FC = () => {
   );
   const [isTyping, setIsTyping] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [tokenQuota, setTokenQuota] = useState<AiTokenQuotaSummary | null>(null);
+  const canManageTokenLimit =
+    currentUser?.role === 'Super Admin' || currentUser?.role === 'Admin';
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -145,6 +149,28 @@ export const FloatingAiChatbot: React.FC = () => {
       setPendingAttachment(saved?.pendingAttachment || null);
     }
   }, [sessionScopeKey, currentOrg?.id, currentUser?.id, currentUser?.role, currentUser, buildWelcomeMessage]);
+
+  useEffect(() => {
+    if (!isOpen || !currentUser?.id) return;
+    let cancelled = false;
+    const refreshQuota = () => {
+      aiService
+        .getTokenUsage()
+        .then((res) => {
+          if (!cancelled && res.success && res.data) {
+            setTokenQuota(res.data);
+          }
+        })
+        .catch(() => {});
+    };
+    refreshQuota();
+    const onQuotaUpdated = () => refreshQuota();
+    window.addEventListener('inbox:ai-quota-updated', onQuotaUpdated);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('inbox:ai-quota-updated', onQuotaUpdated);
+    };
+  }, [isOpen, currentOrg?.id, currentUser?.id]);
 
   useEffect(() => {
     const prevPath = prevPathRef.current;
@@ -258,6 +284,9 @@ export const FloatingAiChatbot: React.FC = () => {
         ) {
           attachedFormFill = undefined;
         }
+        if (res.data.tokenQuota) {
+          setTokenQuota(res.data.tokenQuota);
+        }
         setMessages((prev) => [
           ...prev,
           {
@@ -335,6 +364,9 @@ export const FloatingAiChatbot: React.FC = () => {
         !hasPermission(CRM_FORM_SCHEMAS[nextMsg.formFill.formType].permission)
       ) {
         delete nextMsg.formFill;
+      }
+      if (nextMsg.tokenQuota) {
+        setTokenQuota(nextMsg.tokenQuota);
       }
       setMessages((prev) => [...prev, nextMsg]);
       if (nextMsg.formFill?.autoApply && !isViewerRole) {
@@ -529,6 +561,16 @@ export const FloatingAiChatbot: React.FC = () => {
               </div>
             </div>
 
+            <AiTokenUsageBar
+              quota={tokenQuota}
+              canManageLimit={canManageTokenLimit}
+              compact
+              onManageLimits={() => {
+                setIsOpen(false);
+                navigate('/admin?tab=ai');
+              }}
+            />
+
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-3.5 space-y-3.5 bg-slate-50/70 dark:bg-slate-950/60">
               {messages.map((msg) => {
@@ -602,8 +644,13 @@ export const FloatingAiChatbot: React.FC = () => {
                         />
                       )}
 
-                      <div className="flex items-center gap-2 mt-1 px-1">
+                      <div className="flex items-center gap-2 mt-1 px-1 flex-wrap">
                         <span className="text-[10px] text-slate-400">{msg.timestamp}</span>
+                        {!isUser && !msg.isError && msg.tokenUsage && msg.tokenUsage.totalTokens > 0 && (
+                          <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
+                            • {msg.tokenUsage.totalTokens.toLocaleString()} tok
+                          </span>
+                        )}
                         {!isUser && !msg.isError && (
                           <button
                             type="button"

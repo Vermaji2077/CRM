@@ -14,7 +14,8 @@ import {
 import { companiesService } from '../services/companiesService';
 import { CRM_DATA_CHANGED_EVENT } from '../services/api';
 import { contactsService } from '../services/contactsService';
-import { Deal, Company, Contact, DealStage } from '../types';
+import { Deal, Company, Contact, DealStage, RevenueIntelligenceReport } from '../types';
+import { aiService } from '../services/aiService';
 import { useTeamUsers } from '../hooks/useTeamUsers';
 import { useDeleteConfirm } from '../hooks/useDeleteConfirm';
 import { useDebounce } from '../hooks/useDebounce';
@@ -66,6 +67,7 @@ export const Deals: React.FC = () => {
   const [deals, setDeals] = useState<Deal[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
+  const [intelligence, setIntelligence] = useState<RevenueIntelligenceReport | null>(null);
   const owners = useTeamUsers();
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'kanban' | 'table'>(initialView);
@@ -245,15 +247,45 @@ export const Deals: React.FC = () => {
       try {
         const res = await dealsService.getDealById(openId);
         if (res.success && res.data) {
-          setActiveDeal(res.data);
-          setDealDetail(res.data);
-          setIsDetailOpen(true);
+          if (searchParams.get('edit') === '1' && hasPermission('deals.update')) {
+            setFormModalState({ isOpen: true, mode: 'edit', deal: res.data });
+          } else {
+            setActiveDeal(res.data);
+            setDealDetail(res.data);
+            setIsDetailOpen(true);
+          }
         }
       } catch {
         // Fallback already handled if deal is missing
       }
     },
   });
+
+  useEffect(() => {
+    if (searchParams.get('new') === '1' && hasPermission('deals.create')) {
+      setFormModalState({ isOpen: true, mode: 'create', deal: null });
+    }
+  }, [searchParams, hasPermission]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadIntel = () => {
+      aiService
+        .getRevenueIntelligence()
+        .then((res) => {
+          if (!cancelled && res.success && res.data) {
+            setIntelligence(res.data);
+          }
+        })
+        .catch(() => {});
+    };
+    loadIntel();
+    window.addEventListener(CRM_DATA_CHANGED_EVENT, loadIntel);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(CRM_DATA_CHANGED_EVENT, loadIntel);
+    };
+  }, [currentOrg?.id]);
 
   // Real-time revenue velocity metrics
   const pipelineMetrics = useMemo(() => {
@@ -277,8 +309,11 @@ export const Deals: React.FC = () => {
       wonCount: wonDeals.length,
       overdueCount,
       winRate,
+      aiAdjustedForecast: intelligence?.forecast.aiAdjustedForecast,
+      forecastDeltaPercent: intelligence?.forecast.forecastDeltaPercent,
+      slippageCount: intelligence?.slippageAlerts.length,
     };
-  }, [deals]);
+  }, [deals, intelligence]);
 
   // Sort deals cleanly on client as well for instant UI consistency
   const sortedDeals = useMemo(() => {
@@ -439,9 +474,10 @@ export const Deals: React.FC = () => {
       showToast('Deal deleted from pipeline');
       if (activeDeal?.id === id) setIsDetailOpen(false);
       setDeals((prev) => prev.filter((d) => d.id !== id));
-    } catch {
+    } catch (err: unknown) {
       skipNextSelfSyncRef.current = false;
-      showToast('Error deleting deal', 'error');
+      const msg = err instanceof Error && err.message ? err.message : 'Error deleting deal';
+      showToast(msg, 'error');
     }
   });
 
@@ -674,6 +710,11 @@ export const Deals: React.FC = () => {
       <DealDetailDrawer
         deal={activeDeal}
         detail={dealDetail}
+        dealInsight={
+          activeDeal
+            ? intelligence?.dealInsights.find((di) => di.dealId === activeDeal.id) || null
+            : null
+        }
         loadingDetail={loadingDetail}
         isOpen={isDetailOpen}
         canUpdate={hasPermission('deals.update')}
@@ -726,6 +767,7 @@ export const Deals: React.FC = () => {
         )}
         confirmLabel={t('common.delete', 'Delete')}
         isDestructive={true}
+        isLoading={deleteConfirm.isConfirming}
       />
     </div>
   );
