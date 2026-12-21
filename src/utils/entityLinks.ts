@@ -135,9 +135,7 @@ export function resolveNotificationTarget(item: {
     '/contacts',
     '/companies',
     '/activities',
-    '/marketing',
     '/knowledge',
-    '/automation',
   ]);
 
   if (cleanTitle && deepSearchRoutes.has(basePath)) {
@@ -166,12 +164,8 @@ export function getNotificationActionLabel(resolvedTo: string): string {
       return 'Open Contact';
     case '/companies':
       return 'Open Company';
-    case '/marketing':
-      return 'Open Campaign';
     case '/knowledge':
       return 'Open Article';
-    case '/automation':
-      return 'Open Workflow';
     case '/activities':
       return 'View Activity';
     default:

@@ -302,107 +302,54 @@ export const Reports: React.FC = () => {
         </div>
       </button>
 
-      {(data?.supportMetrics || data?.marketingMetrics) && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {data?.supportMetrics && hasPermission('tickets.read') && (
-            <div
-              onClick={() => navigate('/tickets')}
-              className="p-4 sm:p-5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-blue-400 transition-colors shadow-xs space-y-2 cursor-pointer group"
-            >
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 inline-flex items-center gap-1">
-                  <span>Support &amp; Ticket Resolution</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </h3>
-                <span className="text-xs font-semibold text-emerald-600">
-                  {data.supportMetrics.slaComplianceRate}% SLA Compliance
-                </span>
+      {data?.supportMetrics && hasPermission('tickets.read') && (
+        <div className="grid grid-cols-1 gap-4">
+          <div
+            onClick={() => navigate('/tickets')}
+            className="p-4 sm:p-5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-blue-400 transition-colors shadow-xs space-y-2 cursor-pointer group"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 inline-flex items-center gap-1">
+                <span>Support &amp; Ticket Resolution</span>
+                <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+              </h3>
+              <span className="text-xs font-semibold text-emerald-600">
+                {data.supportMetrics.slaComplianceRate}% SLA Compliance
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-2 text-xs pt-1">
+              <div>
+                <div className="text-slate-500">Total</div>
+                <div className="font-bold text-slate-900 dark:text-white">{data.supportMetrics.totalTickets}</div>
               </div>
-              <div className="grid grid-cols-4 gap-2 text-xs pt-1">
-                <div>
-                  <div className="text-slate-500">Total</div>
-                  <div className="font-bold text-slate-900 dark:text-white">{data.supportMetrics.totalTickets}</div>
-                </div>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate('/tickets?status=Open');
-                  }}
-                  className="text-left hover:underline cursor-pointer"
-                >
-                  <div className="text-slate-500">Open</div>
-                  <div className="font-bold text-blue-600">{data.supportMetrics.openTickets}</div>
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate('/tickets?status=Escalated');
-                  }}
-                  className="text-left hover:underline cursor-pointer"
-                >
-                  <div className="text-slate-500">Escalated</div>
-                  <div className="font-bold text-amber-600">{data.supportMetrics.escalatedTickets}</div>
-                </button>
-                <div>
-                  <div className="text-slate-500">Avg Resolution</div>
-                  <div className="font-bold text-slate-900 dark:text-white">{data.supportMetrics.avgResolutionHours}h</div>
-                </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate('/tickets?status=Open');
+                }}
+                className="text-left hover:underline cursor-pointer"
+              >
+                <div className="text-slate-500">Open</div>
+                <div className="font-bold text-blue-600">{data.supportMetrics.openTickets}</div>
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate('/tickets?status=Escalated');
+                }}
+                className="text-left hover:underline cursor-pointer"
+              >
+                <div className="text-slate-500">Escalated</div>
+                <div className="font-bold text-amber-600">{data.supportMetrics.escalatedTickets}</div>
+              </button>
+              <div>
+                <div className="text-slate-500">Avg Resolution</div>
+                <div className="font-bold text-slate-900 dark:text-white">{data.supportMetrics.avgResolutionHours}h</div>
               </div>
             </div>
-          )}
-          {data?.marketingMetrics && hasPermission('campaigns.read') && (
-            <div
-              onClick={() => navigate('/marketing')}
-              className="p-4 sm:p-5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-purple-400 transition-colors shadow-xs space-y-2 cursor-pointer group"
-            >
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 inline-flex items-center gap-1">
-                  <span>Marketing &amp; Segmentation</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </h3>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate('/marketing?tab=campaigns');
-                  }}
-                  className="text-xs font-semibold text-purple-600 hover:underline cursor-pointer"
-                >
-                  {data.marketingMetrics.activeCampaigns} Active Campaigns
-                </button>
-              </div>
-              <div className="grid grid-cols-3 gap-2 text-xs pt-1">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate('/marketing?tab=segments');
-                  }}
-                  className="text-left hover:underline cursor-pointer"
-                >
-                  <div className="text-slate-500">Segments</div>
-                  <div className="font-bold text-slate-900 dark:text-white">{data.marketingMetrics.totalSegments}</div>
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate('/marketing?tab=segments');
-                  }}
-                  className="text-left hover:underline cursor-pointer"
-                >
-                  <div className="text-slate-500">Segmented Audience</div>
-                  <div className="font-bold text-purple-600">{data.marketingMetrics.totalSegmentedAudience}</div>
-                </button>
-                <div>
-                  <div className="text-slate-500">Campaign Conversions</div>
-                  <div className="font-bold text-emerald-600">{data.marketingMetrics.totalCampaignConversions}</div>
-                </div>
-              </div>
-            </div>
-          )}
+          </div>
         </div>
       )}
 

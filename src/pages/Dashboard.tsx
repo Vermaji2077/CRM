@@ -18,7 +18,6 @@ import { reportsService, resolveAnchoredPeriodStart, ReportsData } from '../serv
 import { aiService } from '../services/aiService';
 import { RevenueIntelligenceStrip } from '../components/ai/RevenueIntelligenceStrip';
 import { ticketsService } from '../services/ticketsService';
-import { marketingService } from '../services/marketingService';
 import { dealsService } from '../services/dealsService';
 import { tasksService } from '../services/tasksService';
 import { activitiesService } from '../services/activitiesService';
@@ -35,7 +34,7 @@ import { Activity, DashboardWidgetConfig, Deal, Lead, RevenueIntelligenceReport,
 
 const DEFAULT_WIDGETS: DashboardWidgetConfig[] = [
   { id: 'kpis', label: 'Executive KPI Ribbon', visible: true },
-  { id: 'support_marketing', label: 'Support SLA & Marketing Pulse', visible: true },
+  { id: 'support_marketing', label: 'Support SLA Health', visible: true },
   { id: 'charts', label: 'Revenue & Pipeline Charts', visible: true },
   { id: 'action_feeds', label: 'Action Feeds, Top Leads & Tasks', visible: true },
 ];
@@ -51,7 +50,6 @@ export const Dashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
   const [supportSummary, setSupportSummary] = useState<{ openTickets: number; slaComplianceRate: number; avgResolutionHours: number } | null>(null);
-  const [marketingSummary, setMarketingSummary] = useState<{ activeCampaigns: number; totalSegmentedAudience: number; totalCampaignConversions: number } | null>(null);
   const [intelligence, setIntelligence] = useState<RevenueIntelligenceReport | null>(null);
 
   const navigate = useNavigate();
@@ -59,7 +57,6 @@ export const Dashboard: React.FC = () => {
   const { currentOrg, currentUser, hasPermission } = useAuth();
   const canViewDeals = hasPermission('deals.read');
   const canViewTickets = hasPermission('tickets.read');
-  const canViewMarketing = hasPermission('campaigns.read');
   const canConvertLeads = hasPermission('leads.update');
   const canUpdateTasks = hasPermission('tasks.update');
   const widgetStorageKey = `inbox_crm_dashboard_widgets_${currentUser?.id || 'default'}`;
@@ -68,7 +65,13 @@ export const Dashboard: React.FC = () => {
       const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(widgetStorageKey) : null;
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map((item: DashboardWidgetConfig) =>
+            item.id === 'support_marketing'
+              ? { ...item, label: 'Support SLA Health' }
+              : item
+          );
+        }
       }
     } catch {
       // Ignore storage errors
@@ -134,18 +137,15 @@ export const Dashboard: React.FC = () => {
         })
         .catch(() => {});
 
-      if (repRes.data?.supportMetrics || repRes.data?.marketingMetrics) {
-        if (repRes.data.supportMetrics) setSupportSummary(repRes.data.supportMetrics);
-        if (repRes.data.marketingMetrics) setMarketingSummary(repRes.data.marketingMetrics);
+      if (repRes.data?.supportMetrics) {
+        setSupportSummary(repRes.data.supportMetrics);
       } else {
-        void Promise.all([ticketsService.getSummary(), marketingService.getSummary()])
-          .then(([tktSum, mktSum]) => {
+        void ticketsService
+          .getSummary()
+          .then((tktSum) => {
             if (reqId !== requestIdRef.current) return;
             if (tktSum.success && tktSum.data && !Array.isArray(tktSum.data)) {
               setSupportSummary(tktSum.data);
-            }
-            if (mktSum.success && mktSum.data && !Array.isArray(mktSum.data)) {
-              setMarketingSummary(mktSum.data);
             }
           })
           .catch(() => {});
@@ -448,9 +448,7 @@ export const Dashboard: React.FC = () => {
               <DashboardPulseWidgets
                 key={w.id}
                 supportSummary={supportSummary}
-                marketingSummary={marketingSummary}
                 canViewTickets={canViewTickets}
-                canViewMarketing={canViewMarketing}
               />
             );
           }

@@ -860,7 +860,7 @@ export async function createCampaign(actor: any, body: any): Promise<StoreCampai
       title: `Campaign Launched: ${campaign.name}`,
       detail: `${campaign.channel} • ${campaign.audienceCount} contacts`,
       meta: campaign.segmentName || 'Marketing',
-      to: `/marketing?tab=campaigns&open=${encodeURIComponent(campaign.id)}`,
+      to: '/activities',
       severity: 'info',
     });
     void triggerMatchingWorkflows(orgId, 'campaign.launched', campaign, actor?.name);
@@ -1186,7 +1186,7 @@ export async function executeWorkflowRule(actor: any, workflowId: string, sample
     title: actionTitle,
     detail: actionDetail,
     meta: `Automation #${nextRunCount}`,
-    to: `/automation?open=${encodeURIComponent(wf.id)}`,
+    to: '/activities',
     severity: 'info',
   });
 

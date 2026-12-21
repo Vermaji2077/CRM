@@ -116,7 +116,7 @@ function normalizeNotificationDeepLink(rawTo: string | undefined, title: string,
       ''
     )
     .trim();
-  if (clean && ['/deals', '/leads', '/tasks', '/contacts', '/companies', '/tickets', '/automation', '/marketing', '/knowledge'].includes(to)) {
+  if (clean && ['/deals', '/leads', '/tasks', '/contacts', '/companies', '/tickets', '/knowledge'].includes(to)) {
     return `${to}?search=${encodeURIComponent(clean)}`;
   }
   return to;

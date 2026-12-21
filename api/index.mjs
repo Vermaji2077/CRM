@@ -5035,7 +5035,7 @@ function createSeedBundle() {
         organizationId: "org_inbox_01",
         title: "REST API Keys & Webhook Signature Verification",
         category: "Product Docs",
-        content: "Generate scoped API keys under Workflows & API -> API Keys & Webhooks and pass them via the X-API-Key header. Outbound webhooks include an HMAC secret preview (whsec_*) for verifying deal.stage_changed and ticket.sla_breached payloads.",
+        content: "Scoped API keys can be passed via the X-API-Key header for authorized integrations. Outbound webhooks include an HMAC secret preview (whsec_*) for verifying deal.stage_changed and ticket.sla_breached payloads.",
         tags: ["api", "webhooks", "security"],
         status: "Published",
         authorName: "Priya Menon",
@@ -5061,7 +5061,7 @@ function createSeedBundle() {
         organizationId: "org_inbox_01",
         title: "Role-Based Access Control (RBAC) Matrix Overview",
         category: "Security & Compliance",
-        content: "Inbox CRM enforces 7 RBAC roles: Super Admin (global multi-tenant control), Admin (organization governance), Manager (team monitoring & approvals), Sales (leads & pipeline), Support Executive (tickets, SLAs, escalations, KB), Marketing Executive (segments, campaigns, bulk import), and Viewer (read-only audit).",
+        content: "Inbox CRM enforces 7 RBAC roles: Super Admin (global multi-tenant control), Admin (organization governance), Manager (team monitoring & approvals), Sales (leads & pipeline), Support Executive (tickets, SLAs, escalations, KB), Marketing Executive (leads, contacts, reporting), and Viewer (read-only audit).",
         tags: ["rbac", "roles", "permissions", "compliance"],
         status: "Published",
         authorName: "Tejas Chauhan",
@@ -7133,7 +7133,7 @@ function normalizeNotificationDeepLink(rawTo, title, detail) {
     /^(?:Active Deal|Overdue Deal|New Deal|Deal Won|Stage Updated|Deal Marked Lost|New Task|New Ticket|Ticket Escalated|Ticket Resolved|High-Intent Lead|New Lead Captured|Lead Converted|Workflow Executed|Campaign Launched|KB Published):?\s*/i,
     ""
   ).trim();
-  if (clean && ["/deals", "/leads", "/tasks", "/contacts", "/companies", "/tickets", "/automation", "/marketing", "/knowledge"].includes(to)) {
+  if (clean && ["/deals", "/leads", "/tasks", "/contacts", "/companies", "/tickets", "/knowledge"].includes(to)) {
     return `${to}?search=${encodeURIComponent(clean)}`;
   }
   return to;
@@ -8342,7 +8342,7 @@ async function createCampaign(actor, body) {
       title: `Campaign Launched: ${campaign.name}`,
       detail: `${campaign.channel} \u2022 ${campaign.audienceCount} contacts`,
       meta: campaign.segmentName || "Marketing",
-      to: `/marketing?tab=campaigns&open=${encodeURIComponent(campaign.id)}`,
+      to: "/activities",
       severity: "info"
     });
     void triggerMatchingWorkflows(orgId, "campaign.launched", campaign, actor?.name);
@@ -8643,7 +8643,7 @@ async function executeWorkflowRule(actor, workflowId, samplePayload = {}) {
     title: actionTitle,
     detail: actionDetail,
     meta: `Automation #${nextRunCount}`,
-    to: `/automation?open=${encodeURIComponent(wf.id)}`,
+    to: "/activities",
     severity: "info"
   });
   void recordAuditLog({
