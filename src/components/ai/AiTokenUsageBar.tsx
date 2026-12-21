@@ -68,14 +68,21 @@ export const AiTokenUsageBar: React.FC<AiTokenUsageBarProps> = ({
   const userCostUsd = userDaily?.costTodayUsd ?? 0;
   const fxRate = quota.costSummary?.pricing.usdToInrRate ?? 84;
 
+  const isOrgPoolExhausted =
+    quota.tokensRemaining <= 0 ||
+    (typeof quota.dailyOrgTokensRemaining === 'number' && quota.dailyOrgTokensRemaining <= 0);
+
   const userStatus: AiTokenQuotaSummary['forecastStatus'] =
-    userRemaining <= 0
+    userRemaining <= 0 || isOrgPoolExhausted
       ? 'Limit Reached'
       : userPercent >= 90
       ? 'Critical'
       : userPercent >= 70
       ? 'Approaching Limit'
       : 'Healthy';
+
+  const statusDisplayLabel =
+    isOrgPoolExhausted && userRemaining > 0 ? 'Org Limit Reached' : userStatus;
 
   const styles = STATUS_STYLE_MAP[userStatus];
   const percentLabel = userUsed > 0 && userPercent === 0 ? '<0.1%' : `${userPercent}%`;
@@ -130,7 +137,7 @@ export const AiTokenUsageBar: React.FC<AiTokenUsageBarProps> = ({
             <div className="grid grid-cols-3 gap-2">
               <div>
                 <span className="text-[10px] text-slate-400 block">Status</span>
-                <span className={`font-semibold ${styles.text}`}>{userStatus}</span>
+                <span className={`font-semibold ${styles.text}`}>{statusDisplayLabel}</span>
               </div>
               <div>
                 <span className="text-[10px] text-slate-400 block">Msgs Today</span>
@@ -145,6 +152,12 @@ export const AiTokenUsageBar: React.FC<AiTokenUsageBarProps> = ({
                 </span>
               </div>
             </div>
+
+            {isOrgPoolExhausted && userRemaining > 0 && (
+              <p className="text-[10px] text-rose-600 dark:text-rose-400 leading-relaxed">
+                Your personal allowance has tokens left, but the organization&apos;s shared AI budget is exhausted. Ask an Admin to raise or reset it.
+              </p>
+            )}
 
             {quota.lastRequestUsage && quota.lastRequestUsage.totalTokens > 0 && (
               <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
@@ -225,7 +238,7 @@ export const AiTokenUsageBar: React.FC<AiTokenUsageBarProps> = ({
         <div className="flex items-center gap-2.5 shrink-0">
           <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${styles.text}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${styles.dot}`} aria-hidden="true" />
-            {userStatus}
+            {statusDisplayLabel}
           </span>
           {canManageLimit && onManageLimits && (
             <button
@@ -246,6 +259,11 @@ export const AiTokenUsageBar: React.FC<AiTokenUsageBarProps> = ({
           style={{ width: `${barWidth}%` }}
         />
       </div>
+      {isOrgPoolExhausted && userRemaining > 0 && (
+        <p className="text-[11px] text-rose-600 dark:text-rose-400">
+          Your personal daily allowance still has {userRemaining.toLocaleString()} tokens left, but the organization&apos;s shared AI limit has been reached.
+        </p>
+      )}
     </div>
   );
 };

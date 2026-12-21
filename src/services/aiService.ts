@@ -17,6 +17,7 @@ import { getLoadedMockDb, loadMockDb } from '../utils/mockLoader';
 import {
   ApiResponse,
   API_BASE_URL,
+  getActiveOrganizationId,
   getAuthHeaders,
   simulateNetworkLatency,
 } from './api';
@@ -58,30 +59,86 @@ import {
 
 export type AiClientContext = CrmAiContextSnapshot;
 
-const offlineTokenLedger = createInitialTokenLedger();
+const offlineTokenLedgers = new Map<string, ReturnType<typeof createInitialTokenLedger>>();
+
+function getOfflineActorKey(): { key: string; userId: string; userName: string } {
+  const orgId = getActiveOrganizationId();
+  let userId = 'guest';
+  let userName = 'User';
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const raw = localStorage.getItem('inbox_current_user_v2');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.id) userId = String(parsed.id);
+        if (parsed?.name) userName = String(parsed.name);
+      }
+    }
+  } catch {
+    // Ignore storage restriction
+  }
+  return { key: `${orgId}:${userId}`, userId, userName };
+}
+
+function getOfflineTokenLedger() {
+  const { key } = getOfflineActorKey();
+  let ledger = offlineTokenLedgers.get(key);
+  if (!ledger) {
+    ledger = createInitialTokenLedger();
+    offlineTokenLedgers.set(key, ledger);
+  }
+  return ledger;
+}
+
+function buildOfflineQuotaSummary() {
+  const ledger = getOfflineTokenLedger();
+  const { userId, userName } = getOfflineActorKey();
+  const base = computeTokenQuotaSummary(ledger);
+  const dailyLimit = base.dailyUserLimit ?? 10_000;
+  const usedToday = Math.min(dailyLimit, base.dailyOrgTokensUsed ?? base.tokensUsed);
+  const remainingToday = Math.max(0, dailyLimit - usedToday);
+  return {
+    ...base,
+    currentUserDaily: {
+      userId,
+      userName,
+      dailyLimit,
+      tokensUsedToday: usedToday,
+      tokensRemainingToday: remainingToday,
+      usagePercent: Math.min(100, Math.round((usedToday / Math.max(1, dailyLimit)) * 1000) / 10),
+      requestsToday: base.dailyOrgRequests ?? base.requestCount,
+      costTodayUsd: base.costSummary?.dailyCostUsd ?? 0,
+      hasCustomLimit: false,
+    },
+  };
+}
 
 function attachOfflineTokenMetrics(promptText: string, msg: AiChatMessage): AiChatMessage {
+  const ledger = getOfflineTokenLedger();
   const usage = buildTokenUsageMetrics(promptText, msg.text);
-  offlineTokenLedger.promptTokensUsed += usage.promptTokens;
-  offlineTokenLedger.completionTokensUsed += usage.completionTokens;
-  offlineTokenLedger.requestCount += 1;
-  offlineTokenLedger.lastRequestUsage = usage;
+  ledger.promptTokensUsed += usage.promptTokens;
+  ledger.completionTokensUsed += usage.completionTokens;
+  ledger.dailyPromptTokensUsed = (ledger.dailyPromptTokensUsed || 0) + usage.promptTokens;
+  ledger.dailyCompletionTokensUsed = (ledger.dailyCompletionTokensUsed || 0) + usage.completionTokens;
+  ledger.requestCount += 1;
+  ledger.dailyRequestCount = (ledger.dailyRequestCount || 0) + 1;
+  ledger.lastRequestUsage = usage;
   return {
     ...msg,
     tokenUsage: usage,
-    tokenQuota: computeTokenQuotaSummary(offlineTokenLedger),
+    tokenQuota: buildOfflineQuotaSummary(),
   };
 }
 
 function buildOfflineLimitGuardMessage(timestamp: string): AiChatMessage | null {
-  const summary = computeTokenQuotaSummary(offlineTokenLedger);
-  if (summary.tokensRemaining > 0) return null;
+  const summary = buildOfflineQuotaSummary();
+  if (summary.currentUserDaily.tokensRemainingToday > 0 && summary.tokensRemaining > 0) return null;
   return {
     id: `ai_limit_${Date.now()}`,
     sender: 'assistant',
     provider: 'crm-token-limit-guard',
     timestamp,
-    text: `### Chatbot Token Limit Reached\n\nWorkspace usage has reached **${summary.tokensUsed.toLocaleString()} / ${summary.tokenLimit.toLocaleString()}** tokens (**0** remaining for this ${summary.resetPeriodLabel}).`,
+    text: `### Daily AI Limit Reached\n\nYou have used **${summary.currentUserDaily.tokensUsedToday.toLocaleString()} / ${summary.currentUserDaily.dailyLimit.toLocaleString()}** tokens today (**0** remaining).`,
     tokenUsage: { promptTokens: 0, completionTokens: 0, totalTokens: 0, isEstimated: true },
     tokenQuota: summary,
   };
@@ -837,7 +894,7 @@ export const aiService = {
     }
     return simulateNetworkLatency({
       success: true,
-      data: computeTokenQuotaSummary(offlineTokenLedger),
+      data: buildOfflineQuotaSummary(),
     });
   },
 
@@ -866,7 +923,7 @@ export const aiService = {
     }
     return simulateNetworkLatency({
       success: true,
-      data: { ...computeTokenQuotaSummary(offlineTokenLedger), userUsage: [] },
+      data: { ...buildOfflineQuotaSummary(), userUsage: [] },
     });
   },
 
@@ -911,6 +968,7 @@ export const aiService = {
       }
       // Fall back to offline token ledger update when server unreachable
     }
+    const offlineTokenLedger = getOfflineTokenLedger();
     if (typeof options.tokenLimit === 'number' && Number.isFinite(options.tokenLimit)) {
       offlineTokenLedger.tokenLimit = Math.max(
         100,
@@ -952,7 +1010,7 @@ export const aiService = {
     }
     return simulateNetworkLatency({
       success: true,
-      data: computeTokenQuotaSummary(offlineTokenLedger),
+      data: buildOfflineQuotaSummary(),
     });
   },
 

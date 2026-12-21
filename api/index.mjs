@@ -16758,8 +16758,9 @@ var IS_SERVERLESS5 = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
 var DATA_DIR6 = process.env.NODE_ENV === "test" || IS_SERVERLESS5 ? path7.join(os7.tmpdir(), "inbox-crm-data") : path7.resolve(__dirname7, "../data");
 var FALLBACK_FILE2 = path7.join(DATA_DIR6, "ai-token-usage.json");
 var tableReadyPromise = null;
-var loadedOrgs = /* @__PURE__ */ new Set();
+var loadedOrgs = /* @__PURE__ */ new Map();
 var loadPromises = /* @__PURE__ */ new Map();
+var DB_REFRESH_TTL_MS = 2e3;
 var orgTokenStores = /* @__PURE__ */ new Map();
 function serializeStore(store) {
   const userRecords = {};
@@ -16858,7 +16859,10 @@ async function saveOrgTokenStoreNow(orgId) {
 }
 async function ensureOrgTokenStoreLoaded(orgId) {
   const key = normalizeOrgKey(orgId);
-  if (loadedOrgs.has(key) && (!isDbConnected() || orgTokenStores.has(key))) {
+  const lastLoadedAt = loadedOrgs.get(key) || 0;
+  const dbActive = isDbConnected();
+  const isFresh = lastLoadedAt > 0 && (!dbActive || Date.now() - lastLoadedAt < DB_REFRESH_TTL_MS);
+  if (isFresh && (!dbActive || orgTokenStores.has(key))) {
     const existing = orgTokenStores.get(key);
     if (existing) rolloverDayIfNeeded(existing);
     return;
@@ -16883,7 +16887,7 @@ async function ensureOrgTokenStoreLoaded(orgId) {
       } catch {
       }
     }
-    if (!hydrated) {
+    if (!hydrated && lastLoadedAt === 0) {
       const fileData = loadFallbackFileAll();
       if (fileData[key]) {
         hydrated = hydrateStoreFromSerialized(fileData[key]);
@@ -16894,7 +16898,7 @@ async function ensureOrgTokenStoreLoaded(orgId) {
     } else if (!orgTokenStores.has(key)) {
       getOrCreateStore(key);
     }
-    loadedOrgs.add(key);
+    loadedOrgs.set(key, Date.now());
   })().finally(() => {
     loadPromises.delete(key);
   });
@@ -17086,10 +17090,11 @@ function hasRemainingTokenQuota(orgId, actor, minRequiredTokens = 1) {
   }
   return { allowed: true, requiredTokens, summary };
 }
-function estimateRequiredMessageTokens(promptText, orgId, minCompletionReserve = 220) {
+function estimateRequiredMessageTokens(promptText, orgId, minCompletionReserve = 220, actor) {
   const store = getOrCreateStore(orgId);
   const promptEst = buildTokenUsageMetrics(promptText, "").promptTokens;
-  const avgTokens = store.ledger.requestCount > 0 ? Math.round((store.ledger.promptTokensUsed + store.ledger.completionTokensUsed) / store.ledger.requestCount) : 0;
+  const userRec = actor?.id ? store.userRecords.get(actor.id) : void 0;
+  const avgTokens = userRec && userRec.totalRequests > 0 ? Math.round((userRec.totalPromptTokens + userRec.totalCompletionTokens) / userRec.totalRequests) : store.ledger.requestCount > 0 && !actor?.id ? Math.round((store.ledger.promptTokensUsed + store.ledger.completionTokensUsed) / store.ledger.requestCount) : 0;
   const completionReserve = Math.max(minCompletionReserve, Math.min(800, avgTokens));
   return Math.max(minCompletionReserve, promptEst + completionReserve);
 }
@@ -20321,24 +20326,32 @@ You have **${remaining.toLocaleString()}** tokens left today (out of **${summary
 - To avoid cutting off mid-message, this response was not sent. Wait until UTC midnight reset or ask an **Admin** / **Super Admin** to increase your limit in **System Control \u2192 AI Limits & Cost**.`;
   } else if (reason === "org_daily") {
     const remaining = summary.dailyOrgTokensRemaining ?? 0;
+    const personalLeft = summary.currentUserDaily?.tokensRemainingToday;
+    const personalNote = typeof personalLeft === "number" && personalLeft > 0 ? `
+
+Your personal daily allowance still has **${personalLeft.toLocaleString()}** tokens remaining, but the **shared organization daily limit** has been exhausted.` : "";
     text = remaining <= 0 ? `### Daily Organization AI Limit Reached
 
-Your organization has reached its daily AI allowance until UTC midnight reset.
+Your organization has reached its shared daily AI allowance until UTC midnight reset.${personalNote}
 
 - An **Admin** or **Super Admin** can raise or reset the daily limit under **System Control \u2192 AI Limits & Cost**.` : `### Insufficient Organization Tokens for This Reply
 
-Remaining organization tokens today are too low to complete this response (~**${requiredTokens.toLocaleString()}** tokens needed), so it was blocked before starting.
+Remaining organization tokens today (**${remaining.toLocaleString()}**) are too low to complete this response (~**${requiredTokens.toLocaleString()}** tokens needed), so it was blocked before starting.${personalNote}
 
 - An **Admin** or **Super Admin** can raise the daily limit in **System Control \u2192 AI Limits & Cost**.`;
   } else {
     const remaining = summary.tokensRemaining;
+    const personalLeft = summary.currentUserDaily?.tokensRemainingToday;
+    const personalNote = typeof personalLeft === "number" && personalLeft > 0 ? `
+
+Your personal daily allowance still has **${personalLeft.toLocaleString()}** tokens remaining, but the **shared organization cycle limit** has been exhausted.` : "";
     text = remaining <= 0 ? `### Chatbot Token Limit Reached
 
-Workspace usage has reached the configured cycle limit.
+Workspace usage has reached the configured shared cycle limit.${personalNote}
 
 - An **Admin** or **Super Admin** can raise or reset the limit under **System Control \u2192 AI Limits & Cost**.` : `### Insufficient Tokens to Complete This Reply
 
-Remaining cycle tokens (**${remaining.toLocaleString()}**) are below the estimated **${requiredTokens.toLocaleString()}** tokens needed, so the message was not sent.
+Remaining cycle tokens (**${remaining.toLocaleString()}**) are below the estimated **${requiredTokens.toLocaleString()}** tokens needed, so the message was not sent.${personalNote}
 
 - An **Admin** or **Super Admin** can raise the limit under **System Control \u2192 AI Limits & Cost**.`;
   }
@@ -20381,7 +20394,7 @@ function attachTokenMetrics(orgId, promptText, payload, providerUsage, actor) {
 }
 async function runChatCopilot(req, prompt) {
   await ensureOrgTokenStoreLoaded(req.user?.organizationId);
-  const requiredReserve = estimateRequiredMessageTokens(prompt, req.user?.organizationId, 200);
+  const requiredReserve = estimateRequiredMessageTokens(prompt, req.user?.organizationId, 200, req.user);
   const blockedQuota = buildTokenLimitBlockedPayload(
     req.user?.organizationId,
     "ai",
@@ -20578,7 +20591,8 @@ async function runDraftEmailCopilot(req) {
   const draftReserve = estimateRequiredMessageTokens(
     String(req.body?.prompt || req.body?.context || "draft email"),
     req.user?.organizationId,
-    300
+    300,
+    req.user
   );
   const blockedQuota = buildTokenLimitBlockedPayload(
     req.user?.organizationId,
@@ -20666,7 +20680,7 @@ ${text}`, "draft-email"),
 }
 async function runPipelineAuditCopilot(req) {
   await ensureOrgTokenStoreLoaded(req.user?.organizationId);
-  const auditReserve = estimateRequiredMessageTokens("pipeline audit", req.user?.organizationId, 400);
+  const auditReserve = estimateRequiredMessageTokens("pipeline audit", req.user?.organizationId, 400, req.user);
   const blockedQuota = buildTokenLimitBlockedPayload(
     req.user?.organizationId,
     "ai_audit",
@@ -20708,7 +20722,7 @@ async function runPipelineAuditCopilot(req) {
 }
 async function runRiskAnalysisCopilot(req) {
   await ensureOrgTokenStoreLoaded(req.user?.organizationId);
-  const riskReserve = estimateRequiredMessageTokens("risk analysis", req.user?.organizationId, 400);
+  const riskReserve = estimateRequiredMessageTokens("risk analysis", req.user?.organizationId, 400, req.user);
   const blockedQuota = buildTokenLimitBlockedPayload(
     req.user?.organizationId,
     "ai_risk",
@@ -20883,7 +20897,8 @@ async function runAnalyzeDocumentCopilot(req) {
   const docReserve = estimateRequiredMessageTokens(
     String(req.body?.prompt || req.body?.fileName || "analyze document"),
     req.user?.organizationId,
-    350
+    350,
+    req.user
   );
   const blockedQuota = buildTokenLimitBlockedPayload(
     req.user?.organizationId,
@@ -21172,7 +21187,8 @@ async function runKnowledgeBaseAssistantCopilot(req) {
   const kbReserve = estimateRequiredMessageTokens(
     String(req.body?.question || req.body?.prompt || "knowledge base"),
     req.user?.organizationId,
-    300
+    300,
+    req.user
   );
   const blockedQuota = buildTokenLimitBlockedPayload(
     req.user?.organizationId,
@@ -21268,6 +21284,9 @@ router9.post(
       throw new AppError(400, "Prompt is required.");
     }
     const data = await runChatCopilot(req, prompt);
+    if (data?.provider !== "crm-token-limit-guard") {
+      await saveOrgTokenStoreNow(req.user?.organizationId);
+    }
     res.json({ success: true, data });
   })
 );
@@ -21276,6 +21295,9 @@ router9.post(
   requireRole("Super Admin", "Admin", "Manager", "Sales", "Support Executive", "Marketing Executive"),
   asyncHandler(async (req, res) => {
     const data = await runDraftEmailCopilot(req);
+    if (data?.provider !== "crm-token-limit-guard") {
+      await saveOrgTokenStoreNow(req.user?.organizationId);
+    }
     res.json({ success: true, data });
   })
 );
@@ -21283,6 +21305,9 @@ router9.post(
   "/pipeline-audit",
   asyncHandler(async (req, res) => {
     const data = await runPipelineAuditCopilot(req);
+    if (data?.provider !== "crm-token-limit-guard") {
+      await saveOrgTokenStoreNow(req.user?.organizationId);
+    }
     res.json({ success: true, data });
   })
 );
@@ -21290,6 +21315,9 @@ router9.post(
   "/risk-analysis",
   asyncHandler(async (req, res) => {
     const data = await runRiskAnalysisCopilot(req);
+    if (data?.provider !== "crm-token-limit-guard") {
+      await saveOrgTokenStoreNow(req.user?.organizationId);
+    }
     res.json({ success: true, data });
   })
 );
@@ -21302,6 +21330,9 @@ router9.post(
       throw new AppError(400, "An uploaded document or image payload with fileName is required.");
     }
     const data = await runAnalyzeDocumentCopilot(req);
+    if (data?.provider !== "crm-token-limit-guard") {
+      await saveOrgTokenStoreNow(req.user?.organizationId);
+    }
     res.json({ success: true, data });
   })
 );
@@ -21340,6 +21371,9 @@ router9.post(
   "/churn-prediction",
   asyncHandler(async (req, res) => {
     const data = await runChurnPredictionCopilot(req);
+    if (data?.provider !== "crm-token-limit-guard") {
+      await saveOrgTokenStoreNow(req.user?.organizationId);
+    }
     res.json({ success: true, data });
   })
 );
@@ -21474,6 +21508,9 @@ router9.post(
       throw new AppError(400, "Question is required for Knowledge Base Assistant.");
     }
     const data = await runKnowledgeBaseAssistantCopilot(req);
+    if (data?.provider !== "crm-token-limit-guard") {
+      await saveOrgTokenStoreNow(req.user?.organizationId);
+    }
     res.json({ success: true, data });
   })
 );

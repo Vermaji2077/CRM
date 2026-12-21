@@ -379,4 +379,68 @@ describe('Enterprise CRM Modules (Support, Marketing, Automation, KB & AI)', () 
     expect(restoreRes.status).toBe(200);
     expect(restoreRes.body.data.tokensRemaining).toBe(100000);
   });
+
+  it('keeps Admin personal daily exhaustion isolated from Sales and explains shared org exhaustion clearly', async () => {
+    const adminMe = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${superAdminToken}`);
+    const adminId = adminMe.body.data.id;
+
+    // Reset usage, give generous org limits, cap ONLY Admin's personal daily limit to 100
+    await request(app)
+      .put('/api/ai/token-usage/limit')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({
+        tokenLimit: 500000,
+        dailyOrgLimit: 50000,
+        dailyUserLimit: 10000,
+        targetUserId: adminId,
+        userDailyLimit: 100,
+        resetUsage: true,
+      });
+
+    // Admin is blocked by Admin's personal daily limit
+    const adminBlocked = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({ prompt: 'Show hot leads summary' });
+    expect(adminBlocked.status).toBe(200);
+    expect(adminBlocked.body.data.provider).toBe('crm-token-limit-guard');
+
+    // Switching to Sales MUST still work because Sales has its own personal allowance and org pool has room
+    const salesAllowed = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${salesToken}`)
+      .send({ prompt: 'Show hot leads summary' });
+    expect(salesAllowed.status).toBe(200);
+    expect(salesAllowed.body.data.provider).not.toBe('crm-token-limit-guard');
+
+    // Now lower the SHARED org daily limit below usage -> Sales gets a clear explanation
+    await request(app)
+      .put('/api/ai/token-usage/limit')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({
+        dailyOrgLimit: 100,
+        targetUserId: adminId,
+        userDailyLimit: null,
+      });
+
+    const salesOrgBlocked = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${salesToken}`)
+      .send({ prompt: 'Show hot leads summary' });
+    expect(salesOrgBlocked.status).toBe(200);
+    expect(salesOrgBlocked.body.data.provider).toBe('crm-token-limit-guard');
+    expect(salesOrgBlocked.body.data.text).toContain('personal daily allowance still has');
+    expect(salesOrgBlocked.body.data.text).toContain('shared organization daily limit');
+
+    // Restore clean defaults
+    await request(app)
+      .put('/api/ai/token-usage/limit')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({
+        tokenLimit: 500000,
+        dailyOrgLimit: 50000,
+        dailyUserLimit: 10000,
+        resetUsage: true,
+      });
+  });
 });

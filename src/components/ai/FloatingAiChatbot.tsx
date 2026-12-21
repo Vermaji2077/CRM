@@ -140,6 +140,7 @@ export const FloatingAiChatbot: React.FC = () => {
     if (lastScopeKeyRef.current !== sessionScopeKey) {
       lastScopeKeyRef.current = sessionScopeKey;
       setIsTyping(false);
+      setTokenQuota(null);
       if (!currentUser) {
         setIsOpen(false);
       }
@@ -153,6 +154,7 @@ export const FloatingAiChatbot: React.FC = () => {
   useEffect(() => {
     if (!isOpen || !currentUser?.id) return;
     let cancelled = false;
+    setTokenQuota(null);
     const refreshQuota = () => {
       aiService
         .getTokenUsage()

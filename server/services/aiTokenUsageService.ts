@@ -36,8 +36,9 @@ const DATA_DIR =
 const FALLBACK_FILE = path.join(DATA_DIR, 'ai-token-usage.json');
 
 let tableReadyPromise: Promise<boolean> | null = null;
-const loadedOrgs = new Set<string>();
+const loadedOrgs = new Map<string, number>();
 const loadPromises = new Map<string, Promise<void>>();
+const DB_REFRESH_TTL_MS = 2_000;
 
 interface UserTokenRecord {
   userId: string;
@@ -192,7 +193,10 @@ export async function saveOrgTokenStoreNow(orgId?: string): Promise<void> {
 
 export async function ensureOrgTokenStoreLoaded(orgId?: string): Promise<void> {
   const key = normalizeOrgKey(orgId);
-  if (loadedOrgs.has(key) && (!isDbConnected() || orgTokenStores.has(key))) {
+  const lastLoadedAt = loadedOrgs.get(key) || 0;
+  const dbActive = isDbConnected();
+  const isFresh = lastLoadedAt > 0 && (!dbActive || Date.now() - lastLoadedAt < DB_REFRESH_TTL_MS);
+  if (isFresh && (!dbActive || orgTokenStores.has(key))) {
     const existing = orgTokenStores.get(key);
     if (existing) rolloverDayIfNeeded(existing);
     return;
@@ -224,7 +228,7 @@ export async function ensureOrgTokenStoreLoaded(orgId?: string): Promise<void> {
       }
     }
 
-    if (!hydrated) {
+    if (!hydrated && lastLoadedAt === 0) {
       const fileData = loadFallbackFileAll();
       if (fileData[key]) {
         hydrated = hydrateStoreFromSerialized(fileData[key]);
@@ -236,7 +240,7 @@ export async function ensureOrgTokenStoreLoaded(orgId?: string): Promise<void> {
     } else if (!orgTokenStores.has(key)) {
       getOrCreateStore(key);
     }
-    loadedOrgs.add(key);
+    loadedOrgs.set(key, Date.now());
   })().finally(() => {
     loadPromises.delete(key);
   });
@@ -493,12 +497,16 @@ export function hasRemainingTokenQuota(
 export function estimateRequiredMessageTokens(
   promptText: string,
   orgId?: string,
-  minCompletionReserve: number = 220
+  minCompletionReserve: number = 220,
+  actor?: TokenActorInfo
 ): number {
   const store = getOrCreateStore(orgId);
   const promptEst = buildTokenUsageMetrics(promptText, '').promptTokens;
+  const userRec = actor?.id ? store.userRecords.get(actor.id) : undefined;
   const avgTokens =
-    store.ledger.requestCount > 0
+    userRec && userRec.totalRequests > 0
+      ? Math.round((userRec.totalPromptTokens + userRec.totalCompletionTokens) / userRec.totalRequests)
+      : store.ledger.requestCount > 0 && !actor?.id
       ? Math.round((store.ledger.promptTokensUsed + store.ledger.completionTokensUsed) / store.ledger.requestCount)
       : 0;
   const completionReserve = Math.max(minCompletionReserve, Math.min(800, avgTokens));

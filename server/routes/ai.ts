@@ -66,6 +66,9 @@ router.post(
       throw new AppError(400, 'Prompt is required.');
     }
     const data = await runChatCopilot(req, prompt);
+    if (data?.provider !== 'crm-token-limit-guard') {
+      await saveOrgTokenStoreNow(req.user?.organizationId);
+    }
     res.json({ success: true, data });
   })
 );
@@ -75,6 +78,9 @@ router.post(
   requireRole('Super Admin', 'Admin', 'Manager', 'Sales', 'Support Executive', 'Marketing Executive'),
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const data = await runDraftEmailCopilot(req);
+    if (data?.provider !== 'crm-token-limit-guard') {
+      await saveOrgTokenStoreNow(req.user?.organizationId);
+    }
     res.json({ success: true, data });
   })
 );
@@ -83,6 +89,9 @@ router.post(
   '/pipeline-audit',
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const data = await runPipelineAuditCopilot(req);
+    if (data?.provider !== 'crm-token-limit-guard') {
+      await saveOrgTokenStoreNow(req.user?.organizationId);
+    }
     res.json({ success: true, data });
   })
 );
@@ -91,6 +100,9 @@ router.post(
   '/risk-analysis',
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const data = await runRiskAnalysisCopilot(req);
+    if (data?.provider !== 'crm-token-limit-guard') {
+      await saveOrgTokenStoreNow(req.user?.organizationId);
+    }
     res.json({ success: true, data });
   })
 );
@@ -104,6 +116,9 @@ router.post(
       throw new AppError(400, 'An uploaded document or image payload with fileName is required.');
     }
     const data = await runAnalyzeDocumentCopilot(req);
+    if (data?.provider !== 'crm-token-limit-guard') {
+      await saveOrgTokenStoreNow(req.user?.organizationId);
+    }
     res.json({ success: true, data });
   })
 );
@@ -146,6 +161,9 @@ router.post(
   '/churn-prediction',
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const data = await runChurnPredictionCopilot(req);
+    if (data?.provider !== 'crm-token-limit-guard') {
+      await saveOrgTokenStoreNow(req.user?.organizationId);
+    }
     res.json({ success: true, data });
   })
 );
@@ -300,6 +318,9 @@ router.post(
       throw new AppError(400, 'Question is required for Knowledge Base Assistant.');
     }
     const data = await runKnowledgeBaseAssistantCopilot(req);
+    if (data?.provider !== 'crm-token-limit-guard') {
+      await saveOrgTokenStoreNow(req.user?.organizationId);
+    }
     res.json({ success: true, data });
   })
 );

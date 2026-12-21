@@ -123,6 +123,7 @@ export const AiAssistant: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false;
+    setTokenQuota(null);
     const refreshQuota = () => {
       aiService
         .getTokenUsage()

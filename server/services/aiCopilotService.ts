@@ -1232,16 +1232,26 @@ function buildQuotaGuardMessage(
         : `### Not Enough Tokens Remaining\n\nYou have **${remaining.toLocaleString()}** tokens left today (out of **${summary.currentUserDaily.dailyLimit.toLocaleString()}**), which is not enough to complete this reply (~**${requiredTokens.toLocaleString()}** tokens needed).\n\n- To avoid cutting off mid-message, this response was not sent. Wait until UTC midnight reset or ask an **Admin** / **Super Admin** to increase your limit in **System Control → AI Limits & Cost**.`;
   } else if (reason === 'org_daily') {
     const remaining = summary.dailyOrgTokensRemaining ?? 0;
+    const personalLeft = summary.currentUserDaily?.tokensRemainingToday;
+    const personalNote =
+      typeof personalLeft === 'number' && personalLeft > 0
+        ? `\n\nYour personal daily allowance still has **${personalLeft.toLocaleString()}** tokens remaining, but the **shared organization daily limit** has been exhausted.`
+        : '';
     text =
       remaining <= 0
-        ? `### Daily Organization AI Limit Reached\n\nYour organization has reached its daily AI allowance until UTC midnight reset.\n\n- An **Admin** or **Super Admin** can raise or reset the daily limit under **System Control → AI Limits & Cost**.`
-        : `### Insufficient Organization Tokens for This Reply\n\nRemaining organization tokens today are too low to complete this response (~**${requiredTokens.toLocaleString()}** tokens needed), so it was blocked before starting.\n\n- An **Admin** or **Super Admin** can raise the daily limit in **System Control → AI Limits & Cost**.`;
+        ? `### Daily Organization AI Limit Reached\n\nYour organization has reached its shared daily AI allowance until UTC midnight reset.${personalNote}\n\n- An **Admin** or **Super Admin** can raise or reset the daily limit under **System Control → AI Limits & Cost**.`
+        : `### Insufficient Organization Tokens for This Reply\n\nRemaining organization tokens today (**${remaining.toLocaleString()}**) are too low to complete this response (~**${requiredTokens.toLocaleString()}** tokens needed), so it was blocked before starting.${personalNote}\n\n- An **Admin** or **Super Admin** can raise the daily limit in **System Control → AI Limits & Cost**.`;
   } else {
     const remaining = summary.tokensRemaining;
+    const personalLeft = summary.currentUserDaily?.tokensRemainingToday;
+    const personalNote =
+      typeof personalLeft === 'number' && personalLeft > 0
+        ? `\n\nYour personal daily allowance still has **${personalLeft.toLocaleString()}** tokens remaining, but the **shared organization cycle limit** has been exhausted.`
+        : '';
     text =
       remaining <= 0
-        ? `### Chatbot Token Limit Reached\n\nWorkspace usage has reached the configured cycle limit.\n\n- An **Admin** or **Super Admin** can raise or reset the limit under **System Control → AI Limits & Cost**.`
-        : `### Insufficient Tokens to Complete This Reply\n\nRemaining cycle tokens (**${remaining.toLocaleString()}**) are below the estimated **${requiredTokens.toLocaleString()}** tokens needed, so the message was not sent.\n\n- An **Admin** or **Super Admin** can raise the limit under **System Control → AI Limits & Cost**.`;
+        ? `### Chatbot Token Limit Reached\n\nWorkspace usage has reached the configured shared cycle limit.${personalNote}\n\n- An **Admin** or **Super Admin** can raise or reset the limit under **System Control → AI Limits & Cost**.`
+        : `### Insufficient Tokens to Complete This Reply\n\nRemaining cycle tokens (**${remaining.toLocaleString()}**) are below the estimated **${requiredTokens.toLocaleString()}** tokens needed, so the message was not sent.${personalNote}\n\n- An **Admin** or **Super Admin** can raise the limit under **System Control → AI Limits & Cost**.`;
   }
   return {
     ...buildAiMessagePayload(idPrefix, text, 'crm-token-limit-guard', [], []),
@@ -1297,7 +1307,7 @@ function attachTokenMetrics<T extends { text: string }>(
 
 export async function runChatCopilot(req: AuthenticatedRequest, prompt: string) {
   await ensureOrgTokenStoreLoaded(req.user?.organizationId);
-  const requiredReserve = estimateRequiredMessageTokens(prompt, req.user?.organizationId, 200);
+  const requiredReserve = estimateRequiredMessageTokens(prompt, req.user?.organizationId, 200, req.user);
   const blockedQuota = buildTokenLimitBlockedPayload(
     req.user?.organizationId,
     'ai',
@@ -1524,7 +1534,8 @@ export async function runDraftEmailCopilot(req: AuthenticatedRequest) {
   const draftReserve = estimateRequiredMessageTokens(
     String(req.body?.prompt || req.body?.context || 'draft email'),
     req.user?.organizationId,
-    300
+    300,
+    req.user
   );
   const blockedQuota = buildTokenLimitBlockedPayload(
     req.user?.organizationId,
@@ -1638,7 +1649,7 @@ export async function runDraftEmailCopilot(req: AuthenticatedRequest) {
 
 export async function runPipelineAuditCopilot(req: AuthenticatedRequest) {
   await ensureOrgTokenStoreLoaded(req.user?.organizationId);
-  const auditReserve = estimateRequiredMessageTokens('pipeline audit', req.user?.organizationId, 400);
+  const auditReserve = estimateRequiredMessageTokens('pipeline audit', req.user?.organizationId, 400, req.user);
   const blockedQuota = buildTokenLimitBlockedPayload(
     req.user?.organizationId,
     'ai_audit',
@@ -1684,7 +1695,7 @@ export async function runPipelineAuditCopilot(req: AuthenticatedRequest) {
 
 export async function runRiskAnalysisCopilot(req: AuthenticatedRequest) {
   await ensureOrgTokenStoreLoaded(req.user?.organizationId);
-  const riskReserve = estimateRequiredMessageTokens('risk analysis', req.user?.organizationId, 400);
+  const riskReserve = estimateRequiredMessageTokens('risk analysis', req.user?.organizationId, 400, req.user);
   const blockedQuota = buildTokenLimitBlockedPayload(
     req.user?.organizationId,
     'ai_risk',
@@ -1887,7 +1898,8 @@ export async function runAnalyzeDocumentCopilot(req: AuthenticatedRequest) {
   const docReserve = estimateRequiredMessageTokens(
     String(req.body?.prompt || req.body?.fileName || 'analyze document'),
     req.user?.organizationId,
-    350
+    350,
+    req.user
   );
   const blockedQuota = buildTokenLimitBlockedPayload(
     req.user?.organizationId,
@@ -2220,7 +2232,8 @@ export async function runKnowledgeBaseAssistantCopilot(req: AuthenticatedRequest
   const kbReserve = estimateRequiredMessageTokens(
     String(req.body?.question || req.body?.prompt || 'knowledge base'),
     req.user?.organizationId,
-    300
+    300,
+    req.user
   );
   const blockedQuota = buildTokenLimitBlockedPayload(
     req.user?.organizationId,
