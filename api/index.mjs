@@ -16602,8 +16602,52 @@ var DEFAULT_AI_TOKEN_PRICING = {
   usdToInrRate: 84
 };
 var CYCLE_DAYS = 30;
+var DEFAULT_ORG_TIMEZONE = "Asia/Kolkata";
 function getUtcDayKey(nowMs = Date.now()) {
   return new Date(nowMs).toISOString().slice(0, 10);
+}
+function resolveSafeTimeZone(timeZone) {
+  const candidate = String(timeZone || DEFAULT_ORG_TIMEZONE).trim();
+  if (!candidate) return "UTC";
+  try {
+    new Intl.DateTimeFormat("en-CA", { timeZone: candidate });
+    return candidate;
+  } catch {
+    return "UTC";
+  }
+}
+function getDayKeyForTimezone(nowMs = Date.now(), timeZone = DEFAULT_ORG_TIMEZONE) {
+  const safeTz = resolveSafeTimeZone(timeZone);
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: safeTz,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date(nowMs));
+    const year = parts.find((p) => p.type === "year")?.value;
+    const month = parts.find((p) => p.type === "month")?.value;
+    const day = parts.find((p) => p.type === "day")?.value;
+    if (year && month && day) {
+      return `${year}-${month}-${day}`;
+    }
+  } catch {
+  }
+  return getUtcDayKey(nowMs);
+}
+function isValidDayKey(value) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+function shiftDayKey(dayKey, deltaDays) {
+  if (!isValidDayKey(dayKey)) {
+    return getUtcDayKey(Date.now() + deltaDays * 864e5);
+  }
+  const [y, m, d] = dayKey.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+  return dt.toISOString().slice(0, 10);
 }
 function calculateTokenCostUsd(promptTokens, completionTokens, pricing = DEFAULT_AI_TOKEN_PRICING) {
   const safePrompt = Math.max(0, promptTokens);
@@ -16657,7 +16701,7 @@ function createInitialTokenLedger(tokenLimit = DEFAULT_CHATBOT_TOKEN_LIMIT, nowM
     pricing: { ...DEFAULT_AI_TOKEN_PRICING }
   };
 }
-function computeTokenQuotaSummary(state2, nowMs = Date.now()) {
+function computeTokenQuotaSummary(state2, nowMs = Date.now(), timeZone) {
   const tokenLimit = Math.max(100, Math.round(state2.tokenLimit));
   const promptTokensUsed = Math.max(0, Math.round(state2.promptTokensUsed));
   const completionTokensUsed = Math.max(0, Math.round(state2.completionTokensUsed));
@@ -16689,7 +16733,8 @@ function computeTokenQuotaSummary(state2, nowMs = Date.now()) {
     const projNote = `Projected ${projectedPeriodTokens.toLocaleString()} (${projectedUsagePercent}% of limit)`;
     forecastSummary = projectedDaysUntilExhaustion !== null ? `${projNote} \u2022 ~${projectedDaysUntilExhaustion}d runway \u2022 ${reqNote}` : `${projNote} \u2022 ${reqNote}`;
   }
-  const currentDayKey = getUtcDayKey(nowMs);
+  const resolvedTimeZone = timeZone ? resolveSafeTimeZone(timeZone) : void 0;
+  const currentDayKey = resolvedTimeZone ? getDayKeyForTimezone(nowMs, resolvedTimeZone) : getUtcDayKey(nowMs);
   const pricing = state2.pricing ? {
     inputCostPer1MUsd: Math.max(0, Number(state2.pricing.inputCostPer1MUsd) || 0),
     outputCostPer1MUsd: Math.max(0, Number(state2.pricing.outputCostPer1MUsd) || 0),
@@ -16748,7 +16793,8 @@ function computeTokenQuotaSummary(state2, nowMs = Date.now()) {
     dailyOrgUsagePercent,
     dailyOrgRequests,
     dailyUserLimit,
-    costSummary
+    costSummary,
+    ...resolvedTimeZone ? { timezone: resolvedTimeZone } : {}
   };
 }
 
@@ -16757,10 +16803,17 @@ var __dirname7 = typeof import.meta?.url === "string" ? path7.dirname(fileURLToP
 var IS_SERVERLESS5 = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
 var DATA_DIR6 = process.env.NODE_ENV === "test" || IS_SERVERLESS5 ? path7.join(os7.tmpdir(), "inbox-crm-data") : path7.resolve(__dirname7, "../data");
 var FALLBACK_FILE2 = path7.join(DATA_DIR6, "ai-token-usage.json");
+var HISTORY_FALLBACK_FILE = path7.join(DATA_DIR6, "ai-token-history.json");
 var tableReadyPromise = null;
+var historyTableReadyPromise = null;
 var loadedOrgs = /* @__PURE__ */ new Map();
 var loadPromises = /* @__PURE__ */ new Map();
+var orgTimezones = /* @__PURE__ */ new Map();
+var historyRecordsByOrg = /* @__PURE__ */ new Map();
+var dirtyHistoryRowsByOrg = /* @__PURE__ */ new Map();
+var historyFallbackLoaded = false;
 var DB_REFRESH_TTL_MS = 2e3;
+var TIMEZONE_CACHE_TTL_MS = 5 * 6e4;
 var orgTokenStores = /* @__PURE__ */ new Map();
 function serializeStore(store) {
   const userRecords = {};
@@ -16777,7 +16830,8 @@ function serializeStore(store) {
     userDailyOverrides
   };
 }
-function hydrateStoreFromSerialized(raw) {
+function hydrateStoreFromSerialized(raw, orgKey) {
+  const timezone = resolveOrgTimezoneSync(orgKey);
   const ledger = {
     ...createInitialTokenLedger(
       raw.ledger?.tokenLimit ?? getDefaultConfiguredLimit(process.env.AI_CHAT_TOKEN_LIMIT, DEFAULT_CHATBOT_TOKEN_LIMIT)
@@ -16804,9 +16858,258 @@ function hydrateStoreFromSerialized(raw) {
       }
     }
   }
-  const store = { ledger, userRecords, userDailyOverrides };
+  const store = {
+    ledger,
+    userRecords,
+    userDailyOverrides,
+    organizationId: orgKey,
+    timezone
+  };
   rolloverDayIfNeeded(store);
   return store;
+}
+function makeHistoryKey(dayKey, userId) {
+  return `${dayKey}::${userId}`;
+}
+function makeHistoryRowId(orgKey, dayKey, userId) {
+  return `aidu_${orgKey}_${dayKey}_${userId}`.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 180);
+}
+function getOrCreateOrgHistoryMap(orgKey) {
+  if (!historyFallbackLoaded) {
+    historyFallbackLoaded = true;
+    try {
+      if (fs7.existsSync(HISTORY_FALLBACK_FILE)) {
+        const parsed = JSON.parse(fs7.readFileSync(HISTORY_FALLBACK_FILE, "utf-8"));
+        if (parsed && typeof parsed === "object") {
+          for (const [k, rows] of Object.entries(parsed)) {
+            if (Array.isArray(rows)) {
+              const map2 = /* @__PURE__ */ new Map();
+              for (const row of rows) {
+                if (row && typeof row === "object" && row.dayKey && row.userId) {
+                  map2.set(makeHistoryKey(row.dayKey, row.userId), row);
+                }
+              }
+              historyRecordsByOrg.set(k, map2);
+            }
+          }
+        }
+      }
+    } catch {
+    }
+  }
+  let map = historyRecordsByOrg.get(orgKey);
+  if (!map) {
+    map = /* @__PURE__ */ new Map();
+    historyRecordsByOrg.set(orgKey, map);
+  }
+  return map;
+}
+function persistHistoryFallbackFileAll() {
+  try {
+    if (!fs7.existsSync(DATA_DIR6)) {
+      fs7.mkdirSync(DATA_DIR6, { recursive: true });
+    }
+    const snapshot = {};
+    for (const [orgKey, map] of historyRecordsByOrg.entries()) {
+      snapshot[orgKey] = Array.from(map.values());
+    }
+    fs7.writeFileSync(HISTORY_FALLBACK_FILE, JSON.stringify(snapshot, null, 2), "utf-8");
+  } catch {
+  }
+}
+function markHistoryRowDirty(orgKey, row) {
+  let dirty = dirtyHistoryRowsByOrg.get(orgKey);
+  if (!dirty) {
+    dirty = /* @__PURE__ */ new Map();
+    dirtyHistoryRowsByOrg.set(orgKey, dirty);
+  }
+  dirty.set(makeHistoryKey(row.dayKey, row.userId), { ...row });
+}
+function recordHistoryRowInMemory(store, dayKey, user, promptDelta, completionDelta, requestDelta, costDeltaUsd, nowIso2) {
+  const orgKey = store.organizationId;
+  const orgMap = getOrCreateOrgHistoryMap(orgKey);
+  const hKey = makeHistoryKey(dayKey, user.id);
+  const pricing = store.ledger.pricing || DEFAULT_AI_TOKEN_PRICING;
+  const { dailyLimit } = getEffectiveUserDailyLimit(store, user.id);
+  const dailyOrgLimit = clampTokenLimit(
+    store.ledger.dailyOrgLimit ?? DEFAULT_DAILY_ORG_TOKEN_LIMIT,
+    DEFAULT_DAILY_ORG_TOKEN_LIMIT
+  );
+  const existing = orgMap.get(hKey);
+  const promptTokens = (existing?.promptTokens || 0) + Math.max(0, Math.round(promptDelta));
+  const completionTokens = (existing?.completionTokens || 0) + Math.max(0, Math.round(completionDelta));
+  const updated = {
+    id: existing?.id || makeHistoryRowId(orgKey, dayKey, user.id),
+    organizationId: orgKey,
+    dayKey,
+    userId: user.id,
+    userName: user.name || existing?.userName || "User",
+    userEmail: user.email || existing?.userEmail || "",
+    userRole: user.role || existing?.userRole || "Sales",
+    timezone: store.timezone,
+    promptTokens,
+    completionTokens,
+    totalTokens: promptTokens + completionTokens,
+    requestCount: (existing?.requestCount || 0) + Math.max(0, Math.round(requestDelta)),
+    costUsd: Number(((existing?.costUsd || 0) + Math.max(0, costDeltaUsd)).toFixed(8)),
+    dailyUserLimitSnapshot: dailyLimit,
+    dailyOrgLimitSnapshot: dailyOrgLimit,
+    inputCostPer1MUsd: pricing.inputCostPer1MUsd,
+    outputCostPer1MUsd: pricing.outputCostPer1MUsd,
+    usdToInrRate: pricing.usdToInrRate,
+    lastUsedAt: nowIso2,
+    updatedAt: nowIso2
+  };
+  orgMap.set(hKey, updated);
+  markHistoryRowDirty(orgKey, updated);
+}
+function resolveOrgTimezoneSync(orgId) {
+  const key = normalizeOrgKey(orgId);
+  const cached = orgTimezones.get(key);
+  if (cached) return resolveSafeTimeZone(cached.tz);
+  return DEFAULT_ORG_TIMEZONE;
+}
+async function resolveOrgTimezone(orgId) {
+  const key = normalizeOrgKey(orgId);
+  const cached = orgTimezones.get(key);
+  if (cached && cached.expiresAt > Date.now()) {
+    return resolveSafeTimeZone(cached.tz);
+  }
+  let tz = DEFAULT_ORG_TIMEZONE;
+  if (isDbConnected()) {
+    try {
+      const org = await getDb().organization.findUnique({
+        where: { id: key },
+        select: { timezone: true }
+      });
+      if (org?.timezone) {
+        tz = resolveSafeTimeZone(org.timezone);
+      }
+    } catch {
+    }
+  }
+  orgTimezones.set(key, { tz, expiresAt: Date.now() + TIMEZONE_CACHE_TTL_MS });
+  const existingStore = orgTokenStores.get(key);
+  if (existingStore) {
+    existingStore.timezone = tz;
+    rolloverDayIfNeeded(existingStore);
+  }
+  return tz;
+}
+async function ensureHistoryTableReady() {
+  if (!isDbConnected()) return false;
+  if (!historyTableReadyPromise) {
+    historyTableReadyPromise = (async () => {
+      try {
+        await getDb().$executeRawUnsafe(`
+          CREATE TABLE IF NOT EXISTS "ai_daily_user_usage" (
+            "id" TEXT NOT NULL,
+            "organization_id" TEXT NOT NULL,
+            "day_key" VARCHAR(10) NOT NULL,
+            "user_id" TEXT NOT NULL,
+            "user_name" VARCHAR(120) NOT NULL,
+            "user_email" VARCHAR(180) NOT NULL DEFAULT '',
+            "user_role" VARCHAR(60) NOT NULL DEFAULT 'Sales',
+            "timezone" VARCHAR(64) NOT NULL DEFAULT 'Asia/Kolkata',
+            "prompt_tokens" INTEGER NOT NULL DEFAULT 0,
+            "completion_tokens" INTEGER NOT NULL DEFAULT 0,
+            "total_tokens" INTEGER NOT NULL DEFAULT 0,
+            "request_count" INTEGER NOT NULL DEFAULT 0,
+            "cost_usd" DOUBLE PRECISION NOT NULL DEFAULT 0,
+            "daily_user_limit_snapshot" INTEGER NOT NULL DEFAULT 10000,
+            "daily_org_limit_snapshot" INTEGER NOT NULL DEFAULT 50000,
+            "input_cost_per_1m_usd" DOUBLE PRECISION NOT NULL DEFAULT 0.15,
+            "output_cost_per_1m_usd" DOUBLE PRECISION NOT NULL DEFAULT 0.6,
+            "usd_to_inr_rate" DOUBLE PRECISION NOT NULL DEFAULT 84,
+            "last_used_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            CONSTRAINT "ai_daily_user_usage_pkey" PRIMARY KEY ("id"),
+            CONSTRAINT "ai_daily_user_usage_org_day_user_key" UNIQUE ("organization_id", "day_key", "user_id")
+          )
+        `);
+        await getDb().$executeRawUnsafe(`
+          CREATE INDEX IF NOT EXISTS "ai_daily_user_usage_org_day_idx"
+          ON "ai_daily_user_usage" ("organization_id", "day_key")
+        `);
+        await getDb().$executeRawUnsafe(`
+          CREATE INDEX IF NOT EXISTS "ai_daily_user_usage_org_user_day_idx"
+          ON "ai_daily_user_usage" ("organization_id", "user_id", "day_key")
+        `);
+        return true;
+      } catch {
+        historyTableReadyPromise = null;
+        return false;
+      }
+    })();
+  }
+  return historyTableReadyPromise;
+}
+async function flushDirtyHistoryRows(orgKey) {
+  persistHistoryFallbackFileAll();
+  const dirtyMap = dirtyHistoryRowsByOrg.get(orgKey);
+  if (!dirtyMap || dirtyMap.size === 0) return;
+  if (!isDbConnected() || !await ensureHistoryTableReady()) return;
+  const entries = Array.from(dirtyMap.entries());
+  for (const [entryKey, row] of entries) {
+    try {
+      await getDb().$executeRawUnsafe(
+        `INSERT INTO "ai_daily_user_usage" (
+          "id", "organization_id", "day_key", "user_id",
+          "user_name", "user_email", "user_role", "timezone",
+          "prompt_tokens", "completion_tokens", "total_tokens", "request_count",
+          "cost_usd", "daily_user_limit_snapshot", "daily_org_limit_snapshot",
+          "input_cost_per_1m_usd", "output_cost_per_1m_usd", "usd_to_inr_rate",
+          "last_used_at", "updated_at"
+        ) VALUES (
+          $1, $2, $3, $4,
+          $5, $6, $7, $8,
+          $9, $10, $11, $12,
+          $13, $14, $15,
+          $16, $17, $18,
+          $19::timestamptz, CURRENT_TIMESTAMP
+        )
+        ON CONFLICT ("organization_id", "day_key", "user_id")
+        DO UPDATE SET
+          "user_name" = EXCLUDED."user_name",
+          "user_email" = EXCLUDED."user_email",
+          "user_role" = EXCLUDED."user_role",
+          "timezone" = EXCLUDED."timezone",
+          "prompt_tokens" = GREATEST("ai_daily_user_usage"."prompt_tokens", EXCLUDED."prompt_tokens"),
+          "completion_tokens" = GREATEST("ai_daily_user_usage"."completion_tokens", EXCLUDED."completion_tokens"),
+          "total_tokens" = GREATEST("ai_daily_user_usage"."total_tokens", EXCLUDED."total_tokens"),
+          "request_count" = GREATEST("ai_daily_user_usage"."request_count", EXCLUDED."request_count"),
+          "cost_usd" = GREATEST("ai_daily_user_usage"."cost_usd", EXCLUDED."cost_usd"),
+          "daily_user_limit_snapshot" = EXCLUDED."daily_user_limit_snapshot",
+          "daily_org_limit_snapshot" = EXCLUDED."daily_org_limit_snapshot",
+          "input_cost_per_1m_usd" = EXCLUDED."input_cost_per_1m_usd",
+          "output_cost_per_1m_usd" = EXCLUDED."output_cost_per_1m_usd",
+          "usd_to_inr_rate" = EXCLUDED."usd_to_inr_rate",
+          "last_used_at" = GREATEST("ai_daily_user_usage"."last_used_at", EXCLUDED."last_used_at"),
+          "updated_at" = CURRENT_TIMESTAMP`,
+        row.id,
+        row.organizationId,
+        row.dayKey,
+        row.userId,
+        row.userName,
+        row.userEmail,
+        row.userRole,
+        row.timezone,
+        row.promptTokens,
+        row.completionTokens,
+        row.totalTokens,
+        row.requestCount,
+        row.costUsd,
+        row.dailyUserLimitSnapshot,
+        row.dailyOrgLimitSnapshot,
+        row.inputCostPer1MUsd,
+        row.outputCostPer1MUsd,
+        row.usdToInrRate,
+        row.lastUsedAt
+      );
+      dirtyMap.delete(entryKey);
+    } catch {
+    }
+  }
 }
 function loadFallbackFileAll() {
   try {
@@ -16873,6 +17176,7 @@ async function ensureOrgTokenStoreLoaded(orgId) {
     return;
   }
   const promise = (async () => {
+    await resolveOrgTimezone(key);
     let hydrated = null;
     if (isDbConnected() && await ensureTokenUsageTableReady()) {
       try {
@@ -16882,7 +17186,7 @@ async function ensureOrgTokenStoreLoaded(orgId) {
         );
         if (rows[0]?.state_json) {
           const parsed = typeof rows[0].state_json === "string" ? JSON.parse(rows[0].state_json) : rows[0].state_json;
-          hydrated = hydrateStoreFromSerialized(parsed);
+          hydrated = hydrateStoreFromSerialized(parsed, key);
         }
       } catch {
       }
@@ -16890,7 +17194,7 @@ async function ensureOrgTokenStoreLoaded(orgId) {
     if (!hydrated && lastLoadedAt === 0) {
       const fileData = loadFallbackFileAll();
       if (fileData[key]) {
-        hydrated = hydrateStoreFromSerialized(fileData[key]);
+        hydrated = hydrateStoreFromSerialized(fileData[key], key);
       }
     }
     if (hydrated) {
@@ -16922,6 +17226,7 @@ async function persistOrgStore(orgId, store) {
     } catch {
     }
   }
+  await flushDirtyHistoryRows(key);
 }
 function clampTokenLimit(value, fallback) {
   if (!Number.isFinite(value)) return fallback;
@@ -16945,9 +17250,11 @@ function getOrCreateStore(orgId) {
   const key = normalizeOrgKey(orgId);
   let store = orgTokenStores.get(key);
   if (!store) {
+    const timezone = resolveOrgTimezoneSync(key);
     const ledger = createInitialTokenLedger(
       getDefaultConfiguredLimit(process.env.AI_CHAT_TOKEN_LIMIT, DEFAULT_CHATBOT_TOKEN_LIMIT)
     );
+    ledger.dayKey = getDayKeyForTimezone(Date.now(), timezone);
     ledger.dailyOrgLimit = getDefaultConfiguredLimit(
       process.env.AI_DAILY_ORG_TOKEN_LIMIT,
       DEFAULT_DAILY_ORG_TOKEN_LIMIT
@@ -16960,7 +17267,9 @@ function getOrCreateStore(orgId) {
     store = {
       ledger,
       userRecords: /* @__PURE__ */ new Map(),
-      userDailyOverrides: /* @__PURE__ */ new Map()
+      userDailyOverrides: /* @__PURE__ */ new Map(),
+      organizationId: key,
+      timezone
     };
     orgTokenStores.set(key, store);
   }
@@ -16968,20 +17277,43 @@ function getOrCreateStore(orgId) {
   return store;
 }
 function rolloverDayIfNeeded(store, nowMs = Date.now()) {
-  const today = getUtcDayKey(nowMs);
-  if (store.ledger.dayKey !== today) {
-    store.ledger.dayKey = today;
-    store.ledger.dailyPromptTokensUsed = 0;
-    store.ledger.dailyCompletionTokensUsed = 0;
-    store.ledger.dailyRequestCount = 0;
-  }
+  const today = getDayKeyForTimezone(nowMs, store.timezone);
+  const pricing = store.ledger.pricing || DEFAULT_AI_TOKEN_PRICING;
+  const orgMap = getOrCreateOrgHistoryMap(store.organizationId);
   for (const record of store.userRecords.values()) {
     if (record.dayKey !== today) {
+      const priorPrompt = record.promptTokensToday || 0;
+      const priorCompletion = record.completionTokensToday || 0;
+      const priorRequests = record.requestsToday || 0;
+      if ((priorPrompt > 0 || priorCompletion > 0 || priorRequests > 0) && record.dayKey && !orgMap.has(makeHistoryKey(record.dayKey, record.userId))) {
+        const priorCost = calculateTokenCostUsd(priorPrompt, priorCompletion, pricing).totalCostUsd;
+        recordHistoryRowInMemory(
+          store,
+          record.dayKey,
+          {
+            id: record.userId,
+            name: record.userName,
+            email: record.userEmail,
+            role: record.role
+          },
+          priorPrompt,
+          priorCompletion,
+          priorRequests,
+          priorCost,
+          record.lastUsedAt || new Date(nowMs).toISOString()
+        );
+      }
       record.dayKey = today;
       record.promptTokensToday = 0;
       record.completionTokensToday = 0;
       record.requestsToday = 0;
     }
+  }
+  if (store.ledger.dayKey !== today) {
+    store.ledger.dayKey = today;
+    store.ledger.dailyPromptTokensUsed = 0;
+    store.ledger.dailyCompletionTokensUsed = 0;
+    store.ledger.dailyRequestCount = 0;
   }
 }
 function getEffectiveUserDailyLimit(store, userId) {
@@ -17049,7 +17381,7 @@ function buildCurrentUserDailyQuota(store, actor) {
 }
 function getOrgTokenQuotaSummary(orgId, options) {
   const store = getOrCreateStore(orgId);
-  const base = computeTokenQuotaSummary(store.ledger);
+  const base = computeTokenQuotaSummary(store.ledger, Date.now(), store.timezone);
   const currentUserDaily = buildCurrentUserDailyQuota(store, options?.actor);
   let userUsage;
   if (options?.includeUsers) {
@@ -17122,12 +17454,13 @@ function recordOrgTokenUsage(orgId, promptText, completionText, providerUsage, a
   ledger.dailyRequestCount = (ledger.dailyRequestCount || 0) + 1;
   ledger.lastRequestUsage = usage;
   if (actor?.id) {
+    const todayKey = getDayKeyForTimezone(Date.now(), store.timezone);
     const existing = store.userRecords.get(actor.id) || {
       userId: actor.id,
       userName: actor.name || "User",
       userEmail: actor.email || "",
       role: actor.role || "Sales",
-      dayKey: getUtcDayKey(),
+      dayKey: todayKey,
       promptTokensToday: 0,
       completionTokensToday: 0,
       requestsToday: 0,
@@ -17138,6 +17471,7 @@ function recordOrgTokenUsage(orgId, promptText, completionText, providerUsage, a
     existing.userName = actor.name || existing.userName;
     existing.userEmail = actor.email || existing.userEmail;
     existing.role = actor.role || existing.role;
+    existing.dayKey = todayKey;
     existing.promptTokensToday += usage.promptTokens;
     existing.completionTokensToday += usage.completionTokens;
     existing.requestsToday += 1;
@@ -17146,6 +17480,26 @@ function recordOrgTokenUsage(orgId, promptText, completionText, providerUsage, a
     existing.totalRequests += 1;
     existing.lastUsedAt = nowIso2;
     store.userRecords.set(actor.id, existing);
+    const requestCostUsd = calculateTokenCostUsd(
+      usage.promptTokens,
+      usage.completionTokens,
+      ledger.pricing || DEFAULT_AI_TOKEN_PRICING
+    ).totalCostUsd;
+    recordHistoryRowInMemory(
+      store,
+      todayKey,
+      {
+        id: existing.userId,
+        name: existing.userName,
+        email: existing.userEmail,
+        role: existing.role
+      },
+      usage.promptTokens,
+      usage.completionTokens,
+      1,
+      requestCostUsd,
+      nowIso2
+    );
   }
   void persistOrgStore(orgId, store);
   return {
@@ -17184,7 +17538,7 @@ function updateOrgTokenLimit(orgId, options, orgUsers) {
     };
   }
   if (options.resetDailyUsage) {
-    ledger.dayKey = getUtcDayKey();
+    ledger.dayKey = getDayKeyForTimezone(Date.now(), store.timezone);
     ledger.dailyPromptTokensUsed = 0;
     ledger.dailyCompletionTokensUsed = 0;
     ledger.dailyRequestCount = 0;
@@ -17202,7 +17556,7 @@ function updateOrgTokenLimit(orgId, options, orgUsers) {
     ledger.dailyPromptTokensUsed = 0;
     ledger.dailyCompletionTokensUsed = 0;
     ledger.dailyRequestCount = 0;
-    ledger.dayKey = getUtcDayKey();
+    ledger.dayKey = getDayKeyForTimezone(Date.now(), store.timezone);
     ledger.cycleStartedAt = Date.now();
     ledger.lastRequestUsage = void 0;
     for (const record of store.userRecords.values()) {
@@ -17217,6 +17571,166 @@ function updateOrgTokenLimit(orgId, options, orgUsers) {
   }
   void persistOrgStore(orgId, store);
   return getOrgTokenQuotaSummary(orgId, { includeUsers: true, orgUsers });
+}
+function mapDbHistoryRow(raw) {
+  return {
+    id: String(raw.id),
+    organizationId: String(raw.organization_id),
+    dayKey: String(raw.day_key),
+    userId: String(raw.user_id),
+    userName: String(raw.user_name || "User"),
+    userEmail: String(raw.user_email || ""),
+    userRole: String(raw.user_role || "Sales"),
+    timezone: String(raw.timezone || DEFAULT_ORG_TIMEZONE),
+    promptTokens: Number(raw.prompt_tokens || 0),
+    completionTokens: Number(raw.completion_tokens || 0),
+    totalTokens: Number(raw.total_tokens || 0),
+    requestCount: Number(raw.request_count || 0),
+    costUsd: Number(raw.cost_usd || 0),
+    dailyUserLimitSnapshot: Number(raw.daily_user_limit_snapshot || DEFAULT_DAILY_USER_TOKEN_LIMIT),
+    dailyOrgLimitSnapshot: Number(raw.daily_org_limit_snapshot || DEFAULT_DAILY_ORG_TOKEN_LIMIT),
+    inputCostPer1MUsd: Number(raw.input_cost_per_1m_usd ?? DEFAULT_AI_TOKEN_PRICING.inputCostPer1MUsd),
+    outputCostPer1MUsd: Number(raw.output_cost_per_1m_usd ?? DEFAULT_AI_TOKEN_PRICING.outputCostPer1MUsd),
+    usdToInrRate: Number(raw.usd_to_inr_rate ?? DEFAULT_AI_TOKEN_PRICING.usdToInrRate),
+    lastUsedAt: raw.last_used_at ? new Date(raw.last_used_at).toISOString() : (/* @__PURE__ */ new Date()).toISOString(),
+    updatedAt: raw.updated_at ? new Date(raw.updated_at).toISOString() : (/* @__PURE__ */ new Date()).toISOString()
+  };
+}
+function aggregateDaySummary(dayKey, dayRows, fallbackOrgLimit, fallbackFxRate) {
+  let promptTokens = 0;
+  let completionTokens = 0;
+  let totalTokens = 0;
+  let requestCount = 0;
+  let costUsd = 0;
+  let dailyOrgLimitSnapshot = fallbackOrgLimit;
+  let usdToInrRate = fallbackFxRate;
+  const users = /* @__PURE__ */ new Set();
+  let latestUpdated = "";
+  for (const row of dayRows) {
+    promptTokens += row.promptTokens;
+    completionTokens += row.completionTokens;
+    totalTokens += row.totalTokens;
+    requestCount += row.requestCount;
+    costUsd += row.costUsd;
+    users.add(row.userId);
+    if (row.updatedAt >= latestUpdated) {
+      latestUpdated = row.updatedAt;
+      dailyOrgLimitSnapshot = row.dailyOrgLimitSnapshot;
+      usdToInrRate = row.usdToInrRate;
+    }
+  }
+  return {
+    dayKey,
+    promptTokens,
+    completionTokens,
+    totalTokens,
+    requestCount,
+    costUsd: Number(costUsd.toFixed(8)),
+    activeUsers: users.size,
+    dailyOrgLimitSnapshot,
+    usdToInrRate
+  };
+}
+async function getOrgTokenUsageHistory(orgId, options = {}) {
+  const key = normalizeOrgKey(orgId);
+  await ensureOrgTokenStoreLoaded(key);
+  const store = getOrCreateStore(key);
+  const timezone = await resolveOrgTimezone(key);
+  store.timezone = timezone;
+  const todayDayKey = getDayKeyForTimezone(Date.now(), timezone);
+  const yesterdayDayKey = shiftDayKey(todayDayKey, -1);
+  const rawTo = isValidDayKey(options.to) ? options.to : todayDayKey;
+  const rawFrom = isValidDayKey(options.from) ? options.from : shiftDayKey(rawTo, -6);
+  const from = rawFrom <= rawTo ? rawFrom : rawTo;
+  const to = rawFrom <= rawTo ? rawTo : rawFrom;
+  const filterUserId = options.userId?.trim() || void 0;
+  const queryFrom = from < yesterdayDayKey ? from : yesterdayDayKey;
+  const queryTo = to > todayDayKey ? to : todayDayKey;
+  const mergedMap = /* @__PURE__ */ new Map();
+  const localOrgMap = getOrCreateOrgHistoryMap(key);
+  for (const row of localOrgMap.values()) {
+    if (row.dayKey >= queryFrom && row.dayKey <= queryTo) {
+      mergedMap.set(makeHistoryKey(row.dayKey, row.userId), row);
+    }
+  }
+  if (isDbConnected() && await ensureHistoryTableReady()) {
+    try {
+      const dbRows = await getDb().$queryRawUnsafe(
+        `SELECT *
+         FROM "ai_daily_user_usage"
+         WHERE "organization_id" = $1
+           AND "day_key" >= $2
+           AND "day_key" <= $3
+         ORDER BY "day_key" DESC, "total_tokens" DESC`,
+        key,
+        queryFrom,
+        queryTo
+      );
+      for (const raw of dbRows) {
+        const mapped = mapDbHistoryRow(raw);
+        const hKey = makeHistoryKey(mapped.dayKey, mapped.userId);
+        const existing = mergedMap.get(hKey);
+        if (!existing || mapped.totalTokens >= existing.totalTokens) {
+          mergedMap.set(hKey, mapped);
+          localOrgMap.set(hKey, mapped);
+        }
+      }
+    } catch {
+    }
+  }
+  const allWindowRows = Array.from(mergedMap.values()).filter(
+    (r) => filterUserId ? r.userId === filterUserId : true
+  );
+  const fallbackOrgLimit = store.ledger.dailyOrgLimit ?? DEFAULT_DAILY_ORG_TOKEN_LIMIT;
+  const fallbackFxRate = store.ledger.pricing?.usdToInrRate ?? DEFAULT_AI_TOKEN_PRICING.usdToInrRate;
+  const todayRows = allWindowRows.filter((r) => r.dayKey === todayDayKey);
+  const yesterdayRows = allWindowRows.filter((r) => r.dayKey === yesterdayDayKey);
+  const todaySummary = aggregateDaySummary(todayDayKey, todayRows, fallbackOrgLimit, fallbackFxRate);
+  const yesterdaySummary = aggregateDaySummary(
+    yesterdayDayKey,
+    yesterdayRows,
+    fallbackOrgLimit,
+    fallbackFxRate
+  );
+  const rangeRows = allWindowRows.filter((r) => r.dayKey >= from && r.dayKey <= to).sort(
+    (a, b) => b.dayKey !== a.dayKey ? b.dayKey.localeCompare(a.dayKey) : b.totalTokens - a.totalTokens || a.userName.localeCompare(b.userName)
+  );
+  const rowsByDay = /* @__PURE__ */ new Map();
+  for (const row of rangeRows) {
+    const list = rowsByDay.get(row.dayKey) || [];
+    list.push(row);
+    rowsByDay.set(row.dayKey, list);
+  }
+  const days = Array.from(rowsByDay.entries()).sort(([a], [b]) => a.localeCompare(b)).map(
+    ([dayKey, dayRows]) => aggregateDaySummary(dayKey, dayRows, fallbackOrgLimit, fallbackFxRate)
+  );
+  const totals = days.reduce(
+    (acc, d) => ({
+      promptTokens: acc.promptTokens + d.promptTokens,
+      completionTokens: acc.completionTokens + d.completionTokens,
+      totalTokens: acc.totalTokens + d.totalTokens,
+      requestCount: acc.requestCount + d.requestCount,
+      costUsd: Number((acc.costUsd + d.costUsd).toFixed(8))
+    }),
+    { promptTokens: 0, completionTokens: 0, totalTokens: 0, requestCount: 0, costUsd: 0 }
+  );
+  return {
+    organizationId: key,
+    timezone,
+    todayDayKey,
+    yesterdayDayKey,
+    from,
+    to,
+    comparison: {
+      today: todaySummary,
+      yesterday: yesterdaySummary,
+      tokenDelta: todaySummary.totalTokens - yesterdaySummary.totalTokens,
+      costDeltaUsd: Number((todaySummary.costUsd - yesterdaySummary.costUsd).toFixed(8))
+    },
+    days,
+    rows: rangeRows,
+    totals
+  };
 }
 
 // src/utils/crmFormFillExtractor.ts
@@ -21411,6 +21925,36 @@ router9.get(
       actor: req.user,
       includeUsers: true,
       orgUsers
+    });
+    res.json({ success: true, data });
+  })
+);
+router9.get(
+  "/token-usage/history",
+  requireRole("Super Admin"),
+  asyncHandler(async (req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    const rawFrom = typeof req.query.from === "string" ? req.query.from.trim() : void 0;
+    const rawTo = typeof req.query.to === "string" ? req.query.to.trim() : void 0;
+    const userId = typeof req.query.userId === "string" ? req.query.userId.trim() : void 0;
+    if (rawFrom && !isValidDayKey(rawFrom)) {
+      throw new AppError(400, 'Invalid "from" date. Use YYYY-MM-DD format.');
+    }
+    if (rawTo && !isValidDayKey(rawTo)) {
+      throw new AppError(400, 'Invalid "to" date. Use YYYY-MM-DD format.');
+    }
+    if (rawFrom && rawTo) {
+      const fromMs = Date.parse(`${rawFrom}T00:00:00Z`);
+      const toMs = Date.parse(`${rawTo}T00:00:00Z`);
+      const spanDays = Math.abs(toMs - fromMs) / 864e5;
+      if (spanDays > 366) {
+        throw new AppError(400, "Date range cannot exceed 366 days.");
+      }
+    }
+    const data = await getOrgTokenUsageHistory(req.user?.organizationId, {
+      from: rawFrom,
+      to: rawTo,
+      userId: userId || void 0
     });
     res.json({ success: true, data });
   })

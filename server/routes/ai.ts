@@ -19,9 +19,11 @@ import { getOrganizationRevenueIntelligence } from '../services/revenueIntellige
 import {
   ensureOrgTokenStoreLoaded,
   getOrgTokenQuotaSummary,
+  getOrgTokenUsageHistory,
   saveOrgTokenStoreNow,
   updateOrgTokenLimit,
 } from '../services/aiTokenUsageService';
+import { isValidDayKey } from '../../src/utils/aiTokenUsage';
 import { getDb, isDbConnected } from '../db/connection';
 import { usersDb } from '../db/usersDb';
 import { getOrgWhere } from '../utils/activityLogger';
@@ -204,6 +206,39 @@ router.get(
       actor: req.user,
       includeUsers: true,
       orgUsers,
+    });
+    res.json({ success: true, data });
+  })
+);
+
+router.get(
+  '/token-usage/history',
+  requireRole('Super Admin'),
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    const rawFrom = typeof req.query.from === 'string' ? req.query.from.trim() : undefined;
+    const rawTo = typeof req.query.to === 'string' ? req.query.to.trim() : undefined;
+    const userId = typeof req.query.userId === 'string' ? req.query.userId.trim() : undefined;
+
+    if (rawFrom && !isValidDayKey(rawFrom)) {
+      throw new AppError(400, 'Invalid "from" date. Use YYYY-MM-DD format.');
+    }
+    if (rawTo && !isValidDayKey(rawTo)) {
+      throw new AppError(400, 'Invalid "to" date. Use YYYY-MM-DD format.');
+    }
+    if (rawFrom && rawTo) {
+      const fromMs = Date.parse(`${rawFrom}T00:00:00Z`);
+      const toMs = Date.parse(`${rawTo}T00:00:00Z`);
+      const spanDays = Math.abs(toMs - fromMs) / 86_400_000;
+      if (spanDays > 366) {
+        throw new AppError(400, 'Date range cannot exceed 366 days.');
+      }
+    }
+
+    const data = await getOrgTokenUsageHistory(req.user?.organizationId, {
+      from: rawFrom,
+      to: rawTo,
+      userId: userId || undefined,
     });
     res.json({ success: true, data });
   })

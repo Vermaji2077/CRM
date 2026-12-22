@@ -4,6 +4,9 @@ import {
   computeTokenQuotaSummary,
   createInitialTokenLedger,
   estimateTextTokens,
+  getDayKeyForTimezone,
+  isValidDayKey,
+  shiftDayKey,
 } from '../../src/utils/aiTokenUsage';
 
 describe('Unit Suite: Chatbot Token Usage, Remaining & Forecasting', () => {
@@ -48,5 +51,20 @@ describe('Unit Suite: Chatbot Token Usage, Remaining & Forecasting', () => {
     expect(exhausted.tokensRemaining).toBe(0);
     expect(exhausted.forecastStatus).toBe('Limit Reached');
     expect(exhausted.estimatedRequestsRemaining).toBe(0);
+  });
+
+  it('computes org-timezone day keys, shifts days cleanly, and validates YYYY-MM-DD', () => {
+    // 2026-12-21T20:00:00Z is still 2026-12-21 in UTC, but 2026-12-22 01:30 AM in Asia/Kolkata (+05:30)
+    const lateUtcMs = Date.UTC(2026, 11, 21, 20, 0, 0);
+    expect(getDayKeyForTimezone(lateUtcMs, 'UTC')).toBe('2026-12-21');
+    expect(getDayKeyForTimezone(lateUtcMs, 'Asia/Kolkata')).toBe('2026-12-22');
+    // Invalid timezone safely falls back to UTC
+    expect(getDayKeyForTimezone(lateUtcMs, 'Invalid/Zone')).toBe('2026-12-21');
+
+    expect(shiftDayKey('2026-12-22', -1)).toBe('2026-12-21');
+    expect(shiftDayKey('2026-01-01', -1)).toBe('2025-12-31');
+    expect(isValidDayKey('2026-12-22')).toBe(true);
+    expect(isValidDayKey('2026-02-30')).toBe(false);
+    expect(isValidDayKey('12-22-2026')).toBe(false);
   });
 });

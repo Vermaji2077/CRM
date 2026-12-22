@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeAll } from '@jest/globals';
 import request from 'supertest';
 import app from '../../server/index';
+import { recordTokenUsageHistorySnapshotForTest } from '../../server/services/aiTokenUsageService';
+import { getDayKeyForTimezone, shiftDayKey } from '../../src/utils/aiTokenUsage';
 
 describe('Enterprise CRM Modules (Support, Marketing, Automation, KB & AI)', () => {
   let superAdminToken = '';
@@ -431,6 +433,123 @@ describe('Enterprise CRM Modules (Support, Marketing, Automation, KB & AI)', () 
     expect(salesOrgBlocked.body.data.provider).toBe('crm-token-limit-guard');
     expect(salesOrgBlocked.body.data.text).toContain('personal daily allowance still has');
     expect(salesOrgBlocked.body.data.text).toContain('shared organization daily limit');
+
+    // Restore clean defaults
+    await request(app)
+      .put('/api/ai/token-usage/limit')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({
+        tokenLimit: 500000,
+        dailyOrgLimit: 50000,
+        dailyUserLimit: 10000,
+        resetUsage: true,
+      });
+  });
+
+  it('persists daily AI token usage history per user, preserves yesterday across resets, and restricts access to Super Admin only', async () => {
+    const unique = Date.now();
+    const adminReg = await request(app)
+      .post('/api/auth/register')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({
+        name: 'Regular Admin History Check',
+        email: `admin_hist_${unique}@inboxinfotech.com`,
+        password: 'Password@123',
+        role: 'Admin',
+      });
+    expect(adminReg.status).toBe(201);
+    const regularAdminToken = adminReg.body.data.token;
+
+    const viewerReg = await request(app)
+      .post('/api/auth/register')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({
+        name: 'Viewer History Check',
+        email: `viewer_hist_${unique}@inboxinfotech.com`,
+        password: 'Password@123',
+        role: 'Viewer',
+      });
+    expect(viewerReg.status).toBe(201);
+    const viewerToken = viewerReg.body.data.token;
+
+    // Non-Super-Admin roles MUST be blocked with 403
+    const adminRes = await request(app)
+      .get('/api/ai/token-usage/history')
+      .set('Authorization', `Bearer ${regularAdminToken}`);
+    expect(adminRes.status).toBe(403);
+
+    const salesRes = await request(app)
+      .get('/api/ai/token-usage/history')
+      .set('Authorization', `Bearer ${salesToken}`);
+    expect(salesRes.status).toBe(403);
+
+    const viewerRes = await request(app)
+      .get('/api/ai/token-usage/history')
+      .set('Authorization', `Bearer ${viewerToken}`);
+    expect(viewerRes.status).toBe(403);
+
+    // Date validation checks
+    const badDateRes = await request(app)
+      .get('/api/ai/token-usage/history?from=not-a-date')
+      .set('Authorization', `Bearer ${superAdminToken}`);
+    expect(badDateRes.status).toBe(400);
+
+    const tooWideRes = await request(app)
+      .get('/api/ai/token-usage/history?from=2024-01-01&to=2026-12-22')
+      .set('Authorization', `Bearer ${superAdminToken}`);
+    expect(tooWideRes.status).toBe(400);
+
+    // Seed yesterday's usage snapshot with a known dailyUserLimit (10,000)
+    await request(app)
+      .put('/api/ai/token-usage/limit')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({
+        tokenLimit: 500000,
+        dailyOrgLimit: 50000,
+        dailyUserLimit: 10000,
+      });
+
+    const todayKey = getDayKeyForTimezone(Date.now(), 'Asia/Kolkata');
+    const yesterdayKey = shiftDayKey(todayKey, -1);
+    const testUserId = `usr_hist_${unique}`;
+
+    await recordTokenUsageHistorySnapshotForTest(
+      'org_inbox_01',
+      yesterdayKey,
+      {
+        id: testUserId,
+        name: 'Historical Rep',
+        email: `rep_${unique}@inboxinfotech.com`,
+        role: 'Sales',
+      },
+      1200,
+      800,
+      4
+    );
+
+    // Change limits AND trigger a full quota reset — yesterday's history & limit snapshot MUST stay intact
+    await request(app)
+      .put('/api/ai/token-usage/limit')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({
+        dailyOrgLimit: 120000,
+        dailyUserLimit: 25000,
+        resetUsage: true,
+      });
+
+    const histRes = await request(app)
+      .get(`/api/ai/token-usage/history?from=${yesterdayKey}&to=${todayKey}&userId=${testUserId}`)
+      .set('Authorization', `Bearer ${superAdminToken}`);
+    expect(histRes.status).toBe(200);
+    expect(histRes.body.success).toBe(true);
+    expect(histRes.body.data.timezone).toBe('Asia/Kolkata');
+    expect(histRes.body.data.comparison.yesterday.totalTokens).toBe(2000);
+    expect(histRes.body.data.comparison.yesterday.requestCount).toBe(4);
+    expect(histRes.body.data.rows).toHaveLength(1);
+    expect(histRes.body.data.rows[0].dayKey).toBe(yesterdayKey);
+    expect(histRes.body.data.rows[0].dailyUserLimitSnapshot).toBe(10000);
+    expect(histRes.body.data.rows[0].dailyOrgLimitSnapshot).toBe(50000);
+    expect(histRes.body.data.totals.totalTokens).toBe(2000);
 
     // Restore clean defaults
     await request(app)

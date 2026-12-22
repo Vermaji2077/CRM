@@ -1,6 +1,7 @@
 import {
   AiChatMessage,
   AiTokenQuotaSummary,
+  AiTokenUsageHistoryResponse,
   CrmFormType,
   RevenueIntelligenceReport,
   Role,
@@ -925,6 +926,36 @@ export const aiService = {
       success: true,
       data: { ...buildOfflineQuotaSummary(), userUsage: [] },
     });
+  },
+
+  async getTokenUsageHistory(params?: {
+    from?: string;
+    to?: string;
+    userId?: string;
+  }): Promise<ApiResponse<AiTokenUsageHistoryResponse>> {
+    const query = new URLSearchParams();
+    if (params?.from) query.set('from', params.from);
+    if (params?.to) query.set('to', params.to);
+    if (params?.userId) query.set('userId', params.userId);
+    const qs = query.toString();
+
+    const res = await fetch(`${API_BASE_URL}/ai/token-usage/history${qs ? `?${qs}` : ''}`, {
+      credentials: 'include',
+      headers: getAuthHeaders(),
+      cache: 'no-store',
+    });
+    const contentType = res.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      const payload: ApiResponse<AiTokenUsageHistoryResponse> = await res.json();
+      if (!res.ok) {
+        throw new Error(payload.message || `Failed to load AI usage history (${res.status})`);
+      }
+      return payload;
+    }
+    if (!res.ok) {
+      throw new Error(`Failed to load AI usage history (${res.status})`);
+    }
+    throw new Error('Unexpected response format while loading AI usage history.');
   },
 
   async updateTokenUsageLimit(options: {

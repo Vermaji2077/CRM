@@ -409,3 +409,31 @@ model KnowledgeArticle {
   @@index([organizationId, category, status], map: "knowledge_articles_org_cat_idx")
   @@map("knowledge_articles")
 }
+
+model AiDailyUserUsage {
+  id                     String   @id
+  organizationId         String   @map("organization_id")
+  dayKey                 String   @map("day_key") @db.VarChar(10)
+  userId                 String   @map("user_id")
+  userName               String   @map("user_name") @db.VarChar(120)
+  userEmail              String   @default("") @map("user_email") @db.VarChar(180)
+  userRole               String   @default("Sales") @map("user_role") @db.VarChar(60)
+  timezone               String   @default("Asia/Kolkata") @db.VarChar(64)
+  promptTokens           Int      @default(0) @map("prompt_tokens")
+  completionTokens       Int      @default(0) @map("completion_tokens")
+  totalTokens            Int      @default(0) @map("total_tokens")
+  requestCount           Int      @default(0) @map("request_count")
+  costUsd                Float    @default(0) @map("cost_usd")
+  dailyUserLimitSnapshot Int      @default(10000) @map("daily_user_limit_snapshot")
+  dailyOrgLimitSnapshot  Int      @default(50000) @map("daily_org_limit_snapshot")
+  inputCostPer1MUsd      Float    @default(0.15) @map("input_cost_per_1m_usd")
+  outputCostPer1MUsd     Float    @default(0.6) @map("output_cost_per_1m_usd")
+  usdToInrRate           Float    @default(84) @map("usd_to_inr_rate")
+  lastUsedAt             DateTime @default(now()) @map("last_used_at") @db.Timestamptz(6)
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([organizationId, dayKey, userId], map: "ai_daily_user_usage_org_day_user_key")
+  @@index([organizationId, dayKey], map: "ai_daily_user_usage_org_day_idx")
+  @@index([organizationId, userId, dayKey], map: "ai_daily_user_usage_org_user_day_idx")
+  @@map("ai_daily_user_usage")
+}

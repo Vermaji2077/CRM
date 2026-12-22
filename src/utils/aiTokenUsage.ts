@@ -15,6 +15,7 @@ export const DEFAULT_AI_TOKEN_PRICING: AiTokenPricing = {
   usdToInrRate: 84,
 };
 export const CYCLE_DAYS = 30;
+export const DEFAULT_ORG_TIMEZONE = 'Asia/Kolkata';
 
 export interface TokenUsageLedgerState {
   tokenLimit: number;
@@ -34,6 +35,61 @@ export interface TokenUsageLedgerState {
 
 export function getUtcDayKey(nowMs: number = Date.now()): string {
   return new Date(nowMs).toISOString().slice(0, 10);
+}
+
+export function resolveSafeTimeZone(timeZone?: string | null): string {
+  const candidate = String(timeZone || DEFAULT_ORG_TIMEZONE).trim();
+  if (!candidate) return 'UTC';
+  try {
+    new Intl.DateTimeFormat('en-CA', { timeZone: candidate });
+    return candidate;
+  } catch {
+    return 'UTC';
+  }
+}
+
+export function getDayKeyForTimezone(
+  nowMs: number = Date.now(),
+  timeZone: string = DEFAULT_ORG_TIMEZONE
+): string {
+  const safeTz = resolveSafeTimeZone(timeZone);
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: safeTz,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date(nowMs));
+    const year = parts.find((p) => p.type === 'year')?.value;
+    const month = parts.find((p) => p.type === 'month')?.value;
+    const day = parts.find((p) => p.type === 'day')?.value;
+    if (year && month && day) {
+      return `${year}-${month}-${day}`;
+    }
+  } catch {
+    // Fall through to UTC
+  }
+  return getUtcDayKey(nowMs);
+}
+
+export function isValidDayKey(value?: string | null): value is string {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() === m - 1 &&
+    dt.getUTCDate() === d
+  );
+}
+
+export function shiftDayKey(dayKey: string, deltaDays: number): string {
+  if (!isValidDayKey(dayKey)) {
+    return getUtcDayKey(Date.now() + deltaDays * 86_400_000);
+  }
+  const [y, m, d] = dayKey.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+  return dt.toISOString().slice(0, 10);
 }
 
 export function calculateTokenCostUsd(
@@ -129,7 +185,8 @@ export function createInitialTokenLedger(tokenLimit: number = DEFAULT_CHATBOT_TO
  */
 export function computeTokenQuotaSummary(
   state: TokenUsageLedgerState,
-  nowMs: number = Date.now()
+  nowMs: number = Date.now(),
+  timeZone?: string
 ): AiTokenQuotaSummary {
   const tokenLimit = Math.max(100, Math.round(state.tokenLimit));
   const promptTokensUsed = Math.max(0, Math.round(state.promptTokensUsed));
@@ -189,7 +246,10 @@ export function computeTokenQuotaSummary(
         : `${projNote} • ${reqNote}`;
   }
 
-  const currentDayKey = getUtcDayKey(nowMs);
+  const resolvedTimeZone = timeZone ? resolveSafeTimeZone(timeZone) : undefined;
+  const currentDayKey = resolvedTimeZone
+    ? getDayKeyForTimezone(nowMs, resolvedTimeZone)
+    : getUtcDayKey(nowMs);
   const pricing: AiTokenPricing = state.pricing
     ? {
         inputCostPer1MUsd: Math.max(0, Number(state.pricing.inputCostPer1MUsd) || 0),
@@ -254,5 +314,6 @@ export function computeTokenQuotaSummary(
     dailyOrgRequests,
     dailyUserLimit,
     costSummary,
+    ...(resolvedTimeZone ? { timezone: resolvedTimeZone } : {}),
   };
 }

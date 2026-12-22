@@ -453,6 +453,66 @@ export interface AiTokenQuotaSummary {
   costSummary?: AiTokenCostSummary;
   currentUserDaily?: AiCurrentUserDailyQuota;
   userUsage?: AiUserTokenUsageRow[];
+  timezone?: string;
+}
+
+export interface AiDailyUserUsageHistoryRow {
+  id: string;
+  organizationId: string;
+  dayKey: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  userRole: string;
+  timezone: string;
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+  requestCount: number;
+  costUsd: number;
+  dailyUserLimitSnapshot: number;
+  dailyOrgLimitSnapshot: number;
+  inputCostPer1MUsd: number;
+  outputCostPer1MUsd: number;
+  usdToInrRate: number;
+  lastUsedAt: string;
+  updatedAt: string;
+}
+
+export interface AiDailyTokenSummary {
+  dayKey: string;
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+  requestCount: number;
+  costUsd: number;
+  activeUsers: number;
+  dailyOrgLimitSnapshot: number;
+  usdToInrRate: number;
+}
+
+export interface AiTokenUsageHistoryResponse {
+  organizationId: string;
+  timezone: string;
+  todayDayKey: string;
+  yesterdayDayKey: string;
+  from: string;
+  to: string;
+  comparison: {
+    today: AiDailyTokenSummary;
+    yesterday: AiDailyTokenSummary;
+    tokenDelta: number;
+    costDeltaUsd: number;
+  };
+  days: AiDailyTokenSummary[];
+  rows: AiDailyUserUsageHistoryRow[];
+  totals: {
+    promptTokens: number;
+    completionTokens: number;
+    totalTokens: number;
+    requestCount: number;
+    costUsd: number;
+  };
 }
 
 export interface AiChatMessage {

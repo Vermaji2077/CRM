@@ -4,8 +4,11 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import {
   AiCurrentUserDailyQuota,
+  AiDailyTokenSummary,
+  AiDailyUserUsageHistoryRow,
   AiTokenPricing,
   AiTokenQuotaSummary,
+  AiTokenUsageHistoryResponse,
   AiTokenUsageMetrics,
   AiUserTokenUsageRow,
 } from '../../src/types';
@@ -14,12 +17,16 @@ import {
   DEFAULT_CHATBOT_TOKEN_LIMIT,
   DEFAULT_DAILY_ORG_TOKEN_LIMIT,
   DEFAULT_DAILY_USER_TOKEN_LIMIT,
+  DEFAULT_ORG_TIMEZONE,
   TokenUsageLedgerState,
   buildTokenUsageMetrics,
   calculateTokenCostUsd,
   computeTokenQuotaSummary,
   createInitialTokenLedger,
-  getUtcDayKey,
+  getDayKeyForTimezone,
+  isValidDayKey,
+  resolveSafeTimeZone,
+  shiftDayKey,
 } from '../../src/utils/aiTokenUsage';
 import { getDb, isDbConnected } from '../db/connection';
 import { normalizeOrgKey } from '../utils/performanceCache';
@@ -34,11 +41,18 @@ const DATA_DIR =
     ? path.join(os.tmpdir(), 'inbox-crm-data')
     : path.resolve(__dirname, '../data');
 const FALLBACK_FILE = path.join(DATA_DIR, 'ai-token-usage.json');
+const HISTORY_FALLBACK_FILE = path.join(DATA_DIR, 'ai-token-history.json');
 
 let tableReadyPromise: Promise<boolean> | null = null;
+let historyTableReadyPromise: Promise<boolean> | null = null;
 const loadedOrgs = new Map<string, number>();
 const loadPromises = new Map<string, Promise<void>>();
+const orgTimezones = new Map<string, { tz: string; expiresAt: number }>();
+const historyRecordsByOrg = new Map<string, Map<string, AiDailyUserUsageHistoryRow>>();
+const dirtyHistoryRowsByOrg = new Map<string, Map<string, AiDailyUserUsageHistoryRow>>();
+let historyFallbackLoaded = false;
 const DB_REFRESH_TTL_MS = 2_000;
+const TIMEZONE_CACHE_TTL_MS = 5 * 60_000;
 
 interface UserTokenRecord {
   userId: string;
@@ -59,6 +73,14 @@ interface OrgTokenStore {
   ledger: TokenUsageLedgerState;
   userRecords: Map<string, UserTokenRecord>;
   userDailyOverrides: Map<string, number>;
+  organizationId: string;
+  timezone: string;
+}
+
+export interface TokenUsageHistoryQueryOptions {
+  from?: string;
+  to?: string;
+  userId?: string;
 }
 
 export interface TokenActorInfo {
@@ -103,7 +125,11 @@ function serializeStore(store: OrgTokenStore): SerializedOrgTokenStore {
   };
 }
 
-function hydrateStoreFromSerialized(raw: SerializedOrgTokenStore): OrgTokenStore {
+function hydrateStoreFromSerialized(
+  raw: SerializedOrgTokenStore,
+  orgKey: string
+): OrgTokenStore {
+  const timezone = resolveOrgTimezoneSync(orgKey);
   const ledger: TokenUsageLedgerState = {
     ...createInitialTokenLedger(
       raw.ledger?.tokenLimit ??
@@ -131,9 +157,284 @@ function hydrateStoreFromSerialized(raw: SerializedOrgTokenStore): OrgTokenStore
       }
     }
   }
-  const store: OrgTokenStore = { ledger, userRecords, userDailyOverrides };
+  const store: OrgTokenStore = {
+    ledger,
+    userRecords,
+    userDailyOverrides,
+    organizationId: orgKey,
+    timezone,
+  };
   rolloverDayIfNeeded(store);
   return store;
+}
+
+function makeHistoryKey(dayKey: string, userId: string): string {
+  return `${dayKey}::${userId}`;
+}
+
+function makeHistoryRowId(orgKey: string, dayKey: string, userId: string): string {
+  return `aidu_${orgKey}_${dayKey}_${userId}`.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 180);
+}
+
+function getOrCreateOrgHistoryMap(orgKey: string): Map<string, AiDailyUserUsageHistoryRow> {
+  if (!historyFallbackLoaded) {
+    historyFallbackLoaded = true;
+    try {
+      if (fs.existsSync(HISTORY_FALLBACK_FILE)) {
+        const parsed = JSON.parse(fs.readFileSync(HISTORY_FALLBACK_FILE, 'utf-8'));
+        if (parsed && typeof parsed === 'object') {
+          for (const [k, rows] of Object.entries(parsed)) {
+            if (Array.isArray(rows)) {
+              const map = new Map<string, AiDailyUserUsageHistoryRow>();
+              for (const row of rows) {
+                if (row && typeof row === 'object' && row.dayKey && row.userId) {
+                  map.set(makeHistoryKey(row.dayKey, row.userId), row as AiDailyUserUsageHistoryRow);
+                }
+              }
+              historyRecordsByOrg.set(k, map);
+            }
+          }
+        }
+      }
+    } catch {
+      // Ignore parse errors
+    }
+  }
+  let map = historyRecordsByOrg.get(orgKey);
+  if (!map) {
+    map = new Map<string, AiDailyUserUsageHistoryRow>();
+    historyRecordsByOrg.set(orgKey, map);
+  }
+  return map;
+}
+
+function persistHistoryFallbackFileAll(): void {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const snapshot: Record<string, AiDailyUserUsageHistoryRow[]> = {};
+    for (const [orgKey, map] of historyRecordsByOrg.entries()) {
+      snapshot[orgKey] = Array.from(map.values());
+    }
+    fs.writeFileSync(HISTORY_FALLBACK_FILE, JSON.stringify(snapshot, null, 2), 'utf-8');
+  } catch {
+    // Non-fatal in read-only runtimes
+  }
+}
+
+function markHistoryRowDirty(orgKey: string, row: AiDailyUserUsageHistoryRow): void {
+  let dirty = dirtyHistoryRowsByOrg.get(orgKey);
+  if (!dirty) {
+    dirty = new Map<string, AiDailyUserUsageHistoryRow>();
+    dirtyHistoryRowsByOrg.set(orgKey, dirty);
+  }
+  dirty.set(makeHistoryKey(row.dayKey, row.userId), { ...row });
+}
+
+function recordHistoryRowInMemory(
+  store: OrgTokenStore,
+  dayKey: string,
+  user: { id: string; name: string; email: string; role: string },
+  promptDelta: number,
+  completionDelta: number,
+  requestDelta: number,
+  costDeltaUsd: number,
+  nowIso: string
+): void {
+  const orgKey = store.organizationId;
+  const orgMap = getOrCreateOrgHistoryMap(orgKey);
+  const hKey = makeHistoryKey(dayKey, user.id);
+  const pricing = store.ledger.pricing || DEFAULT_AI_TOKEN_PRICING;
+  const { dailyLimit } = getEffectiveUserDailyLimit(store, user.id);
+  const dailyOrgLimit = clampTokenLimit(
+    store.ledger.dailyOrgLimit ?? DEFAULT_DAILY_ORG_TOKEN_LIMIT,
+    DEFAULT_DAILY_ORG_TOKEN_LIMIT
+  );
+
+  const existing = orgMap.get(hKey);
+  const promptTokens = (existing?.promptTokens || 0) + Math.max(0, Math.round(promptDelta));
+  const completionTokens =
+    (existing?.completionTokens || 0) + Math.max(0, Math.round(completionDelta));
+  const updated: AiDailyUserUsageHistoryRow = {
+    id: existing?.id || makeHistoryRowId(orgKey, dayKey, user.id),
+    organizationId: orgKey,
+    dayKey,
+    userId: user.id,
+    userName: user.name || existing?.userName || 'User',
+    userEmail: user.email || existing?.userEmail || '',
+    userRole: user.role || existing?.userRole || 'Sales',
+    timezone: store.timezone,
+    promptTokens,
+    completionTokens,
+    totalTokens: promptTokens + completionTokens,
+    requestCount: (existing?.requestCount || 0) + Math.max(0, Math.round(requestDelta)),
+    costUsd: Number(((existing?.costUsd || 0) + Math.max(0, costDeltaUsd)).toFixed(8)),
+    dailyUserLimitSnapshot: dailyLimit,
+    dailyOrgLimitSnapshot: dailyOrgLimit,
+    inputCostPer1MUsd: pricing.inputCostPer1MUsd,
+    outputCostPer1MUsd: pricing.outputCostPer1MUsd,
+    usdToInrRate: pricing.usdToInrRate,
+    lastUsedAt: nowIso,
+    updatedAt: nowIso,
+  };
+  orgMap.set(hKey, updated);
+  markHistoryRowDirty(orgKey, updated);
+}
+
+function resolveOrgTimezoneSync(orgId?: string): string {
+  const key = normalizeOrgKey(orgId);
+  const cached = orgTimezones.get(key);
+  if (cached) return resolveSafeTimeZone(cached.tz);
+  return DEFAULT_ORG_TIMEZONE;
+}
+
+async function resolveOrgTimezone(orgId?: string): Promise<string> {
+  const key = normalizeOrgKey(orgId);
+  const cached = orgTimezones.get(key);
+  if (cached && cached.expiresAt > Date.now()) {
+    return resolveSafeTimeZone(cached.tz);
+  }
+  let tz = DEFAULT_ORG_TIMEZONE;
+  if (isDbConnected()) {
+    try {
+      const org = await getDb().organization.findUnique({
+        where: { id: key },
+        select: { timezone: true },
+      });
+      if (org?.timezone) {
+        tz = resolveSafeTimeZone(org.timezone);
+      }
+    } catch {
+      // Keep default timezone
+    }
+  }
+  orgTimezones.set(key, { tz, expiresAt: Date.now() + TIMEZONE_CACHE_TTL_MS });
+  const existingStore = orgTokenStores.get(key);
+  if (existingStore) {
+    existingStore.timezone = tz;
+    rolloverDayIfNeeded(existingStore);
+  }
+  return tz;
+}
+
+async function ensureHistoryTableReady(): Promise<boolean> {
+  if (!isDbConnected()) return false;
+  if (!historyTableReadyPromise) {
+    historyTableReadyPromise = (async () => {
+      try {
+        await getDb().$executeRawUnsafe(`
+          CREATE TABLE IF NOT EXISTS "ai_daily_user_usage" (
+            "id" TEXT NOT NULL,
+            "organization_id" TEXT NOT NULL,
+            "day_key" VARCHAR(10) NOT NULL,
+            "user_id" TEXT NOT NULL,
+            "user_name" VARCHAR(120) NOT NULL,
+            "user_email" VARCHAR(180) NOT NULL DEFAULT '',
+            "user_role" VARCHAR(60) NOT NULL DEFAULT 'Sales',
+            "timezone" VARCHAR(64) NOT NULL DEFAULT 'Asia/Kolkata',
+            "prompt_tokens" INTEGER NOT NULL DEFAULT 0,
+            "completion_tokens" INTEGER NOT NULL DEFAULT 0,
+            "total_tokens" INTEGER NOT NULL DEFAULT 0,
+            "request_count" INTEGER NOT NULL DEFAULT 0,
+            "cost_usd" DOUBLE PRECISION NOT NULL DEFAULT 0,
+            "daily_user_limit_snapshot" INTEGER NOT NULL DEFAULT 10000,
+            "daily_org_limit_snapshot" INTEGER NOT NULL DEFAULT 50000,
+            "input_cost_per_1m_usd" DOUBLE PRECISION NOT NULL DEFAULT 0.15,
+            "output_cost_per_1m_usd" DOUBLE PRECISION NOT NULL DEFAULT 0.6,
+            "usd_to_inr_rate" DOUBLE PRECISION NOT NULL DEFAULT 84,
+            "last_used_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            CONSTRAINT "ai_daily_user_usage_pkey" PRIMARY KEY ("id"),
+            CONSTRAINT "ai_daily_user_usage_org_day_user_key" UNIQUE ("organization_id", "day_key", "user_id")
+          )
+        `);
+        await getDb().$executeRawUnsafe(`
+          CREATE INDEX IF NOT EXISTS "ai_daily_user_usage_org_day_idx"
+          ON "ai_daily_user_usage" ("organization_id", "day_key")
+        `);
+        await getDb().$executeRawUnsafe(`
+          CREATE INDEX IF NOT EXISTS "ai_daily_user_usage_org_user_day_idx"
+          ON "ai_daily_user_usage" ("organization_id", "user_id", "day_key")
+        `);
+        return true;
+      } catch {
+        historyTableReadyPromise = null;
+        return false;
+      }
+    })();
+  }
+  return historyTableReadyPromise;
+}
+
+async function flushDirtyHistoryRows(orgKey: string): Promise<void> {
+  persistHistoryFallbackFileAll();
+  const dirtyMap = dirtyHistoryRowsByOrg.get(orgKey);
+  if (!dirtyMap || dirtyMap.size === 0) return;
+  if (!isDbConnected() || !(await ensureHistoryTableReady())) return;
+
+  const entries = Array.from(dirtyMap.entries());
+  for (const [entryKey, row] of entries) {
+    try {
+      await getDb().$executeRawUnsafe(
+        `INSERT INTO "ai_daily_user_usage" (
+          "id", "organization_id", "day_key", "user_id",
+          "user_name", "user_email", "user_role", "timezone",
+          "prompt_tokens", "completion_tokens", "total_tokens", "request_count",
+          "cost_usd", "daily_user_limit_snapshot", "daily_org_limit_snapshot",
+          "input_cost_per_1m_usd", "output_cost_per_1m_usd", "usd_to_inr_rate",
+          "last_used_at", "updated_at"
+        ) VALUES (
+          $1, $2, $3, $4,
+          $5, $6, $7, $8,
+          $9, $10, $11, $12,
+          $13, $14, $15,
+          $16, $17, $18,
+          $19::timestamptz, CURRENT_TIMESTAMP
+        )
+        ON CONFLICT ("organization_id", "day_key", "user_id")
+        DO UPDATE SET
+          "user_name" = EXCLUDED."user_name",
+          "user_email" = EXCLUDED."user_email",
+          "user_role" = EXCLUDED."user_role",
+          "timezone" = EXCLUDED."timezone",
+          "prompt_tokens" = GREATEST("ai_daily_user_usage"."prompt_tokens", EXCLUDED."prompt_tokens"),
+          "completion_tokens" = GREATEST("ai_daily_user_usage"."completion_tokens", EXCLUDED."completion_tokens"),
+          "total_tokens" = GREATEST("ai_daily_user_usage"."total_tokens", EXCLUDED."total_tokens"),
+          "request_count" = GREATEST("ai_daily_user_usage"."request_count", EXCLUDED."request_count"),
+          "cost_usd" = GREATEST("ai_daily_user_usage"."cost_usd", EXCLUDED."cost_usd"),
+          "daily_user_limit_snapshot" = EXCLUDED."daily_user_limit_snapshot",
+          "daily_org_limit_snapshot" = EXCLUDED."daily_org_limit_snapshot",
+          "input_cost_per_1m_usd" = EXCLUDED."input_cost_per_1m_usd",
+          "output_cost_per_1m_usd" = EXCLUDED."output_cost_per_1m_usd",
+          "usd_to_inr_rate" = EXCLUDED."usd_to_inr_rate",
+          "last_used_at" = GREATEST("ai_daily_user_usage"."last_used_at", EXCLUDED."last_used_at"),
+          "updated_at" = CURRENT_TIMESTAMP`,
+        row.id,
+        row.organizationId,
+        row.dayKey,
+        row.userId,
+        row.userName,
+        row.userEmail,
+        row.userRole,
+        row.timezone,
+        row.promptTokens,
+        row.completionTokens,
+        row.totalTokens,
+        row.requestCount,
+        row.costUsd,
+        row.dailyUserLimitSnapshot,
+        row.dailyOrgLimitSnapshot,
+        row.inputCostPer1MUsd,
+        row.outputCostPer1MUsd,
+        row.usdToInrRate,
+        row.lastUsedAt
+      );
+      dirtyMap.delete(entryKey);
+    } catch {
+      // Keep dirty entry so next flush retries
+    }
+  }
 }
 
 function loadFallbackFileAll(): Record<string, SerializedOrgTokenStore> {
@@ -209,6 +510,7 @@ export async function ensureOrgTokenStoreLoaded(orgId?: string): Promise<void> {
   }
 
   const promise = (async () => {
+    await resolveOrgTimezone(key);
     let hydrated: OrgTokenStore | null = null;
     if (isDbConnected() && (await ensureTokenUsageTableReady())) {
       try {
@@ -221,7 +523,7 @@ export async function ensureOrgTokenStoreLoaded(orgId?: string): Promise<void> {
             typeof rows[0].state_json === 'string'
               ? JSON.parse(rows[0].state_json)
               : rows[0].state_json;
-          hydrated = hydrateStoreFromSerialized(parsed);
+          hydrated = hydrateStoreFromSerialized(parsed, key);
         }
       } catch {
         // Fall through to file fallback
@@ -231,7 +533,7 @@ export async function ensureOrgTokenStoreLoaded(orgId?: string): Promise<void> {
     if (!hydrated && lastLoadedAt === 0) {
       const fileData = loadFallbackFileAll();
       if (fileData[key]) {
-        hydrated = hydrateStoreFromSerialized(fileData[key]);
+        hydrated = hydrateStoreFromSerialized(fileData[key], key);
       }
     }
 
@@ -269,6 +571,7 @@ async function persistOrgStore(orgId: string | undefined, store: OrgTokenStore):
       // Fallback file already persisted
     }
   }
+  await flushDirtyHistoryRows(key);
 }
 
 function clampTokenLimit(value: number, fallback: number): number {
@@ -303,9 +606,11 @@ function getOrCreateStore(orgId?: string): OrgTokenStore {
   const key = normalizeOrgKey(orgId);
   let store = orgTokenStores.get(key);
   if (!store) {
+    const timezone = resolveOrgTimezoneSync(key);
     const ledger = createInitialTokenLedger(
       getDefaultConfiguredLimit(process.env.AI_CHAT_TOKEN_LIMIT, DEFAULT_CHATBOT_TOKEN_LIMIT)
     );
+    ledger.dayKey = getDayKeyForTimezone(Date.now(), timezone);
     ledger.dailyOrgLimit = getDefaultConfiguredLimit(
       process.env.AI_DAILY_ORG_TOKEN_LIMIT,
       DEFAULT_DAILY_ORG_TOKEN_LIMIT
@@ -319,6 +624,8 @@ function getOrCreateStore(orgId?: string): OrgTokenStore {
       ledger,
       userRecords: new Map<string, UserTokenRecord>(),
       userDailyOverrides: new Map<string, number>(),
+      organizationId: key,
+      timezone,
     };
     orgTokenStores.set(key, store);
   }
@@ -327,20 +634,49 @@ function getOrCreateStore(orgId?: string): OrgTokenStore {
 }
 
 function rolloverDayIfNeeded(store: OrgTokenStore, nowMs: number = Date.now()): void {
-  const today = getUtcDayKey(nowMs);
-  if (store.ledger.dayKey !== today) {
-    store.ledger.dayKey = today;
-    store.ledger.dailyPromptTokensUsed = 0;
-    store.ledger.dailyCompletionTokensUsed = 0;
-    store.ledger.dailyRequestCount = 0;
-  }
+  const today = getDayKeyForTimezone(nowMs, store.timezone);
+  const pricing = store.ledger.pricing || DEFAULT_AI_TOKEN_PRICING;
+  const orgMap = getOrCreateOrgHistoryMap(store.organizationId);
+
   for (const record of store.userRecords.values()) {
     if (record.dayKey !== today) {
+      const priorPrompt = record.promptTokensToday || 0;
+      const priorCompletion = record.completionTokensToday || 0;
+      const priorRequests = record.requestsToday || 0;
+      // Archive any pre-existing counter snapshot before zeroing if not yet archived
+      if (
+        (priorPrompt > 0 || priorCompletion > 0 || priorRequests > 0) &&
+        record.dayKey &&
+        !orgMap.has(makeHistoryKey(record.dayKey, record.userId))
+      ) {
+        const priorCost = calculateTokenCostUsd(priorPrompt, priorCompletion, pricing).totalCostUsd;
+        recordHistoryRowInMemory(
+          store,
+          record.dayKey,
+          {
+            id: record.userId,
+            name: record.userName,
+            email: record.userEmail,
+            role: record.role,
+          },
+          priorPrompt,
+          priorCompletion,
+          priorRequests,
+          priorCost,
+          record.lastUsedAt || new Date(nowMs).toISOString()
+        );
+      }
       record.dayKey = today;
       record.promptTokensToday = 0;
       record.completionTokensToday = 0;
       record.requestsToday = 0;
     }
+  }
+  if (store.ledger.dayKey !== today) {
+    store.ledger.dayKey = today;
+    store.ledger.dailyPromptTokensUsed = 0;
+    store.ledger.dailyCompletionTokensUsed = 0;
+    store.ledger.dailyRequestCount = 0;
   }
 }
 
@@ -429,7 +765,7 @@ export function getOrgTokenQuotaSummary(
   }
 ): AiTokenQuotaSummary {
   const store = getOrCreateStore(orgId);
-  const base = computeTokenQuotaSummary(store.ledger);
+  const base = computeTokenQuotaSummary(store.ledger, Date.now(), store.timezone);
   const currentUserDaily = buildCurrentUserDailyQuota(store, options?.actor);
 
   let userUsage: AiUserTokenUsageRow[] | undefined;
@@ -562,12 +898,13 @@ export function recordOrgTokenUsage(
   ledger.lastRequestUsage = usage;
 
   if (actor?.id) {
+    const todayKey = getDayKeyForTimezone(Date.now(), store.timezone);
     const existing = store.userRecords.get(actor.id) || {
       userId: actor.id,
       userName: actor.name || 'User',
       userEmail: actor.email || '',
       role: actor.role || 'Sales',
-      dayKey: getUtcDayKey(),
+      dayKey: todayKey,
       promptTokensToday: 0,
       completionTokensToday: 0,
       requestsToday: 0,
@@ -578,6 +915,7 @@ export function recordOrgTokenUsage(
     existing.userName = actor.name || existing.userName;
     existing.userEmail = actor.email || existing.userEmail;
     existing.role = actor.role || existing.role;
+    existing.dayKey = todayKey;
     existing.promptTokensToday += usage.promptTokens;
     existing.completionTokensToday += usage.completionTokens;
     existing.requestsToday += 1;
@@ -586,6 +924,27 @@ export function recordOrgTokenUsage(
     existing.totalRequests += 1;
     existing.lastUsedAt = nowIso;
     store.userRecords.set(actor.id, existing);
+
+    const requestCostUsd = calculateTokenCostUsd(
+      usage.promptTokens,
+      usage.completionTokens,
+      ledger.pricing || DEFAULT_AI_TOKEN_PRICING
+    ).totalCostUsd;
+    recordHistoryRowInMemory(
+      store,
+      todayKey,
+      {
+        id: existing.userId,
+        name: existing.userName,
+        email: existing.userEmail,
+        role: existing.role,
+      },
+      usage.promptTokens,
+      usage.completionTokens,
+      1,
+      requestCostUsd,
+      nowIso
+    );
   }
 
   void persistOrgStore(orgId, store);
@@ -647,7 +1006,7 @@ export function updateOrgTokenLimit(
     };
   }
   if (options.resetDailyUsage) {
-    ledger.dayKey = getUtcDayKey();
+    ledger.dayKey = getDayKeyForTimezone(Date.now(), store.timezone);
     ledger.dailyPromptTokensUsed = 0;
     ledger.dailyCompletionTokensUsed = 0;
     ledger.dailyRequestCount = 0;
@@ -665,7 +1024,7 @@ export function updateOrgTokenLimit(
     ledger.dailyPromptTokensUsed = 0;
     ledger.dailyCompletionTokensUsed = 0;
     ledger.dailyRequestCount = 0;
-    ledger.dayKey = getUtcDayKey();
+    ledger.dayKey = getDayKeyForTimezone(Date.now(), store.timezone);
     ledger.cycleStartedAt = Date.now();
     ledger.lastRequestUsage = undefined;
     for (const record of store.userRecords.values()) {
@@ -682,4 +1041,238 @@ export function updateOrgTokenLimit(
   void persistOrgStore(orgId, store);
 
   return getOrgTokenQuotaSummary(orgId, { includeUsers: true, orgUsers });
+}
+
+function mapDbHistoryRow(raw: Record<string, any>): AiDailyUserUsageHistoryRow {
+  return {
+    id: String(raw.id),
+    organizationId: String(raw.organization_id),
+    dayKey: String(raw.day_key),
+    userId: String(raw.user_id),
+    userName: String(raw.user_name || 'User'),
+    userEmail: String(raw.user_email || ''),
+    userRole: String(raw.user_role || 'Sales'),
+    timezone: String(raw.timezone || DEFAULT_ORG_TIMEZONE),
+    promptTokens: Number(raw.prompt_tokens || 0),
+    completionTokens: Number(raw.completion_tokens || 0),
+    totalTokens: Number(raw.total_tokens || 0),
+    requestCount: Number(raw.request_count || 0),
+    costUsd: Number(raw.cost_usd || 0),
+    dailyUserLimitSnapshot: Number(raw.daily_user_limit_snapshot || DEFAULT_DAILY_USER_TOKEN_LIMIT),
+    dailyOrgLimitSnapshot: Number(raw.daily_org_limit_snapshot || DEFAULT_DAILY_ORG_TOKEN_LIMIT),
+    inputCostPer1MUsd: Number(raw.input_cost_per_1m_usd ?? DEFAULT_AI_TOKEN_PRICING.inputCostPer1MUsd),
+    outputCostPer1MUsd: Number(raw.output_cost_per_1m_usd ?? DEFAULT_AI_TOKEN_PRICING.outputCostPer1MUsd),
+    usdToInrRate: Number(raw.usd_to_inr_rate ?? DEFAULT_AI_TOKEN_PRICING.usdToInrRate),
+    lastUsedAt: raw.last_used_at ? new Date(raw.last_used_at).toISOString() : new Date().toISOString(),
+    updatedAt: raw.updated_at ? new Date(raw.updated_at).toISOString() : new Date().toISOString(),
+  };
+}
+
+function aggregateDaySummary(
+  dayKey: string,
+  dayRows: AiDailyUserUsageHistoryRow[],
+  fallbackOrgLimit: number,
+  fallbackFxRate: number
+): AiDailyTokenSummary {
+  let promptTokens = 0;
+  let completionTokens = 0;
+  let totalTokens = 0;
+  let requestCount = 0;
+  let costUsd = 0;
+  let dailyOrgLimitSnapshot = fallbackOrgLimit;
+  let usdToInrRate = fallbackFxRate;
+  const users = new Set<string>();
+  let latestUpdated = '';
+
+  for (const row of dayRows) {
+    promptTokens += row.promptTokens;
+    completionTokens += row.completionTokens;
+    totalTokens += row.totalTokens;
+    requestCount += row.requestCount;
+    costUsd += row.costUsd;
+    users.add(row.userId);
+    if (row.updatedAt >= latestUpdated) {
+      latestUpdated = row.updatedAt;
+      dailyOrgLimitSnapshot = row.dailyOrgLimitSnapshot;
+      usdToInrRate = row.usdToInrRate;
+    }
+  }
+
+  return {
+    dayKey,
+    promptTokens,
+    completionTokens,
+    totalTokens,
+    requestCount,
+    costUsd: Number(costUsd.toFixed(8)),
+    activeUsers: users.size,
+    dailyOrgLimitSnapshot,
+    usdToInrRate,
+  };
+}
+
+/**
+ * Returns historical daily AI token consumption per user and day for an organization.
+ * Strictly preserves snapshots across midnight rollovers and manual quota resets.
+ */
+export async function getOrgTokenUsageHistory(
+  orgId: string | undefined,
+  options: TokenUsageHistoryQueryOptions = {}
+): Promise<AiTokenUsageHistoryResponse> {
+  const key = normalizeOrgKey(orgId);
+  await ensureOrgTokenStoreLoaded(key);
+  const store = getOrCreateStore(key);
+  const timezone = await resolveOrgTimezone(key);
+  store.timezone = timezone;
+
+  const todayDayKey = getDayKeyForTimezone(Date.now(), timezone);
+  const yesterdayDayKey = shiftDayKey(todayDayKey, -1);
+
+  const rawTo = isValidDayKey(options.to) ? options.to : todayDayKey;
+  const rawFrom = isValidDayKey(options.from) ? options.from : shiftDayKey(rawTo, -6);
+  const from = rawFrom <= rawTo ? rawFrom : rawTo;
+  const to = rawFrom <= rawTo ? rawTo : rawFrom;
+  const filterUserId = options.userId?.trim() || undefined;
+
+  // Query window covers both requested [from, to] and today/yesterday comparison cards
+  const queryFrom = from < yesterdayDayKey ? from : yesterdayDayKey;
+  const queryTo = to > todayDayKey ? to : todayDayKey;
+
+  const mergedMap = new Map<string, AiDailyUserUsageHistoryRow>();
+  const localOrgMap = getOrCreateOrgHistoryMap(key);
+  for (const row of localOrgMap.values()) {
+    if (row.dayKey >= queryFrom && row.dayKey <= queryTo) {
+      mergedMap.set(makeHistoryKey(row.dayKey, row.userId), row);
+    }
+  }
+
+  if (isDbConnected() && (await ensureHistoryTableReady())) {
+    try {
+      const dbRows = await getDb().$queryRawUnsafe<Array<Record<string, any>>>(
+        `SELECT *
+         FROM "ai_daily_user_usage"
+         WHERE "organization_id" = $1
+           AND "day_key" >= $2
+           AND "day_key" <= $3
+         ORDER BY "day_key" DESC, "total_tokens" DESC`,
+        key,
+        queryFrom,
+        queryTo
+      );
+      for (const raw of dbRows) {
+        const mapped = mapDbHistoryRow(raw);
+        const hKey = makeHistoryKey(mapped.dayKey, mapped.userId);
+        const existing = mergedMap.get(hKey);
+        if (!existing || mapped.totalTokens >= existing.totalTokens) {
+          mergedMap.set(hKey, mapped);
+          localOrgMap.set(hKey, mapped);
+        }
+      }
+    } catch {
+      // Fall back to in-memory / local JSON history snapshot
+    }
+  }
+
+  const allWindowRows = Array.from(mergedMap.values()).filter((r) =>
+    filterUserId ? r.userId === filterUserId : true
+  );
+
+  const fallbackOrgLimit = store.ledger.dailyOrgLimit ?? DEFAULT_DAILY_ORG_TOKEN_LIMIT;
+  const fallbackFxRate = store.ledger.pricing?.usdToInrRate ?? DEFAULT_AI_TOKEN_PRICING.usdToInrRate;
+
+  const todayRows = allWindowRows.filter((r) => r.dayKey === todayDayKey);
+  const yesterdayRows = allWindowRows.filter((r) => r.dayKey === yesterdayDayKey);
+  const todaySummary = aggregateDaySummary(todayDayKey, todayRows, fallbackOrgLimit, fallbackFxRate);
+  const yesterdaySummary = aggregateDaySummary(
+    yesterdayDayKey,
+    yesterdayRows,
+    fallbackOrgLimit,
+    fallbackFxRate
+  );
+
+  const rangeRows = allWindowRows
+    .filter((r) => r.dayKey >= from && r.dayKey <= to)
+    .sort((a, b) =>
+      b.dayKey !== a.dayKey
+        ? b.dayKey.localeCompare(a.dayKey)
+        : b.totalTokens - a.totalTokens || a.userName.localeCompare(b.userName)
+    );
+
+  const rowsByDay = new Map<string, AiDailyUserUsageHistoryRow[]>();
+  for (const row of rangeRows) {
+    const list = rowsByDay.get(row.dayKey) || [];
+    list.push(row);
+    rowsByDay.set(row.dayKey, list);
+  }
+
+  const days = Array.from(rowsByDay.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([dayKey, dayRows]) =>
+      aggregateDaySummary(dayKey, dayRows, fallbackOrgLimit, fallbackFxRate)
+    );
+
+  const totals = days.reduce(
+    (acc, d) => ({
+      promptTokens: acc.promptTokens + d.promptTokens,
+      completionTokens: acc.completionTokens + d.completionTokens,
+      totalTokens: acc.totalTokens + d.totalTokens,
+      requestCount: acc.requestCount + d.requestCount,
+      costUsd: Number((acc.costUsd + d.costUsd).toFixed(8)),
+    }),
+    { promptTokens: 0, completionTokens: 0, totalTokens: 0, requestCount: 0, costUsd: 0 }
+  );
+
+  return {
+    organizationId: key,
+    timezone,
+    todayDayKey,
+    yesterdayDayKey,
+    from,
+    to,
+    comparison: {
+      today: todaySummary,
+      yesterday: yesterdaySummary,
+      tokenDelta: todaySummary.totalTokens - yesterdaySummary.totalTokens,
+      costDeltaUsd: Number((todaySummary.costUsd - yesterdaySummary.costUsd).toFixed(8)),
+    },
+    days,
+    rows: rangeRows,
+    totals,
+  };
+}
+
+/**
+ * Helper for tests/admin maintenance: records a historical snapshot directly for a specific dayKey.
+ * Useful in unit/API tests verifying rollover and multi-day aggregation without waiting 24 hours.
+ */
+export async function recordTokenUsageHistorySnapshotForTest(
+  orgId: string | undefined,
+  dayKey: string,
+  actor: TokenActorInfo & { id: string },
+  promptTokens: number,
+  completionTokens: number,
+  requestCount: number = 1
+): Promise<void> {
+  const key = normalizeOrgKey(orgId);
+  await ensureOrgTokenStoreLoaded(key);
+  const store = getOrCreateStore(key);
+  const pricing = store.ledger.pricing || DEFAULT_AI_TOKEN_PRICING;
+  const costUsd = calculateTokenCostUsd(promptTokens, completionTokens, pricing).totalCostUsd;
+  const tsIso = `${dayKey}T12:00:00.000Z`;
+  recordHistoryRowInMemory(
+    store,
+    dayKey,
+    {
+      id: actor.id,
+      name: actor.name || 'User',
+      email: actor.email || '',
+      role: actor.role || 'Sales',
+    },
+    promptTokens,
+    completionTokens,
+    requestCount,
+    costUsd,
+    tsIso
+  );
+  await flushDirtyHistoryRows(key);
 }

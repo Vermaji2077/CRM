@@ -17,7 +17,9 @@ import {
 } from '../../utils/aiTokenUsage';
 import { buildCsvString, triggerCsvDownload } from '../../utils/csvExport';
 import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../context/AuthContext';
 import { LoadingSkeleton } from '../common/LoadingSkeleton';
+import { AdminAiUsageHistoryPanel } from './AdminAiUsageHistoryPanel';
 
 const QUOTA_PRESETS = [
   { label: 'Conservative', dailyOrg: 25_000, dailyUser: 5_000, cycle: 500_000 },
@@ -45,6 +47,8 @@ const STATUS_TEXT_MAP: Record<AiTokenQuotaSummary['forecastStatus'], string> = {
 
 export const AdminAiUsageTab: React.FC<AdminAiUsageTabProps> = ({ orgId }) => {
   const { showToast } = useToast();
+  const { user } = useAuth();
+  const isSuperAdmin = user?.role === 'Super Admin';
   const [quota, setQuota] = useState<AiTokenQuotaSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [savingPolicy, setSavingPolicy] = useState(false);
@@ -714,6 +718,15 @@ export const AdminAiUsageTab: React.FC<AdminAiUsageTabProps> = ({ orgId }) => {
           </table>
         </div>
       </div>
+
+      {/* Super Admin-Only Historical Daily Usage & Limit Audit */}
+      {isSuperAdmin && (
+        <AdminAiUsageHistoryPanel
+          orgId={orgId}
+          knownUsers={userRows}
+          defaultTimezone={quota.timezone || 'Asia/Kolkata'}
+        />
+      )}
     </div>
   );
 };
