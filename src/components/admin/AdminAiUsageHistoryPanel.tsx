@@ -5,10 +5,7 @@ import {
   ChevronRight,
   Clock,
   Download,
-  RefreshCw,
   ShieldCheck,
-  TrendingDown,
-  TrendingUp,
 } from 'lucide-react';
 import {
   Bar,
@@ -37,12 +34,41 @@ interface AdminAiUsageHistoryPanelProps {
   orgId?: string;
   knownUsers: AiUserTokenUsageRow[];
   defaultTimezone?: string;
+  liveTodayOrgUsed?: number;
+  liveTodayOrgLimit?: number;
+  liveTodayCostUsd?: number;
+  refreshKey?: number;
+}
+
+function formatReadableDate(dayKey: string): string {
+  const [y, m, d] = dayKey.split('-').map(Number);
+  if (!y || !m || !d) return dayKey;
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+function formatShortDate(dayKey: string): string {
+  const [y, m, d] = dayKey.split('-').map(Number);
+  if (!y || !m || !d) return dayKey;
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    timeZone: 'UTC',
+  });
 }
 
 export const AdminAiUsageHistoryPanel: React.FC<AdminAiUsageHistoryPanelProps> = ({
   orgId,
   knownUsers,
   defaultTimezone = 'Asia/Kolkata',
+  liveTodayOrgUsed,
+  liveTodayOrgLimit,
+  liveTodayCostUsd,
+  refreshKey = 0,
 }) => {
   const { showToast } = useToast();
   const [preset, setPreset] = useState<RangePreset>('7d');
@@ -70,7 +96,6 @@ export const AdminAiUsageHistoryPanel: React.FC<AdminAiUsageHistoryPanelProps> =
         });
         if (res.success && res.data) {
           setHistory(res.data);
-          // Default expand yesterday if present and nothing expanded yet, else newest day
           const availableDays = res.data.days.map((d) => d.dayKey);
           setExpandedDay((prev) => {
             if (prev && availableDays.includes(prev)) return prev;
@@ -93,7 +118,7 @@ export const AdminAiUsageHistoryPanel: React.FC<AdminAiUsageHistoryPanelProps> =
 
   useEffect(() => {
     void loadHistory(fromDate, toDate, selectedUserId);
-  }, [loadHistory, fromDate, toDate, selectedUserId, orgId]);
+  }, [loadHistory, fromDate, toDate, selectedUserId, orgId, refreshKey]);
 
   const applyPreset = (nextPreset: Exclude<RangePreset, 'custom'>) => {
     const tz = history?.timezone || defaultTimezone;
@@ -149,53 +174,44 @@ export const AdminAiUsageHistoryPanel: React.FC<AdminAiUsageHistoryPanelProps> =
     }
     const headers = [
       'Date',
-      'Timezone',
-      'User ID',
       'Employee',
       'Email',
       'Role',
-      'Prompt Tokens',
-      'Completion Tokens',
-      'Total Tokens',
-      'Requests',
-      'Cost (USD)',
+      'Total Tokens Used',
+      'Messages',
       'Cost (INR)',
-      'User Daily Limit Snapshot',
-      'Org Daily Limit Snapshot',
-      'Input $/1M',
-      'Output $/1M',
-      'USD/INR Rate',
-      'Last Used At',
+      'Cost (USD)',
+      'User Daily Limit (That Day)',
+      'Org Daily Limit (That Day)',
+      'Timezone',
     ];
     const csvRows = history.rows.map((r) => [
       r.dayKey,
-      r.timezone,
-      r.userId,
       r.userName,
       r.userEmail,
       r.userRole,
-      r.promptTokens,
-      r.completionTokens,
       r.totalTokens,
       r.requestCount,
+      (r.costUsd * r.usdToInrRate).toFixed(2),
       r.costUsd.toFixed(6),
-      (r.costUsd * r.usdToInrRate).toFixed(4),
       r.dailyUserLimitSnapshot,
       r.dailyOrgLimitSnapshot,
-      r.inputCostPer1MUsd,
-      r.outputCostPer1MUsd,
-      r.usdToInrRate,
-      r.lastUsedAt,
+      r.timezone,
     ]);
     const csv = buildCsvString([headers, ...csvRows]);
     triggerCsvDownload(`ai-token-history-${history.from}-to-${history.to}.csv`, csv);
-    showToast(`Exported ${history.rows.length} historical record(s).`, 'success');
+    showToast(`Exported ${history.rows.length} record(s).`, 'success');
   };
 
   const todaySummary = history?.comparison.today;
   const yesterdaySummary = history?.comparison.yesterday;
-  const tokenDelta = history?.comparison.tokenDelta ?? 0;
-  const costDeltaUsd = history?.comparison.costDeltaUsd ?? 0;
+  const isFilteredByUser = Boolean(selectedUserId);
+  const todayUnassignedGap =
+    !isFilteredByUser &&
+    typeof liveTodayOrgUsed === 'number' &&
+    todaySummary
+      ? Math.max(0, liveTodayOrgUsed - todaySummary.totalTokens)
+      : 0;
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xs overflow-hidden">
@@ -205,7 +221,7 @@ export const AdminAiUsageHistoryPanel: React.FC<AdminAiUsageHistoryPanelProps> =
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Calendar className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-              <span>Daily Token Usage History</span>
+              <span>Daily Usage History</span>
             </h3>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800">
               <ShieldCheck className="w-3 h-3" />
@@ -217,20 +233,11 @@ export const AdminAiUsageHistoryPanel: React.FC<AdminAiUsageHistoryPanelProps> =
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Stored permanently per day &amp; user in PostgreSQL. Preserved across midnight rollovers and manual quota resets.
+            Click any date to see exactly who used how many tokens and what their daily limit was that day.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void loadHistory(fromDate, toDate, selectedUserId)}
-            disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-60 cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </button>
           <button
             type="button"
             onClick={handleExportCsv}
@@ -268,34 +275,29 @@ export const AdminAiUsageHistoryPanel: React.FC<AdminAiUsageHistoryPanelProps> =
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <label className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-            <span>From</span>
-            <input
-              type="date"
-              aria-label="History start date"
-              value={fromDate}
-              max={toDate}
-              onChange={(e) => {
-                setPreset('custom');
-                setFromDate(e.target.value);
-              }}
-              className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono text-xs"
-            />
-          </label>
-          <label className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-            <span>To</span>
-            <input
-              type="date"
-              aria-label="History end date"
-              value={toDate}
-              min={fromDate}
-              onChange={(e) => {
-                setPreset('custom');
-                setToDate(e.target.value);
-              }}
-              className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono text-xs"
-            />
-          </label>
+          <input
+            type="date"
+            aria-label="History start date"
+            value={fromDate}
+            max={toDate}
+            onChange={(e) => {
+              setPreset('custom');
+              setFromDate(e.target.value);
+            }}
+            className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono text-xs"
+          />
+          <span className="text-slate-400">to</span>
+          <input
+            type="date"
+            aria-label="History end date"
+            value={toDate}
+            min={fromDate}
+            onChange={(e) => {
+              setPreset('custom');
+              setToDate(e.target.value);
+            }}
+            className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono text-xs"
+          />
         </div>
 
         <select
@@ -304,7 +306,7 @@ export const AdminAiUsageHistoryPanel: React.FC<AdminAiUsageHistoryPanelProps> =
           onChange={(e) => setSelectedUserId(e.target.value)}
           className="ml-auto px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200"
         >
-          <option value="">All Employees</option>
+          <option value="">All Employees (Org Total)</option>
           {userFilterOptions.map((u) => (
             <option key={u.id} value={u.id}>
               {u.label}
@@ -321,87 +323,71 @@ export const AdminAiUsageHistoryPanel: React.FC<AdminAiUsageHistoryPanelProps> =
           </div>
         )}
 
-        {/* Today vs Yesterday comparison */}
+        {/* Clear 3-card comparison */}
         {todaySummary && yesterdaySummary && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Yesterday ({yesterdaySummary.dayKey})
+              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Yesterday • {formatReadableDate(yesterdaySummary.dayKey)}
               </div>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-xl font-bold font-mono text-slate-900 dark:text-white">
-                  {yesterdaySummary.totalTokens.toLocaleString()}
-                </span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  tokens • {yesterdaySummary.requestCount} msgs
-                </span>
+              <div className="mt-1 text-xl font-bold font-mono text-slate-900 dark:text-white">
+                {yesterdaySummary.totalTokens.toLocaleString()}{' '}
+                <span className="text-xs font-normal text-slate-400">tokens</span>
               </div>
-              <div className="mt-1 text-[11px] font-mono text-slate-600 dark:text-slate-300">
-                {formatUsdCost(yesterdaySummary.costUsd)} ({formatInrFromUsd(yesterdaySummary.costUsd, yesterdaySummary.usdToInrRate)})
-                {' • '}Limit {yesterdaySummary.dailyOrgLimitSnapshot.toLocaleString()}
+              <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-300">
+                {formatInrFromUsd(yesterdaySummary.costUsd, yesterdaySummary.usdToInrRate)} ({formatUsdCost(yesterdaySummary.costUsd)}) • {yesterdaySummary.requestCount} msgs • Limit {yesterdaySummary.dailyOrgLimitSnapshot.toLocaleString()}
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/40">
+              <div className="text-xs font-semibold text-blue-700 dark:text-blue-300">
+                Today • {formatReadableDate(todaySummary.dayKey)}
+              </div>
+              <div className="mt-1 text-xl font-bold font-mono text-slate-900 dark:text-white">
+                {(!isFilteredByUser && typeof liveTodayOrgUsed === 'number'
+                  ? liveTodayOrgUsed
+                  : todaySummary.totalTokens
+                ).toLocaleString()}{' '}
+                <span className="text-xs font-normal text-slate-400">tokens</span>
+              </div>
+              <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-300">
+                {formatInrFromUsd(
+                  !isFilteredByUser && typeof liveTodayCostUsd === 'number'
+                    ? liveTodayCostUsd
+                    : todaySummary.costUsd,
+                  todaySummary.usdToInrRate
+                )}{' '}
+                • Limit{' '}
+                {(
+                  (!isFilteredByUser && liveTodayOrgLimit) ||
+                  todaySummary.dailyOrgLimitSnapshot
+                ).toLocaleString()}
+                {todayUnassignedGap > 0 && (
+                  <span className="block text-amber-700 dark:text-amber-300 mt-0.5 font-medium">
+                    Users tracked: {todaySummary.totalTokens.toLocaleString()} + Unassigned/earlier: {todayUnassignedGap.toLocaleString()}
+                  </span>
+                )}
               </div>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Today ({todaySummary.dayKey})
+              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Total in Selected Dates
               </div>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-xl font-bold font-mono text-slate-900 dark:text-white">
-                  {todaySummary.totalTokens.toLocaleString()}
-                </span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  tokens • {todaySummary.requestCount} msgs
-                </span>
+              <div className="mt-1 text-xl font-bold font-mono text-slate-900 dark:text-white">
+                {(history?.totals.totalTokens || 0).toLocaleString()}{' '}
+                <span className="text-xs font-normal text-slate-400">tokens</span>
               </div>
-              <div className="mt-1 text-[11px] font-mono text-slate-600 dark:text-slate-300">
-                {formatUsdCost(todaySummary.costUsd)} ({formatInrFromUsd(todaySummary.costUsd, todaySummary.usdToInrRate)})
-                {' • '}Limit {todaySummary.dailyOrgLimitSnapshot.toLocaleString()}
-              </div>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Selected Range Total
-              </div>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-xl font-bold font-mono text-slate-900 dark:text-white">
-                  {(history?.totals.totalTokens || 0).toLocaleString()}
-                </span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  tokens • {history?.totals.requestCount || 0} msgs
-                </span>
-              </div>
-              <div className="mt-1 flex items-center gap-2 text-[11px] font-mono">
-                <span className="text-slate-700 dark:text-slate-200">
-                  {formatUsdCost(history?.totals.costUsd || 0)}
-                </span>
-                <span
-                  className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full font-semibold ${
-                    tokenDelta > 0
-                      ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
-                      : tokenDelta < 0
-                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-                  }`}
-                  title={`Today vs yesterday cost delta: ${costDeltaUsd >= 0 ? '+' : ''}${formatUsdCost(Math.abs(costDeltaUsd))}`}
-                >
-                  {tokenDelta > 0 ? (
-                    <TrendingUp className="w-3 h-3" />
-                  ) : tokenDelta < 0 ? (
-                    <TrendingDown className="w-3 h-3" />
-                  ) : null}
-                  {tokenDelta >= 0 ? '+' : ''}
-                  {tokenDelta.toLocaleString()} vs yest.
-                </span>
+              <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-300">
+                {formatInrFromUsd(history?.totals.costUsd || 0, todaySummary.usdToInrRate)} ({formatUsdCost(history?.totals.costUsd || 0)}) • {history?.totals.requestCount || 0} msgs
               </div>
             </div>
           </div>
         )}
 
-        {/* Daily Bar Chart */}
+        {/* Simple Bar Chart */}
         {history && history.days.length > 0 && (
-          <div className="h-52 w-full rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20 p-3">
+          <div className="h-44 w-full rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20 p-3">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={history.days}
@@ -416,27 +402,21 @@ export const AdminAiUsageHistoryPanel: React.FC<AdminAiUsageHistoryPanelProps> =
                 <XAxis
                   dataKey="dayKey"
                   tick={{ fontSize: 11 }}
-                  tickFormatter={(v: string) => v.slice(5)}
+                  tickFormatter={formatShortDate}
                 />
-                <YAxis tick={{ fontSize: 11 }} width={48} />
+                <YAxis tick={{ fontSize: 11 }} width={52} />
                 <Tooltip
                   formatter={(value: unknown) => [
                     `${Number(value || 0).toLocaleString()} tokens`,
-                    'Total Usage',
+                    'Used',
                   ]}
-                  labelFormatter={(label: unknown) => `Date: ${String(label || '')}`}
+                  labelFormatter={(label: unknown) => formatReadableDate(String(label || ''))}
                 />
                 <Bar dataKey="totalTokens" radius={[6, 6, 0, 0]} cursor="pointer">
                   {history.days.map((d) => (
                     <Cell
                       key={d.dayKey}
-                      fill={
-                        d.dayKey === expandedDay
-                          ? '#2563eb'
-                          : d.dayKey === history.yesterdayDayKey
-                          ? '#6366f1'
-                          : '#94a3b8'
-                      }
+                      fill={d.dayKey === expandedDay ? '#2563eb' : '#94a3b8'}
                     />
                   ))}
                 </Bar>
@@ -445,18 +425,18 @@ export const AdminAiUsageHistoryPanel: React.FC<AdminAiUsageHistoryPanelProps> =
           </div>
         )}
 
-        {/* Expandable Day-by-Day Table */}
+        {/* Clean Day-by-Day Table */}
         {loading && !history ? (
           <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-            Loading historical token usage...
+            Loading history...
           </div>
         ) : daysNewestFirst.length === 0 ? (
           <div className="py-8 px-4 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 text-center space-y-1">
             <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-              No archived usage recorded for {fromDate} to {toDate}
+              No usage recorded between {formatReadableDate(fromDate)} and {formatReadableDate(toDate)}
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-              Every AI request now records a permanent daily snapshot per user (including the limits and pricing active on that day). Past days before this feature was added were not previously archived.
+              Every chatbot message is now saved permanently per day and user. Days before this feature was added were not archived.
             </p>
           </div>
         ) : (
@@ -465,10 +445,10 @@ export const AdminAiUsageHistoryPanel: React.FC<AdminAiUsageHistoryPanelProps> =
               <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">
                 <tr>
                   <th className="py-2.5 px-4">Date</th>
-                  <th className="py-2.5 px-4">Users</th>
-                  <th className="py-2.5 px-4">Tokens</th>
+                  <th className="py-2.5 px-4">People</th>
+                  <th className="py-2.5 px-4">Tokens Used</th>
                   <th className="py-2.5 px-4">Messages</th>
-                  <th className="py-2.5 px-4">Org Limit (That Day)</th>
+                  <th className="py-2.5 px-4">Org Limit</th>
                   <th className="py-2.5 px-4 text-right">Cost</th>
                 </tr>
               </thead>
@@ -482,6 +462,9 @@ export const AdminAiUsageHistoryPanel: React.FC<AdminAiUsageHistoryPanelProps> =
                       : day.dayKey === history?.yesterdayDayKey
                       ? 'Yesterday'
                       : null;
+                  const isTodayRow = day.dayKey === history?.todayDayKey;
+                  const gapForDay = isTodayRow ? todayUnassignedGap : 0;
+                  const displayDayTotal = day.totalTokens + gapForDay;
 
                   return (
                     <React.Fragment key={day.dayKey}>
@@ -489,29 +472,31 @@ export const AdminAiUsageHistoryPanel: React.FC<AdminAiUsageHistoryPanelProps> =
                         onClick={() => setExpandedDay(isOpen ? null : day.dayKey)}
                         className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 cursor-pointer"
                       >
-                        <td className="py-3 px-4 font-mono font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                        <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                           <span className="inline-flex items-center gap-1.5">
                             {isOpen ? (
                               <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
                             ) : (
                               <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
                             )}
-                            <span>{day.dayKey}</span>
+                            <span>{formatReadableDate(day.dayKey)}</span>
                             {dayLabel && (
-                              <span className="px-1.5 py-0.5 rounded-md text-[10px] font-sans font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
+                              <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
                                 {dayLabel}
                               </span>
                             )}
                           </span>
                         </td>
-                        <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-300">
+                        <td className="py-3 px-4 text-slate-600 dark:text-slate-300">
                           {day.activeUsers}
                         </td>
                         <td className="py-3 px-4 font-mono font-semibold text-slate-900 dark:text-white">
-                          {day.totalTokens.toLocaleString()}
-                          <span className="ml-1.5 text-[10px] font-normal text-slate-400">
-                            ({day.promptTokens.toLocaleString()}p / {day.completionTokens.toLocaleString()}c)
-                          </span>
+                          {displayDayTotal.toLocaleString()}
+                          {gapForDay > 0 && (
+                            <span className="ml-1.5 text-[10px] font-sans font-normal text-amber-600 dark:text-amber-400">
+                              (incl. {gapForDay.toLocaleString()} unassigned)
+                            </span>
+                          )}
                         </td>
                         <td className="py-3 px-4 font-mono text-slate-700 dark:text-slate-300">
                           {day.requestCount}
@@ -520,62 +505,91 @@ export const AdminAiUsageHistoryPanel: React.FC<AdminAiUsageHistoryPanelProps> =
                           {day.dailyOrgLimitSnapshot.toLocaleString()}
                         </td>
                         <td className="py-3 px-4 font-mono text-right text-slate-900 dark:text-white whitespace-nowrap">
-                          {formatUsdCost(day.costUsd)}
-                          <span className="ml-1 text-[10px] text-slate-400">
-                            ({formatInrFromUsd(day.costUsd, day.usdToInrRate)})
-                          </span>
+                          {formatInrFromUsd(day.costUsd, day.usdToInrRate)}
                         </td>
                       </tr>
                       {isOpen && (
                         <tr className="bg-slate-50/60 dark:bg-slate-800/25">
                           <td colSpan={6} className="px-4 py-3">
                             <div className="overflow-x-auto rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900">
-                              <table className="w-full text-left text-[11px]">
-                                <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                              <table className="w-full text-left text-xs">
+                                <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[11px]">
                                   <tr>
                                     <th className="py-2 px-3">Employee</th>
-                                    <th className="py-2 px-3">Role</th>
-                                    <th className="py-2 px-3">Used (P / C)</th>
-                                    <th className="py-2 px-3">Msgs</th>
-                                    <th className="py-2 px-3">User Limit (That Day)</th>
+                                    <th className="py-2 px-3">Tokens Used</th>
+                                    <th className="py-2 px-3">Share</th>
+                                    <th className="py-2 px-3">Messages</th>
+                                    <th className="py-2 px-3">Daily Limit</th>
                                     <th className="py-2 px-3 text-right">Cost</th>
                                   </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                  {userRows.map((u) => (
-                                    <tr key={`${u.dayKey}-${u.userId}`}>
-                                      <td className="py-2 px-3">
-                                        <div className="font-semibold text-slate-900 dark:text-white">
-                                          {u.userName}
-                                        </div>
-                                        <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                                          {u.userEmail || u.userId}
-                                        </div>
+                                  {userRows.map((u) => {
+                                    const share =
+                                      displayDayTotal > 0
+                                        ? Math.round((u.totalTokens / displayDayTotal) * 100)
+                                        : 0;
+                                    return (
+                                      <tr key={`${u.dayKey}-${u.userId}`}>
+                                        <td className="py-2 px-3">
+                                          <span className="font-semibold text-slate-900 dark:text-white">
+                                            {u.userName}
+                                          </span>
+                                          <span className="ml-1.5 text-[11px] text-slate-400">
+                                            {u.userRole}
+                                          </span>
+                                        </td>
+                                        <td className="py-2 px-3 font-mono font-semibold text-slate-900 dark:text-white">
+                                          {u.totalTokens.toLocaleString()}
+                                        </td>
+                                        <td className="py-2 px-3 font-mono text-slate-500 dark:text-slate-400">
+                                          {share}%
+                                        </td>
+                                        <td className="py-2 px-3 font-mono text-slate-700 dark:text-slate-300">
+                                          {u.requestCount}
+                                        </td>
+                                        <td className="py-2 px-3 font-mono text-slate-600 dark:text-slate-300">
+                                          {u.dailyUserLimitSnapshot.toLocaleString()}
+                                        </td>
+                                        <td className="py-2 px-3 font-mono text-right text-slate-900 dark:text-white whitespace-nowrap">
+                                          {formatInrFromUsd(u.costUsd, u.usdToInrRate)}
+                                        </td>
+                                      </tr>
+                                    );
+                                  })}
+                                  {gapForDay > 0 && (
+                                    <tr className="text-amber-800 dark:text-amber-300 bg-amber-50/50 dark:bg-amber-950/20">
+                                      <td className="py-2 px-3 font-medium">
+                                        Earlier / Unassigned Usage
                                       </td>
-                                      <td className="py-2 px-3 text-slate-600 dark:text-slate-300">
-                                        {u.userRole}
+                                      <td className="py-2 px-3 font-mono font-semibold">
+                                        {gapForDay.toLocaleString()}
                                       </td>
-                                      <td className="py-2 px-3 font-mono text-slate-900 dark:text-white">
-                                        {u.totalTokens.toLocaleString()}{' '}
-                                        <span className="text-slate-400">
-                                          ({u.promptTokens.toLocaleString()} / {u.completionTokens.toLocaleString()})
-                                        </span>
+                                      <td className="py-2 px-3 font-mono">
+                                        {Math.round((gapForDay / displayDayTotal) * 100)}%
                                       </td>
-                                      <td className="py-2 px-3 font-mono text-slate-700 dark:text-slate-300">
-                                        {u.requestCount}
-                                      </td>
-                                      <td className="py-2 px-3 font-mono text-slate-600 dark:text-slate-300">
-                                        {u.dailyUserLimitSnapshot.toLocaleString()}
-                                      </td>
-                                      <td className="py-2 px-3 font-mono text-right text-slate-900 dark:text-white whitespace-nowrap">
-                                        {formatUsdCost(u.costUsd)}{' '}
-                                        <span className="text-slate-400">
-                                          ({formatInrFromUsd(u.costUsd, u.usdToInrRate)})
-                                        </span>
-                                      </td>
+                                      <td className="py-2 px-3 font-mono">—</td>
+                                      <td className="py-2 px-3 font-mono">—</td>
+                                      <td className="py-2 px-3 font-mono text-right">—</td>
                                     </tr>
-                                  ))}
+                                  )}
                                 </tbody>
+                                <tfoot className="bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-700 font-bold text-slate-900 dark:text-white">
+                                  <tr>
+                                    <td className="py-2 px-3">Day Total</td>
+                                    <td className="py-2 px-3 font-mono">
+                                      {displayDayTotal.toLocaleString()}
+                                    </td>
+                                    <td className="py-2 px-3 font-mono">100%</td>
+                                    <td className="py-2 px-3 font-mono">{day.requestCount}</td>
+                                    <td className="py-2 px-3 font-mono">
+                                      {day.dailyOrgLimitSnapshot.toLocaleString()}
+                                    </td>
+                                    <td className="py-2 px-3 font-mono text-right">
+                                      {formatInrFromUsd(day.costUsd, day.usdToInrRate)}
+                                    </td>
+                                  </tr>
+                                </tfoot>
                               </table>
                             </div>
                           </td>

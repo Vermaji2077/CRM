@@ -232,6 +232,61 @@ function markHistoryRowDirty(orgKey: string, row: AiDailyUserUsageHistoryRow): v
   dirty.set(makeHistoryKey(row.dayKey, row.userId), { ...row });
 }
 
+/**
+ * Ensures any tokens already present in today's active userRecords (e.g., from before
+ * the history table was added) are mirrored into ai_daily_user_usage so the History
+ * panel's Today total matches the live AI Limits & Cost tab.
+ */
+function syncTodayUserRecordsToHistory(store: OrgTokenStore): void {
+  const orgKey = store.organizationId;
+  const todayKey = getDayKeyForTimezone(Date.now(), store.timezone);
+  const orgMap = getOrCreateOrgHistoryMap(orgKey);
+  const pricing = store.ledger.pricing || DEFAULT_AI_TOKEN_PRICING;
+  const { dailyUserLimit = DEFAULT_DAILY_USER_TOKEN_LIMIT, dailyOrgLimit = DEFAULT_DAILY_ORG_TOKEN_LIMIT } = store.ledger;
+  const nowIso = new Date().toISOString();
+
+  for (const rec of store.userRecords.values()) {
+    if (rec.dayKey !== todayKey) continue;
+    const recTotal = (rec.promptTokensToday || 0) + (rec.completionTokensToday || 0);
+    if (recTotal <= 0) continue;
+
+    const hKey = makeHistoryKey(todayKey, rec.userId);
+    const existing = orgMap.get(hKey);
+    if (!existing || recTotal > existing.totalTokens) {
+      const { dailyLimit } = getEffectiveUserDailyLimit(store, rec.userId);
+      const costUsd = calculateTokenCostUsd(
+        rec.promptTokensToday || 0,
+        rec.completionTokensToday || 0,
+        pricing
+      ).totalCostUsd;
+      const syncedRow: AiDailyUserUsageHistoryRow = {
+        id: existing?.id || makeHistoryRowId(orgKey, todayKey, rec.userId),
+        organizationId: orgKey,
+        dayKey: todayKey,
+        userId: rec.userId,
+        userName: rec.userName || existing?.userName || 'User',
+        userEmail: rec.userEmail || existing?.userEmail || '',
+        userRole: rec.role || existing?.userRole || 'Sales',
+        timezone: store.timezone,
+        promptTokens: rec.promptTokensToday || 0,
+        completionTokens: rec.completionTokensToday || 0,
+        totalTokens: recTotal,
+        requestCount: rec.requestsToday || 0,
+        costUsd: Number(Math.max(existing?.costUsd || 0, costUsd).toFixed(8)),
+        dailyUserLimitSnapshot: dailyLimit || dailyUserLimit,
+        dailyOrgLimitSnapshot: dailyOrgLimit,
+        inputCostPer1MUsd: pricing.inputCostPer1MUsd,
+        outputCostPer1MUsd: pricing.outputCostPer1MUsd,
+        usdToInrRate: pricing.usdToInrRate,
+        lastUsedAt: rec.lastUsedAt || nowIso,
+        updatedAt: nowIso,
+      };
+      orgMap.set(hKey, syncedRow);
+      markHistoryRowDirty(orgKey, syncedRow);
+    }
+  }
+}
+
 function recordHistoryRowInMemory(
   store: OrgTokenStore,
   dayKey: string,
@@ -539,6 +594,8 @@ export async function ensureOrgTokenStoreLoaded(orgId?: string): Promise<void> {
 
     if (hydrated) {
       orgTokenStores.set(key, hydrated);
+      // Backfill today's existing user counters into daily history so UI totals never diverge
+      syncTodayUserRecordsToHistory(hydrated);
     } else if (!orgTokenStores.has(key)) {
       getOrCreateStore(key);
     }
@@ -897,55 +954,58 @@ export function recordOrgTokenUsage(
   ledger.dailyRequestCount = (ledger.dailyRequestCount || 0) + 1;
   ledger.lastRequestUsage = usage;
 
-  if (actor?.id) {
-    const todayKey = getDayKeyForTimezone(Date.now(), store.timezone);
-    const existing = store.userRecords.get(actor.id) || {
-      userId: actor.id,
-      userName: actor.name || 'User',
-      userEmail: actor.email || '',
-      role: actor.role || 'Sales',
-      dayKey: todayKey,
-      promptTokensToday: 0,
-      completionTokensToday: 0,
-      requestsToday: 0,
-      totalPromptTokens: 0,
-      totalCompletionTokens: 0,
-      totalRequests: 0,
-    };
-    existing.userName = actor.name || existing.userName;
-    existing.userEmail = actor.email || existing.userEmail;
-    existing.role = actor.role || existing.role;
-    existing.dayKey = todayKey;
-    existing.promptTokensToday += usage.promptTokens;
-    existing.completionTokensToday += usage.completionTokens;
-    existing.requestsToday += 1;
-    existing.totalPromptTokens += usage.promptTokens;
-    existing.totalCompletionTokens += usage.completionTokens;
-    existing.totalRequests += 1;
-    existing.lastUsedAt = nowIso;
-    store.userRecords.set(actor.id, existing);
+  const todayKey = getDayKeyForTimezone(Date.now(), store.timezone);
+  const resolvedActorId = actor?.id || 'system_unattributed';
+  const resolvedActorName = actor?.id ? actor.name || 'User' : 'System / Unassigned';
+  const resolvedActorEmail = actor?.id ? actor.email || '' : '';
+  const resolvedActorRole = actor?.id ? actor.role || 'Sales' : 'System';
 
-    const requestCostUsd = calculateTokenCostUsd(
-      usage.promptTokens,
-      usage.completionTokens,
-      ledger.pricing || DEFAULT_AI_TOKEN_PRICING
-    ).totalCostUsd;
-    recordHistoryRowInMemory(
-      store,
-      todayKey,
-      {
-        id: existing.userId,
-        name: existing.userName,
-        email: existing.userEmail,
-        role: existing.role,
-      },
-      usage.promptTokens,
-      usage.completionTokens,
-      1,
-      requestCostUsd,
-      nowIso
-    );
-  }
+  const existing = store.userRecords.get(resolvedActorId) || {
+    userId: resolvedActorId,
+    userName: resolvedActorName,
+    userEmail: resolvedActorEmail,
+    role: resolvedActorRole,
+    dayKey: todayKey,
+    promptTokensToday: 0,
+    completionTokensToday: 0,
+    requestsToday: 0,
+    totalPromptTokens: 0,
+    totalCompletionTokens: 0,
+    totalRequests: 0,
+  };
+  existing.userName = resolvedActorName || existing.userName;
+  existing.userEmail = resolvedActorEmail || existing.userEmail;
+  existing.role = resolvedActorRole || existing.role;
+  existing.dayKey = todayKey;
+  existing.promptTokensToday += usage.promptTokens;
+  existing.completionTokensToday += usage.completionTokens;
+  existing.requestsToday += 1;
+  existing.totalPromptTokens += usage.promptTokens;
+  existing.totalCompletionTokens += usage.completionTokens;
+  existing.totalRequests += 1;
+  existing.lastUsedAt = nowIso;
+  store.userRecords.set(resolvedActorId, existing);
+
+  const requestCostUsd = calculateTokenCostUsd(
+    usage.promptTokens,
+    usage.completionTokens,
+    ledger.pricing || DEFAULT_AI_TOKEN_PRICING
+  ).totalCostUsd;
+  recordHistoryRowInMemory(
+    store,
+    todayKey,
+    {
+      id: existing.userId,
+      name: existing.userName,
+      email: existing.userEmail,
+      role: existing.role,
+    },
+    usage.promptTokens,
+    usage.completionTokens,
+    1,
+    requestCostUsd,
+    nowIso
+  );
 
   void persistOrgStore(orgId, store);
 
@@ -1139,6 +1199,8 @@ export async function getOrgTokenUsageHistory(
   const queryTo = to > todayDayKey ? to : todayDayKey;
 
   const mergedMap = new Map<string, AiDailyUserUsageHistoryRow>();
+  // Sync today's active ledger user counters into history map first so Today stays aligned
+  syncTodayUserRecordsToHistory(store);
   const localOrgMap = getOrCreateOrgHistoryMap(key);
   for (const row of localOrgMap.values()) {
     if (row.dayKey >= queryFrom && row.dayKey <= queryTo) {
