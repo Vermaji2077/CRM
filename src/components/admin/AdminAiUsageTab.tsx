@@ -47,8 +47,8 @@ const STATUS_TEXT_MAP: Record<AiTokenQuotaSummary['forecastStatus'], string> = {
 
 export const AdminAiUsageTab: React.FC<AdminAiUsageTabProps> = ({ orgId }) => {
   const { showToast } = useToast();
-  const { user } = useAuth();
-  const isSuperAdmin = user?.role === 'Super Admin';
+  const { role } = useAuth();
+  const isSuperAdmin = role === 'Super Admin';
   const [quota, setQuota] = useState<AiTokenQuotaSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [savingPolicy, setSavingPolicy] = useState(false);
