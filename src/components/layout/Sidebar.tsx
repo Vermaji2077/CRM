@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useAuth } from '../../context/AuthContext';
+import { authService } from '../../services/authService';
 import { useLanguage } from '../../context/LanguageContext';
 import { Avatar } from '../common/Avatar';
 import { InboxLogo } from '../common/InboxLogo';
@@ -53,7 +54,8 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
   const { t, tRole } = useLanguage();
   const navigate = useNavigate();
 
-  const isAdmin = role === 'Super Admin' || role === 'Admin';
+  const isSuperAdmin = role === 'Super Admin';
+  const isAdmin = isSuperAdmin || role === 'Admin';
   const canManageSettings = hasPermission('settings.manage');
   const canSwitchOrg = role === 'Super Admin' && organizations.length > 1;
   const showFull = !collapsed || mobileOpen;
@@ -119,15 +121,20 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
     knowledge: 0,
     workflows: 0,
   });
+  const [pendingRegCount, setPendingRegCount] = useState(0);
 
   const refreshCounts = useCallback(async () => {
     try {
-      const nextCounts = await reportsService.getNavCounts();
+      const [nextCounts, regCount] = await Promise.all([
+        reportsService.getNavCounts(),
+        isSuperAdmin ? authService.getPendingRegistrationCount() : Promise.resolve(0),
+      ]);
       setCounts(nextCounts);
+      setPendingRegCount(regCount);
     } catch {
       // Keep current counts on transient errors
     }
-  }, []);
+  }, [isSuperAdmin]);
 
   useEffect(() => {
     refreshCounts();
@@ -142,10 +149,12 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
     };
 
     window.addEventListener('crm-data-changed', handleDataChange);
+    window.addEventListener('inbox:registration-requests-updated', handleDataChange);
     window.addEventListener('storage', handleStorageChange);
 
     return () => {
       window.removeEventListener('crm-data-changed', handleDataChange);
+      window.removeEventListener('inbox:registration-requests-updated', handleDataChange);
       window.removeEventListener('storage', handleStorageChange);
     };
   }, [currentOrg, refreshCounts]);
@@ -186,7 +195,17 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
     ...(hasPermission('reports.read')
       ? [{ to: '/reports', label: t('nav.reports', 'Reports & Analytics'), icon: BarChart3 }]
       : []),
-    ...(isAdmin ? [{ to: '/admin', label: t('nav.admin', 'System Control'), icon: ShieldAlert, isAdminOnly: true }] : []),
+    ...(isAdmin
+      ? [
+          {
+            to: '/admin',
+            label: t('nav.admin', 'System Control'),
+            icon: ShieldAlert,
+            isAdminOnly: true,
+            pendingCount: isSuperAdmin ? pendingRegCount : 0,
+          },
+        ]
+      : []),
     ...(canManageSettings ? [{ to: '/settings', label: t('nav.settings', 'Settings'), icon: Settings }] : []),
   ];
 
@@ -287,11 +306,21 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
                     />
 
                     {showFull && (
-                      <div className="flex-1 flex items-center justify-between truncate">
+                      <div className="flex-1 flex items-center justify-between truncate gap-1.5">
                         <span className="truncate">{item.label}</span>
                         {item.isAdminOnly && (
-                          <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300">
-                            Admin
+                          <span className="flex items-center gap-1 shrink-0">
+                            {Boolean((item as { pendingCount?: number }).pendingCount) && (
+                              <span
+                                title={`${(item as { pendingCount?: number }).pendingCount} pending registration request(s)`}
+                                className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500 text-white tabular-nums leading-none"
+                              >
+                                {(item as { pendingCount?: number }).pendingCount}
+                              </span>
+                            )}
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300">
+                              Admin
+                            </span>
                           </span>
                         )}
                         {item.badge && (

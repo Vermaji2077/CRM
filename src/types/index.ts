@@ -515,6 +515,40 @@ export interface AiTokenUsageHistoryResponse {
   };
 }
 
+export type RegistrationRequestStatus = 'Pending' | 'Approved' | 'Rejected';
+
+export interface RegistrationRequestItem {
+  id: string;
+  organizationId: string;
+  name: string;
+  email: string;
+  requestedDepartment?: string | null;
+  phone?: string | null;
+  status: RegistrationRequestStatus;
+  assignedRole?: Role | null;
+  reviewedByUserId?: string | null;
+  reviewedByName?: string | null;
+  reviewNote?: string | null;
+  createdAt: string;
+  reviewedAt?: string | null;
+}
+
+export interface IntegrityCheckItem {
+  id: string;
+  label: string;
+  status: 'PASS' | 'WARN';
+  summary: string;
+  count?: number;
+}
+
+export interface IntegrityVerificationReport {
+  overallStatus: 'PASS' | 'WARN';
+  checkedAt: string;
+  durationMs: number;
+  databaseConnected: boolean;
+  checks: IntegrityCheckItem[];
+}
+
 export interface AiChatMessage {
   id: string;
   sender: 'user' | 'assistant';

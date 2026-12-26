@@ -63,10 +63,7 @@ export const config = {
   databaseSsl: process.env.DATABASE_SSL !== 'false',
   databasePoolLimit,
   superAdminEmails,
-  allowPublicRegistration:
-    process.env.ALLOW_PUBLIC_REGISTRATION !== undefined
-      ? process.env.ALLOW_PUBLIC_REGISTRATION === 'true'
-      : !isProd,
+  allowPublicRegistration: process.env.ALLOW_PUBLIC_REGISTRATION === 'true',
   jwtSecret: resolveJwtSecret(),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
   saltRounds: 8,

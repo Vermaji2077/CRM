@@ -437,3 +437,25 @@ model AiDailyUserUsage {
   @@index([organizationId, userId, dayKey], map: "ai_daily_user_usage_org_user_day_idx")
   @@map("ai_daily_user_usage")
 }
+
+model RegistrationRequest {
+  id                  String    @id
+  organizationId      String    @map("organization_id")
+  name                String    @db.VarChar(100)
+  email               String    @db.VarChar(180)
+  passwordHash        String    @map("password_hash")
+  requestedDepartment String?   @default("Sales") @map("requested_department") @db.VarChar(100)
+  phone               String?   @db.VarChar(40)
+  status              String    @default("Pending") @db.VarChar(20)
+  assignedRole        String?   @map("assigned_role") @db.VarChar(60)
+  reviewedByUserId    String?   @map("reviewed_by_user_id")
+  reviewedByName      String?   @map("reviewed_by_name") @db.VarChar(120)
+  reviewNote          String?   @map("review_note") @db.VarChar(300)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  reviewedAt          DateTime? @map("reviewed_at") @db.Timestamptz(6)
+
+  @@index([status, createdAt], map: "registration_requests_status_created_idx")
+  @@index([email, status], map: "registration_requests_email_status_idx")
+  @@index([organizationId, status], map: "registration_requests_org_status_idx")
+  @@map("registration_requests")
+}

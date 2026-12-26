@@ -7,6 +7,8 @@ import {
   CheckCircle2,
   Filter,
   SlidersHorizontal,
+  UserPlus,
+  ArrowRight,
 } from 'lucide-react';
 import { KpiCard } from '../components/common/KpiCard';
 import { LoadingSkeleton } from '../components/common/LoadingSkeleton';
@@ -28,6 +30,7 @@ import { runWithActionProgress } from '../utils/actionProgress';
 import { getClosingCountdown, getDaysInStage, formatLakhs } from '../components/deals/dealUtils';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
+import { authService } from '../services/authService';
 import { useCrmActions } from '../context/CrmStoreContext';
 import { useLanguage } from '../context/LanguageContext';
 import { Activity, DashboardWidgetConfig, Deal, Lead, RevenueIntelligenceReport, Task } from '../types';
@@ -54,7 +57,31 @@ export const Dashboard: React.FC = () => {
 
   const navigate = useNavigate();
   const { showToast } = useToast();
-  const { currentOrg, currentUser, hasPermission } = useAuth();
+  const { currentOrg, currentUser, role, hasPermission } = useAuth();
+  const isSuperAdmin = role === 'Super Admin';
+  const [pendingRegCount, setPendingRegCount] = useState(0);
+
+  const loadPendingRegCount = useCallback(async () => {
+    if (!isSuperAdmin) {
+      setPendingRegCount(0);
+      return;
+    }
+    const count = await authService.getPendingRegistrationCount();
+    setPendingRegCount(count);
+  }, [isSuperAdmin]);
+
+  useEffect(() => {
+    void loadPendingRegCount();
+    const handler = () => {
+      void loadPendingRegCount();
+    };
+    window.addEventListener('inbox:registration-requests-updated', handler);
+    window.addEventListener(CRM_DATA_CHANGED_EVENT, handler);
+    return () => {
+      window.removeEventListener('inbox:registration-requests-updated', handler);
+      window.removeEventListener(CRM_DATA_CHANGED_EVENT, handler);
+    };
+  }, [loadPendingRegCount, currentOrg?.id]);
   const canViewDeals = hasPermission('deals.read');
   const canViewTickets = hasPermission('tickets.read');
   const canConvertLeads = hasPermission('leads.update');
@@ -391,6 +418,38 @@ export const Dashboard: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Super Admin Pending Registration Requests Alert Banner */}
+      {isSuperAdmin && pendingRegCount > 0 && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/90 dark:bg-amber-950/30 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+              <UserPlus className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-slate-900 dark:text-white">
+                {pendingRegCount === 1
+                  ? '1 new registration request awaiting your approval'
+                  : `${pendingRegCount} new registration requests awaiting your approval`}
+              </div>
+              <div className="text-xs text-amber-800 dark:text-amber-300">
+                Review applicant details, assign a role, and approve or reject access in System Control.
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/admin')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-xs cursor-pointer shrink-0"
+          >
+            <span>Review Requests</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {widgets
         .filter((w) => w.visible)

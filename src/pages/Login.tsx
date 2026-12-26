@@ -48,6 +48,7 @@ export const Login: React.FC = () => {
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [approvalBanner, setApprovalBanner] = useState<string | null>(null);
 
   const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
@@ -88,6 +89,7 @@ export const Login: React.FC = () => {
   const handleTabChange = (tab: 'user' | 'admin' | 'register') => {
     setActiveTab(tab);
     setErrorMessage(null);
+    setApprovalBanner(null);
     setEmail('');
     setPassword('');
     setShowPassword(false);
@@ -131,10 +133,22 @@ export const Login: React.FC = () => {
           password: regPassword,
           department: regDepartment || 'Sales',
           organizationId: regOrgId || 'org_inbox_01',
+          selfRegister: true,
         });
 
-        if (res.success) {
+        if (res.success && res.pendingApproval) {
           setErrorMessage(null);
+          const msg =
+            res.message ||
+            'Your registration request has been sent to the Super Admin for approval. You can sign in once it is approved.';
+          setApprovalBanner(msg);
+          setRegName('');
+          setRegEmail('');
+          setRegPassword('');
+          showToast('Registration request sent for Super Admin approval!', 'success');
+        } else if (res.success) {
+          setErrorMessage(null);
+          setApprovalBanner(null);
           showToast(`Account created successfully! Welcome, ${trimmedName}!`, 'success');
           navigate('/dashboard');
         } else {
@@ -309,6 +323,16 @@ export const Login: React.FC = () => {
                 </motion.div>
               )}
             </AnimatePresence>
+
+            {approvalBanner && (
+              <div
+                role="status"
+                className="mb-5 p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 text-xs text-emerald-800 dark:text-emerald-200 space-y-1"
+              >
+                <div className="font-bold">Request Sent for Approval</div>
+                <p className="leading-relaxed">{approvalBanner}</p>
+              </div>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
               {activeTab === 'register' ? (

@@ -2,7 +2,20 @@ import { Router, Response } from 'express';
 import { authenticateToken, requireRole, AuthenticatedRequest } from '../middleware/auth';
 import { loginRateLimiter, registerRateLimiter } from '../middleware/rateLimit';
 import { validateBody } from '../validators/validate';
-import { loginSchema, registerSchema, updateUserAccessSchema } from '../validators/authValidators';
+import {
+  approveRegistrationRequestSchema,
+  loginSchema,
+  registerSchema,
+  rejectRegistrationRequestSchema,
+  updateUserAccessSchema,
+} from '../validators/authValidators';
+import {
+  approveRegistrationRequest,
+  countPendingRegistrationRequests,
+  listRegistrationRequests,
+  rejectRegistrationRequest,
+  RegistrationRequestStatus,
+} from '../services/registrationRequestService';
 import { asyncHandler } from '../utils/httpHelpers';
 import {
   deleteUserAccount,
@@ -52,20 +65,91 @@ router.post(
   validateBody(registerSchema),
   asyncHandler(async (req, res: Response) => {
     try {
-      const { user, token, isAdminProvision } = await registerUser(req, req.body);
-      if (!isAdminProvision) {
-        setSessionCookie(res, token, req);
+      const result = await registerUser(req, req.body);
+      if (result.pendingApproval) {
+        res.status(202).json({
+          success: true,
+          data: {
+            pendingApproval: true,
+            request: result.request,
+          },
+          message: result.message,
+        });
+        return;
+      }
+      if (!result.isAdminProvision && result.token) {
+        setSessionCookie(res, result.token, req);
       }
       res.status(201).json({
         success: true,
-        data: { user, token },
-        message: 'Account created successfully with strong credentials!',
+        data: { user: result.user, token: result.token },
+        message: result.message,
       });
     } catch (err: any) {
       if (err?.statusCode) throw err;
       console.error('Registration error:', err);
       res.status(500).json({ success: false, message: 'Internal server error during account creation.' });
     }
+  })
+);
+
+router.get(
+  '/registration-requests/count',
+  authenticateToken,
+  requireRole('Super Admin'),
+  asyncHandler(async (_req: AuthenticatedRequest, res: Response) => {
+    const pendingCount = await countPendingRegistrationRequests();
+    res.json({ success: true, data: { pendingCount } });
+  })
+);
+
+router.get(
+  '/registration-requests',
+  authenticateToken,
+  requireRole('Super Admin'),
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const rawStatus = typeof req.query.status === 'string' ? req.query.status.trim() : '';
+    const statusFilter =
+      rawStatus === 'Pending' || rawStatus === 'Approved' || rawStatus === 'Rejected'
+        ? (rawStatus as RegistrationRequestStatus)
+        : undefined;
+    const data = await listRegistrationRequests(statusFilter);
+    res.json({ success: true, data });
+  })
+);
+
+router.post(
+  '/registration-requests/:id/approve',
+  authenticateToken,
+  requireRole('Super Admin'),
+  validateBody(approveRegistrationRequestSchema),
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const result = await approveRegistrationRequest(req, req.user || {}, req.params.id, req.body);
+    res.json({
+      success: true,
+      data: result,
+      message: `Approved ${result.user.name} as ${result.user.role}. They can now sign in.`,
+    });
+  })
+);
+
+router.post(
+  '/registration-requests/:id/reject',
+  authenticateToken,
+  requireRole('Super Admin'),
+  validateBody(rejectRegistrationRequestSchema),
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const updated = await rejectRegistrationRequest(
+      req,
+      req.user || {},
+      req.params.id,
+      req.body?.note
+    );
+    res.json({
+      success: true,
+      data: updated,
+      message: `Rejected registration request for ${updated.email}.`,
+    });
   })
 );
 

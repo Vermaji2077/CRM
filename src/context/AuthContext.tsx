@@ -16,7 +16,7 @@ interface AuthContextType {
   isLoading: boolean;
   hasPermission: (permission: Permission) => boolean;
   login: (email: string, password?: string, targetRole?: 'admin' | 'user' | Role) => Promise<{ success: boolean; message?: string }>;
-  register: (data: { name: string; email: string; password: string; role?: Role; department?: string; organizationId?: string }) => Promise<{ success: boolean; message?: string }>;
+  register: (data: { name: string; email: string; password: string; role?: Role; department?: string; organizationId?: string; selfRegister?: boolean }) => Promise<{ success: boolean; pendingApproval?: boolean; message?: string }>;
   logout: () => Promise<void>;
   switchRole: (role: Role) => Promise<void>;
   switchUser: (userId: string) => Promise<void>;
@@ -153,8 +153,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       role?: Role;
       department?: string;
       organizationId?: string;
+      selfRegister?: boolean;
     }) => {
       const res = await authService.register(data, { autoLogin: true });
+      if (res.success && res.pendingApproval) {
+        return {
+          success: true,
+          pendingApproval: true,
+          message: res.message,
+        };
+      }
       if (res.success && res.data) {
         setCurrentUser(res.data);
         setIsAuthenticated(true);

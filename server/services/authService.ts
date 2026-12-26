@@ -7,6 +7,7 @@ import { getOrgWhere } from '../utils/activityLogger';
 import { performanceCache } from '../utils/performanceCache';
 import { hashPassword, verifyPassword } from '../utils/passwordHash';
 import { extractClientIp, recordAuditLog } from '../utils/auditLogger';
+import { submitRegistrationRequest } from './registrationRequestService';
 import { parsePaginationParams } from '../utils/queryHelpers';
 import { AppError } from '../utils/httpHelpers';
 import {
@@ -268,15 +269,16 @@ export async function registerUser(
     department?: string;
     phone?: string;
     organizationId?: string;
+    selfRegister?: boolean;
   }
 ) {
-  const { name, email, password, role, department, phone, organizationId } = body;
+  const { name, email, password, role, department, phone, organizationId, selfRegister } = body;
   const cleanEmail = email.trim().toLowerCase();
 
   let invokerAdmin: any = null;
   let invokerRole: string | null = null;
   const { token: invokerToken } = extractAuthToken(req);
-  if (invokerToken) {
+  if (invokerToken && !selfRegister) {
     try {
       const decoded = jwt.verify(invokerToken, config.jwtSecret) as { id: string };
       const cachedInvoker = performanceCache.get<any>(`auth:user:id:${decoded.id}`);
@@ -321,10 +323,38 @@ export async function registerUser(
   }
 
   if (!invokerAdmin && !config.allowPublicRegistration) {
-    throw new AppError(
-      403,
-      'Public self-registration is disabled. Please ask an Administrator to invite your account.'
-    );
+    let requestedPublicOrg = 'org_inbox_01';
+    if (organizationId) {
+      const isDefaultOrg = PUBLIC_ORG_DEFAULTS.some((org) => org.id === organizationId);
+      if (isDefaultOrg) {
+        requestedPublicOrg = organizationId;
+      } else if (isDbConnected()) {
+        const foundOrg = await getDb().organization.findUnique({
+          where: { id: organizationId },
+          select: { id: true },
+        });
+        if (foundOrg) requestedPublicOrg = foundOrg.id;
+      }
+    }
+
+    const requestRecord = await submitRegistrationRequest(req, {
+      name,
+      email: cleanEmail,
+      password,
+      department,
+      phone,
+      organizationId: requestedPublicOrg,
+    });
+
+    return {
+      pendingApproval: true as const,
+      request: requestRecord,
+      user: null,
+      token: null,
+      isAdminProvision: false,
+      message:
+        'Your registration request has been sent to the Super Admin for approval. You can sign in once it is approved.',
+    };
   }
 
   if (invokerAdmin && invokerRole !== 'Super Admin' && role === 'Super Admin') {
@@ -439,7 +469,14 @@ export async function registerUser(
     name: safeUser.name,
   });
 
-  return { user: safeUser, token, isAdminProvision: Boolean(invokerAdmin) };
+  return {
+    pendingApproval: false as const,
+    request: null,
+    user: safeUser,
+    token,
+    isAdminProvision: Boolean(invokerAdmin),
+    message: 'Account created successfully with strong credentials!',
+  };
 }
 
 export async function listTeamUsers(orgIdInput: string | undefined, query: Record<string, unknown>) {

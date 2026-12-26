@@ -1,4 +1,10 @@
-import { Organization, PipelineStageConfig, CustomFieldConfig, Role } from '../types';
+import {
+  Organization,
+  PipelineStageConfig,
+  CustomFieldConfig,
+  Role,
+  IntegrityVerificationReport,
+} from '../types';
 import { getLoadedMockDb, loadMockDb } from '../utils/mockLoader';
 import {
   ApiResponse,
@@ -646,5 +652,19 @@ export const settingsService = {
         },
       ],
     });
+  },
+
+  async verifyAuditIntegrity(): Promise<ApiResponse<IntegrityVerificationReport>> {
+    const res = await fetch(`${API_BASE_URL}/settings/audit-logs/verify-integrity`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: getAuthHeaders(),
+      cache: 'no-store',
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(body.message || `Integrity verification failed (${res.status})`);
+    }
+    return body;
   },
 };

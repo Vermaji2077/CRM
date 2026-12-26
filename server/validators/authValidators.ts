@@ -67,9 +67,20 @@ export const registerSchema = z.object({
     .optional(),
   phone: z.string().trim().optional(),
   organizationId: z.string().trim().default('org_inbox_01'),
+  selfRegister: z.boolean().optional(),
 });
 
 export const updateUserAccessSchema = z.object({
   role: z.enum(ROLE_VALUES).optional(),
   status: z.enum(['Active', 'Inactive']).optional(),
+});
+
+export const approveRegistrationRequestSchema = z.object({
+  role: z.enum(ROLE_VALUES).default('Sales'),
+  organizationId: z.string().trim().min(1).max(100).optional(),
+  note: z.string().trim().max(300).optional(),
+});
+
+export const rejectRegistrationRequestSchema = z.object({
+  note: z.string().trim().max(300).optional(),
 });

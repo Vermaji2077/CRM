@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from '@jest/globals';
 import request from 'supertest';
 import app from '../../server/index';
+import { config } from '../../server/config';
 
 describe('API Contract & Integration Suite (Supertest)', () => {
   let superAdminToken = '';
@@ -232,5 +233,170 @@ describe('API Contract & Integration Suite (Supertest)', () => {
 
     expect(offTopic.status).toBe(200);
     expect(offTopic.body.data.provider).toBe('crm-scope-guard');
+  });
+
+  it('queues public registration requests for Super Admin approval when public registration is disabled', async () => {
+    const prevAllow = config.allowPublicRegistration;
+    config.allowPublicRegistration = false;
+    const unique = Date.now();
+    const applicantEmail = `applicant_${unique}@inboxinfotech.com`;
+    const applicantPassword = 'Password@123';
+    const rejectEmail = `reject_${unique}@inboxinfotech.com`;
+
+    try {
+      // 1) Unauthenticated registration creates a Pending request (202), NO token, NO cookie
+      const submitRes = await request(app)
+        .post('/api/auth/register')
+        .send({
+          name: 'Pending Applicant',
+          email: applicantEmail,
+          password: applicantPassword,
+          department: 'Sales',
+          organizationId: 'org_inbox_01',
+        });
+      expect(submitRes.status).toBe(202);
+      expect(submitRes.body.data.pendingApproval).toBe(true);
+      expect(submitRes.body.data.token).toBeUndefined();
+      expect(submitRes.body.data.request.passwordHash).toBeUndefined();
+      const requestId = submitRes.body.data.request.id;
+
+      // 2) Duplicate pending request is rejected with 409
+      const dupRes = await request(app)
+        .post('/api/auth/register')
+        .send({
+          name: 'Pending Applicant',
+          email: applicantEmail,
+          password: applicantPassword,
+          organizationId: 'org_inbox_01',
+        });
+      expect(dupRes.status).toBe(409);
+
+      // 3) Regular Admin, Sales & Viewer cannot list/approve/reject registration requests
+      const adminUserRes = await request(app)
+        .post('/api/auth/register')
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .send({
+          name: 'Regular Admin Gate QA',
+          email: `regadmin_gate_${unique}@inboxinfotech.com`,
+          password: 'Password@123',
+          role: 'Admin',
+        });
+      expect(adminUserRes.status).toBe(201);
+      const regularAdminToken = adminUserRes.body.data.token;
+
+      const listForbidden = await request(app)
+        .get('/api/auth/registration-requests')
+        .set('Authorization', `Bearer ${regularAdminToken}`);
+      expect(listForbidden.status).toBe(403);
+
+      const salesForbidden = await request(app)
+        .get('/api/auth/registration-requests')
+        .set('Authorization', `Bearer ${salesToken}`);
+      expect(salesForbidden.status).toBe(403);
+
+      const approveForbidden = await request(app)
+        .post(`/api/auth/registration-requests/${requestId}/approve`)
+        .set('Authorization', `Bearer ${regularAdminToken}`)
+        .send({ role: 'Sales' });
+      expect(approveForbidden.status).toBe(403);
+
+      // 4) Super Admin sees request without passwordHash and approves as Manager
+      const listRes = await request(app)
+        .get('/api/auth/registration-requests?status=Pending')
+        .set('Authorization', `Bearer ${superAdminToken}`);
+      expect(listRes.status).toBe(200);
+      const found = listRes.body.data.find((r: any) => r.id === requestId);
+      expect(found).toBeDefined();
+      expect(found.passwordHash).toBeUndefined();
+
+      // 4a) Pending count & private Super Admin bell notification
+      const countForbidden = await request(app)
+        .get('/api/auth/registration-requests/count')
+        .set('Authorization', `Bearer ${regularAdminToken}`);
+      expect(countForbidden.status).toBe(403);
+
+      const countRes = await request(app)
+        .get('/api/auth/registration-requests/count')
+        .set('Authorization', `Bearer ${superAdminToken}`);
+      expect(countRes.status).toBe(200);
+      expect(countRes.body.data.pendingCount).toBeGreaterThanOrEqual(1);
+
+      const superAdminNotifs = await request(app)
+        .get('/api/notifications')
+        .set('Authorization', `Bearer ${superAdminToken}`);
+      expect(superAdminNotifs.status).toBe(200);
+      expect(
+        superAdminNotifs.body.data.some((n: any) => String(n.title).includes('New Registration Request: Pending Applicant'))
+      ).toBe(true);
+
+      const salesNotifs = await request(app)
+        .get('/api/notifications')
+        .set('Authorization', `Bearer ${salesToken}`);
+      expect(salesNotifs.status).toBe(200);
+      expect(
+        salesNotifs.body.data.some((n: any) => String(n.title).includes('New Registration Request: Pending Applicant'))
+      ).toBe(false);
+
+      const approveRes = await request(app)
+        .post(`/api/auth/registration-requests/${requestId}/approve`)
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .send({ role: 'Manager' });
+      expect(approveRes.status).toBe(200);
+      expect(approveRes.body.data.user.role).toBe('Manager');
+
+      // 5) Approved applicant can now sign in with submitted password
+      const loginRes = await request(app)
+        .post('/api/auth/login')
+        .send({ email: applicantEmail, password: applicantPassword });
+      expect(loginRes.status).toBe(200);
+      expect(loginRes.body.data.user.role).toBe('Manager');
+
+      // 6) Reject flow blocks login
+      const submitRejectRes = await request(app)
+        .post('/api/auth/register')
+        .send({
+          name: 'Rejected Applicant',
+          email: rejectEmail,
+          password: applicantPassword,
+          organizationId: 'org_inbox_01',
+        });
+      expect(submitRejectRes.status).toBe(202);
+      const rejectId = submitRejectRes.body.data.request.id;
+
+      const rejectRes = await request(app)
+        .post(`/api/auth/registration-requests/${rejectId}/reject`)
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .send({ note: 'Unrecognized email domain' });
+      expect(rejectRes.status).toBe(200);
+      expect(rejectRes.body.data.status).toBe('Rejected');
+
+      const rejectedLogin = await request(app)
+        .post('/api/auth/login')
+        .send({ email: rejectEmail, password: applicantPassword });
+      expect(rejectedLogin.status).toBe(401);
+    } finally {
+      config.allowPublicRegistration = prevAllow;
+    }
+  });
+
+  it('runs real backend integrity verification checks and enforces Admin/Super Admin access', async () => {
+    const salesDenied = await request(app)
+      .post('/api/settings/audit-logs/verify-integrity')
+      .set('Authorization', `Bearer ${salesToken}`);
+    expect(salesDenied.status).toBe(403);
+
+    const verifyRes = await request(app)
+      .post('/api/settings/audit-logs/verify-integrity')
+      .set('Authorization', `Bearer ${superAdminToken}`);
+    expect(verifyRes.status).toBe(200);
+    expect(verifyRes.body.success).toBe(true);
+    expect(['PASS', 'WARN']).toContain(verifyRes.body.data.overallStatus);
+    expect(Array.isArray(verifyRes.body.data.checks)).toBe(true);
+    const ids = verifyRes.body.data.checks.map((c: any) => c.id);
+    expect(ids).toContain('audit_stream');
+    expect(ids).toContain('users_rbac');
+    expect(ids).toContain('org_links');
+    expect(ids).toContain('ai_token_reconciliation');
+    expect(ids).toContain('registration_queue');
   });
 });

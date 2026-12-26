@@ -18,7 +18,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useOrganizationSettings } from '../hooks/useOrganizationSettings';
 import { settingsService, AuditLogEntry, OrganizationUser } from '../services/settingsService';
 import { authService } from '../services/authService';
-import { Organization, Role } from '../types';
+import { IntegrityVerificationReport, Organization, RegistrationRequestItem, Role } from '../types';
 import { AdminUsersTab } from '../components/admin/AdminUsersTab';
 import { AdminAuditTab } from '../components/admin/AdminAuditTab';
 import { AdminTenantTab } from '../components/admin/AdminTenantTab';
@@ -81,9 +81,28 @@ export const AdminPanel: React.FC = () => {
   const [isAddOrgOpen, setIsAddOrgOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<OrganizationUser | null>(null);
   const [isDeletingUser, setIsDeletingUser] = useState(false);
+  const [registrationRequests, setRegistrationRequests] = useState<RegistrationRequestItem[]>([]);
+  const [processingRequestId, setProcessingRequestId] = useState<string | null>(null);
+  const [verifyingIntegrity, setVerifyingIntegrity] = useState(false);
+  const [integrityReport, setIntegrityReport] = useState<IntegrityVerificationReport | null>(null);
 
   const isSuperAdmin = role === 'Super Admin';
   const isAdmin = isSuperAdmin || role === 'Admin';
+  const pendingRegistrationCount = registrationRequests.filter((r) => r.status === 'Pending').length;
+
+  const loadRegistrationRequests = React.useCallback(async () => {
+    if (!isSuperAdmin) return;
+    const res = await authService.getRegistrationRequests();
+    if (res.success && Array.isArray(res.data)) {
+      setRegistrationRequests(res.data);
+    }
+  }, [isSuperAdmin]);
+
+  useEffect(() => {
+    if (isSuperAdmin) {
+      void loadRegistrationRequests();
+    }
+  }, [isSuperAdmin, loadRegistrationRequests]);
 
   const {
     settings,
@@ -244,6 +263,56 @@ export const AdminPanel: React.FC = () => {
     );
   };
 
+  const handleApproveRegistration = async (requestId: string, assignedRole: Role) => {
+    setProcessingRequestId(requestId);
+    try {
+      const res = await authService.approveRegistrationRequest(requestId, { role: assignedRole });
+      if (!res.success || !res.data?.user) {
+        showToast(res.message || 'Failed to approve registration request.', 'error');
+        return;
+      }
+      showToast(res.message || `Approved ${res.data.user.name} as ${res.data.user.role}.`, 'success');
+      await Promise.all([loadRegistrationRequests(), reloadSettings(), loadAuditLogs()]);
+    } finally {
+      setProcessingRequestId(null);
+    }
+  };
+
+  const handleRejectRegistration = async (requestId: string) => {
+    setProcessingRequestId(requestId);
+    try {
+      const res = await authService.rejectRegistrationRequest(requestId);
+      if (!res.success) {
+        showToast(res.message || 'Failed to reject registration request.', 'error');
+        return;
+      }
+      showToast(res.message || 'Registration request rejected.', 'success');
+      await Promise.all([loadRegistrationRequests(), loadAuditLogs()]);
+    } finally {
+      setProcessingRequestId(null);
+    }
+  };
+
+  const handleVerifyIntegrity = async () => {
+    setVerifyingIntegrity(true);
+    try {
+      const res = await settingsService.verifyAuditIntegrity();
+      if (res.success && res.data) {
+        setIntegrityReport(res.data);
+        showToast(
+          res.message || 'Integrity verification complete.',
+          res.data.overallStatus === 'PASS' ? 'success' : 'info'
+        );
+      }
+      await loadAuditLogs();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Integrity verification failed.';
+      showToast(msg, 'error');
+    } finally {
+      setVerifyingIntegrity(false);
+    }
+  };
+
   const handleSwitchTenant = async (orgId: string) => {
     if (orgId === currentOrg?.id) return;
     await switchOrganization(orgId);
@@ -385,6 +454,11 @@ export const AdminPanel: React.FC = () => {
             >
               <Icon className="w-4 h-4" />
               <span>{tab.label}</span>
+              {tab.id === 'users' && isSuperAdmin && pendingRegistrationCount > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white leading-none">
+                  {pendingRegistrationCount}
+                </span>
+              )}
             </button>
           );
         })}
@@ -401,6 +475,10 @@ export const AdminPanel: React.FC = () => {
           users={settings?.users || []}
           isSuperAdmin={isSuperAdmin}
           currentUserId={currentUser?.id}
+          registrationRequests={registrationRequests}
+          processingRequestId={processingRequestId}
+          onApproveRequest={handleApproveRegistration}
+          onRejectRequest={handleRejectRegistration}
           onAddUserClick={() => setIsAddUserOpen(true)}
           onUpdateRole={handleUpdateUserRole}
           onToggleStatus={handleToggleUserStatus}
@@ -413,10 +491,9 @@ export const AdminPanel: React.FC = () => {
       {activeTab === 'security' && (
         <AdminAuditTab
           auditLogs={auditLogs}
-          onVerifyIntegrity={async () => {
-            await loadAuditLogs();
-            showToast('Audit trail verified clean and synchronized', 'success');
-          }}
+          verifying={verifyingIntegrity}
+          integrityReport={integrityReport}
+          onVerifyIntegrity={() => void handleVerifyIntegrity()}
         />
       )}
 

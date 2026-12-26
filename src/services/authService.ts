@@ -1,4 +1,4 @@
-import { User, Role, Permission } from '../types';
+import { User, Role, Permission, RegistrationRequestItem } from '../types';
 import { DEFAULT_ORGANIZATIONS as MOCK_ORGANIZATIONS, ROLE_PERMISSIONS } from '../constants/crmDefaults';
 import { hasMultipleSpaces, hasWhitespace } from '../utils/inputSanitizers';
 import {
@@ -256,9 +256,10 @@ export const authService = {
       role?: Role;
       department?: string;
       organizationId?: string;
+      selfRegister?: boolean;
     },
     options: { autoLogin?: boolean } = { autoLogin: true }
-  ): Promise<ApiResponse<User>> {
+  ): Promise<ApiResponse<User> & { pendingApproval?: boolean }> {
     const autoLogin = options.autoLogin !== false;
     const activeOrgId = data.organizationId || getActiveOrganizationId();
 
@@ -305,6 +306,16 @@ export const authService = {
       }
 
       const body = await res.json();
+      if (res.ok && body.success && body.data?.pendingApproval) {
+        return {
+          success: true,
+          pendingApproval: true,
+          data: null as any,
+          message:
+            body.message ||
+            'Your registration request has been sent to the Super Admin for approval.',
+        };
+      }
       if (res.ok && body.success && body.data?.user) {
         if (autoLogin) {
           clearLegacyTokenStorage();
@@ -456,5 +467,90 @@ export const authService = {
   hasPermission(role: Role, permission: Permission): boolean {
     const perms = this.getPermissionsForRole(role);
     return perms.includes(permission);
+  },
+
+  async getRegistrationRequests(
+    status?: 'Pending' | 'Approved' | 'Rejected'
+  ): Promise<ApiResponse<RegistrationRequestItem[]>> {
+    const qs = status ? `?status=${encodeURIComponent(status)}` : '';
+    const res = await fetch(`/api/auth/registration-requests${qs}`, {
+      credentials: 'include',
+      headers: getAuthHeaders(),
+      cache: 'no-store',
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        success: false,
+        data: [],
+        message: body.message || `Failed to load registration requests (${res.status}).`,
+      };
+    }
+    return { success: true, data: Array.isArray(body.data) ? body.data : [] };
+  },
+
+  async approveRegistrationRequest(
+    id: string,
+    options: { role: Role; organizationId?: string; note?: string }
+  ): Promise<ApiResponse<{ request: RegistrationRequestItem; user: User }>> {
+    const res = await fetch(`/api/auth/registration-requests/${encodeURIComponent(id)}/approve`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(options),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        success: false,
+        data: null as any,
+        message: body.message || `Failed to approve request (${res.status}).`,
+      };
+    }
+    notifyCrmDataChanged();
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('inbox:registration-requests-updated'));
+    }
+    return { success: true, data: body.data, message: body.message };
+  },
+
+  async rejectRegistrationRequest(
+    id: string,
+    note?: string
+  ): Promise<ApiResponse<RegistrationRequestItem>> {
+    const res = await fetch(`/api/auth/registration-requests/${encodeURIComponent(id)}/reject`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ note }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        success: false,
+        data: null as any,
+        message: body.message || `Failed to reject request (${res.status}).`,
+      };
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('inbox:registration-requests-updated'));
+    }
+    return { success: true, data: body.data, message: body.message };
+  },
+
+  async getPendingRegistrationCount(): Promise<number> {
+    try {
+      const res = await fetch('/api/auth/registration-requests/count', {
+        credentials: 'include',
+        headers: getAuthHeaders(),
+        cache: 'no-store',
+      });
+      if (!res.ok) return 0;
+      const body = await res.json().catch(() => ({}));
+      const count = Number(body?.data?.pendingCount ?? 0);
+      return Number.isFinite(count) && count > 0 ? count : 0;
+    } catch {
+      return 0;
+    }
   },
 };

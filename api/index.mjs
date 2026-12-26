@@ -3810,10 +3810,10 @@ var init_multiTenantData = __esm({
 // server/index.ts
 import express from "express";
 import cors from "cors";
-import fs9 from "fs";
-import os8 from "os";
-import path9 from "path";
-import { fileURLToPath as fileURLToPath8 } from "url";
+import fs10 from "fs";
+import os9 from "os";
+import path10 from "path";
+import { fileURLToPath as fileURLToPath9 } from "url";
 
 // server/config.ts
 import dotenv from "dotenv";
@@ -3859,7 +3859,7 @@ var config = {
   databaseSsl: process.env.DATABASE_SSL !== "false",
   databasePoolLimit,
   superAdminEmails,
-  allowPublicRegistration: process.env.ALLOW_PUBLIC_REGISTRATION !== void 0 ? process.env.ALLOW_PUBLIC_REGISTRATION === "true" : !isProd,
+  allowPublicRegistration: process.env.ALLOW_PUBLIC_REGISTRATION === "true",
   jwtSecret: resolveJwtSecret(),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "1d",
   saltRounds: 8,
@@ -7437,10 +7437,14 @@ async function getNotifications(options) {
       }
     }
   }
-  let local = memoryNotifStore.filter((n) => orgIds.has(n.organizationId));
+  let local = memoryNotifStore.filter(
+    (n) => orgIds.has(n.organizationId) && (!options.userId || !n.userId || n.userId === options.userId)
+  );
   if (local.length === 0) {
     await seedInitialWorkspaceNotifications(orgId);
-    local = memoryNotifStore.filter((n) => orgIds.has(n.organizationId));
+    local = memoryNotifStore.filter(
+      (n) => orgIds.has(n.organizationId) && (!options.userId || !n.userId || n.userId === options.userId)
+    );
   }
   return local.slice(0, limit);
 }
@@ -9765,12 +9769,446 @@ var registerSchema = z.object({
   role: z.enum(ROLE_VALUES).default("Sales"),
   department: z.string().refine((v) => !/\s{2,}/.test(v), "Department cannot contain multiple consecutive spaces").transform((v) => v.trim()).optional(),
   phone: z.string().trim().optional(),
-  organizationId: z.string().trim().default("org_inbox_01")
+  organizationId: z.string().trim().default("org_inbox_01"),
+  selfRegister: z.boolean().optional()
 });
 var updateUserAccessSchema = z.object({
   role: z.enum(ROLE_VALUES).optional(),
   status: z.enum(["Active", "Inactive"]).optional()
 });
+var approveRegistrationRequestSchema = z.object({
+  role: z.enum(ROLE_VALUES).default("Sales"),
+  organizationId: z.string().trim().min(1).max(100).optional(),
+  note: z.string().trim().max(300).optional()
+});
+var rejectRegistrationRequestSchema = z.object({
+  note: z.string().trim().max(300).optional()
+});
+
+// server/services/registrationRequestService.ts
+import fs6 from "fs";
+import os6 from "os";
+import path6 from "path";
+import { fileURLToPath as fileURLToPath6 } from "url";
+var __dirname6 = typeof import.meta?.url === "string" ? path6.dirname(fileURLToPath6(import.meta.url)) : path6.resolve(process.cwd(), "server/services");
+var IS_SERVERLESS4 = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
+var DATA_DIR6 = process.env.NODE_ENV === "test" || IS_SERVERLESS4 ? path6.join(os6.tmpdir(), "inbox-crm-data") : path6.resolve(__dirname6, "../data");
+var REQUESTS_FALLBACK_FILE = path6.join(DATA_DIR6, "registration-requests.json");
+var tableReadyPromise = null;
+var fallbackLoaded = false;
+var memoryRequests = [];
+function toSafeRequest(row) {
+  const { passwordHash: _omit, ...safe } = row;
+  return safe;
+}
+function loadFallbackRequests() {
+  if (!fallbackLoaded) {
+    fallbackLoaded = true;
+    try {
+      if (fs6.existsSync(REQUESTS_FALLBACK_FILE)) {
+        const parsed = JSON.parse(fs6.readFileSync(REQUESTS_FALLBACK_FILE, "utf-8"));
+        if (Array.isArray(parsed)) {
+          memoryRequests = parsed;
+        }
+      }
+    } catch {
+      memoryRequests = [];
+    }
+  }
+  return memoryRequests;
+}
+function saveFallbackRequests() {
+  try {
+    if (!fs6.existsSync(DATA_DIR6)) {
+      fs6.mkdirSync(DATA_DIR6, { recursive: true });
+    }
+    fs6.writeFileSync(REQUESTS_FALLBACK_FILE, JSON.stringify(memoryRequests.slice(0, 500), null, 2), "utf-8");
+  } catch {
+  }
+}
+async function ensureRegistrationRequestsTableReady() {
+  if (!isDbConnected()) return false;
+  if (!tableReadyPromise) {
+    tableReadyPromise = (async () => {
+      try {
+        await getDb().$executeRawUnsafe(`
+          CREATE TABLE IF NOT EXISTS "registration_requests" (
+            "id" TEXT NOT NULL,
+            "organization_id" TEXT NOT NULL,
+            "name" VARCHAR(100) NOT NULL,
+            "email" VARCHAR(180) NOT NULL,
+            "password_hash" TEXT NOT NULL,
+            "requested_department" VARCHAR(100) DEFAULT 'Sales',
+            "phone" VARCHAR(40),
+            "status" VARCHAR(20) NOT NULL DEFAULT 'Pending',
+            "assigned_role" VARCHAR(60),
+            "reviewed_by_user_id" TEXT,
+            "reviewed_by_name" VARCHAR(120),
+            "review_note" VARCHAR(300),
+            "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            "reviewed_at" TIMESTAMPTZ(6),
+            CONSTRAINT "registration_requests_pkey" PRIMARY KEY ("id")
+          )
+        `);
+        await getDb().$executeRawUnsafe(`
+          CREATE INDEX IF NOT EXISTS "registration_requests_status_created_idx"
+          ON "registration_requests" ("status", "created_at")
+        `);
+        await getDb().$executeRawUnsafe(`
+          CREATE INDEX IF NOT EXISTS "registration_requests_email_status_idx"
+          ON "registration_requests" ("email", "status")
+        `);
+        await getDb().$executeRawUnsafe(`
+          CREATE INDEX IF NOT EXISTS "registration_requests_org_status_idx"
+          ON "registration_requests" ("organization_id", "status")
+        `);
+        return true;
+      } catch {
+        tableReadyPromise = null;
+        return false;
+      }
+    })();
+  }
+  return tableReadyPromise;
+}
+function mapDbRow(raw) {
+  return {
+    id: String(raw.id),
+    organizationId: String(raw.organization_id),
+    name: String(raw.name),
+    email: String(raw.email).toLowerCase(),
+    passwordHash: String(raw.password_hash),
+    requestedDepartment: raw.requested_department ?? "Sales",
+    phone: raw.phone ?? "",
+    status: raw.status || "Pending",
+    assignedRole: raw.assigned_role ?? null,
+    reviewedByUserId: raw.reviewed_by_user_id ?? null,
+    reviewedByName: raw.reviewed_by_name ?? null,
+    reviewNote: raw.review_note ?? null,
+    createdAt: raw.created_at ? new Date(raw.created_at).toISOString() : (/* @__PURE__ */ new Date()).toISOString(),
+    reviewedAt: raw.reviewed_at ? new Date(raw.reviewed_at).toISOString() : null
+  };
+}
+async function submitRegistrationRequest(req, input) {
+  const cleanEmail = input.email.trim().toLowerCase();
+  const cleanName = input.name.trim();
+  const orgId = input.organizationId || "org_inbox_01";
+  if (isDbConnected() && await ensureRegistrationRequestsTableReady()) {
+    const existingPending = await getDb().$queryRawUnsafe(
+      `SELECT "id" FROM "registration_requests"
+       WHERE LOWER("email") = LOWER($1) AND "status" = 'Pending'
+       LIMIT 1`,
+      cleanEmail
+    );
+    if (existingPending.length > 0) {
+      throw new AppError(
+        409,
+        "A registration request for this email is already pending Super Admin approval."
+      );
+    }
+  } else {
+    const fallback = loadFallbackRequests();
+    if (fallback.some((r) => r.email === cleanEmail && r.status === "Pending")) {
+      throw new AppError(
+        409,
+        "A registration request for this email is already pending Super Admin approval."
+      );
+    }
+  }
+  const passwordHash = await hashPassword(input.password);
+  const nowIso2 = (/* @__PURE__ */ new Date()).toISOString();
+  const requestId = `regreq_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const record = {
+    id: requestId,
+    organizationId: orgId,
+    name: cleanName,
+    email: cleanEmail,
+    passwordHash,
+    requestedDepartment: input.department?.trim() || "Sales",
+    phone: input.phone?.trim() || "",
+    status: "Pending",
+    assignedRole: null,
+    reviewedByUserId: null,
+    reviewedByName: null,
+    reviewNote: null,
+    createdAt: nowIso2,
+    reviewedAt: null
+  };
+  if (isDbConnected() && await ensureRegistrationRequestsTableReady()) {
+    await getDb().$executeRawUnsafe(
+      `INSERT INTO "registration_requests" (
+        "id", "organization_id", "name", "email", "password_hash",
+        "requested_department", "phone", "status", "created_at"
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, 'Pending', $8::timestamptz)`,
+      record.id,
+      record.organizationId,
+      record.name,
+      record.email,
+      record.passwordHash,
+      record.requestedDepartment,
+      record.phone,
+      record.createdAt
+    );
+  } else {
+    const fallback = loadFallbackRequests();
+    fallback.unshift(record);
+    saveFallbackRequests();
+  }
+  void recordAuditLog({
+    organizationId: orgId,
+    action: "Registration Request Submitted",
+    actorName: cleanName,
+    actorEmail: cleanEmail,
+    target: `${cleanEmail} (Pending Super Admin approval)`,
+    ip: extractClientIp(req),
+    status: "INFO"
+  });
+  try {
+    let superAdmins = [];
+    if (isDbConnected()) {
+      const configuredEmails = config.superAdminEmails;
+      superAdmins = await getDb().user.findMany({
+        where: {
+          status: "Active",
+          OR: [
+            { role: "Super Admin" },
+            ...configuredEmails.length > 0 ? [{ email: { in: configuredEmails } }] : []
+          ]
+        },
+        select: { id: true, email: true }
+      });
+    } else {
+      superAdmins = usersDb.list().filter((u) => u.status === "Active" && (u.role === "Super Admin" || isSuperAdminEmail(u.email))).map((u) => ({ id: u.id, email: u.email }));
+    }
+    const uniqueSuperAdminIds = Array.from(new Set(superAdmins.map((u) => u.id)));
+    for (const superAdminId of uniqueSuperAdminIds) {
+      await recordNotification({
+        organizationId: orgId,
+        userId: superAdminId,
+        title: `New Registration Request: ${cleanName}`,
+        detail: `${cleanEmail} (${record.requestedDepartment || "Sales"}) requested access to ${orgId}.`,
+        meta: "Approval Needed",
+        to: "/admin",
+        severity: "high"
+      });
+    }
+  } catch {
+  }
+  return toSafeRequest(record);
+}
+async function listRegistrationRequests(statusFilter) {
+  if (isDbConnected() && await ensureRegistrationRequestsTableReady()) {
+    const rows = statusFilter ? await getDb().$queryRawUnsafe(
+      `SELECT * FROM "registration_requests"
+           WHERE "status" = $1
+           ORDER BY "created_at" DESC
+           LIMIT 200`,
+      statusFilter
+    ) : await getDb().$queryRawUnsafe(
+      `SELECT * FROM "registration_requests"
+           ORDER BY CASE WHEN "status" = 'Pending' THEN 0 ELSE 1 END, "created_at" DESC
+           LIMIT 200`
+    );
+    return rows.map((r) => toSafeRequest(mapDbRow(r)));
+  }
+  const fallback = loadFallbackRequests();
+  const filtered = statusFilter ? fallback.filter((r) => r.status === statusFilter) : fallback;
+  return [...filtered].sort((a, b) => {
+    if (a.status === "Pending" && b.status !== "Pending") return -1;
+    if (a.status !== "Pending" && b.status === "Pending") return 1;
+    return b.createdAt.localeCompare(a.createdAt);
+  }).map(toSafeRequest);
+}
+async function countPendingRegistrationRequests() {
+  if (isDbConnected() && await ensureRegistrationRequestsTableReady()) {
+    const rows = await getDb().$queryRawUnsafe(
+      `SELECT COUNT(*)::int AS cnt FROM "registration_requests" WHERE "status" = 'Pending'`
+    );
+    return Number(rows[0]?.cnt || 0);
+  }
+  return loadFallbackRequests().filter((r) => r.status === "Pending").length;
+}
+async function findStoredRequestById(id) {
+  if (isDbConnected() && await ensureRegistrationRequestsTableReady()) {
+    const rows = await getDb().$queryRawUnsafe(
+      `SELECT * FROM "registration_requests" WHERE "id" = $1 LIMIT 1`,
+      id
+    );
+    return rows[0] ? mapDbRow(rows[0]) : null;
+  }
+  return loadFallbackRequests().find((r) => r.id === id) || null;
+}
+async function approveRegistrationRequest(req, actor, requestId, options) {
+  const stored = await findStoredRequestById(requestId);
+  if (!stored) {
+    throw new AppError(404, "Registration request not found.");
+  }
+  if (stored.status !== "Pending") {
+    throw new AppError(409, `This request has already been ${stored.status.toLowerCase()}.`);
+  }
+  const targetOrgId = options.organizationId?.trim() || stored.organizationId || "org_inbox_01";
+  const requestedRole = options.role || "Sales";
+  const assignedRole = resolveEffectiveRole(stored.email, requestedRole);
+  const userId = `usr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  let existingUser = usersDb.findByEmail(stored.email);
+  if (!existingUser && isDbConnected()) {
+    existingUser = await getDb().user.findFirst({
+      where: { email: { equals: stored.email, mode: "insensitive" } },
+      select: { id: true }
+    });
+  }
+  if (existingUser) {
+    throw new AppError(409, `An account with email "${stored.email}" already exists.`);
+  }
+  let createdSafeUser = null;
+  if (isDbConnected()) {
+    try {
+      const dbUser = await getDb().user.create({
+        data: {
+          id: userId,
+          organizationId: targetOrgId,
+          name: stored.name,
+          email: stored.email,
+          passwordHash: stored.passwordHash,
+          role: assignedRole,
+          department: stored.requestedDepartment || "Sales",
+          phone: stored.phone || "",
+          status: "Active"
+        },
+        select: safeUserSelect
+      });
+      createdSafeUser = dbUser;
+      performanceCache.set(
+        `auth:user:email:${stored.email}`,
+        { ...dbUser, passwordHash: stored.passwordHash },
+        6e4
+      );
+      performanceCache.set(`auth:user:id:${dbUser.id}`, dbUser, 6e4);
+      console.log(
+        `\u2705 [Prisma + PostgreSQL] Approved registration request: ${stored.email} (${assignedRole}) in "${getDatabaseName()}"`
+      );
+    } catch (dbErr) {
+      if (dbErr?.code === "P2002") {
+        throw new AppError(409, `An account with email "${stored.email}" already exists.`);
+      }
+      throw dbErr;
+    }
+  } else {
+    const fallbackUser = usersDb.create({
+      id: userId,
+      name: stored.name,
+      email: stored.email,
+      passwordHash: stored.passwordHash,
+      role: assignedRole,
+      department: stored.requestedDepartment || "Sales",
+      phone: stored.phone || "",
+      organizationId: targetOrgId
+    });
+    createdSafeUser = usersDb.toSafeUser(fallbackUser);
+    performanceCache.set(`auth:user:email:${stored.email}`, fallbackUser, 6e4);
+    performanceCache.set(`auth:user:id:${fallbackUser.id}`, createdSafeUser, 6e4);
+  }
+  const reviewedAtIso = (/* @__PURE__ */ new Date()).toISOString();
+  const updatedStored = {
+    ...stored,
+    organizationId: targetOrgId,
+    status: "Approved",
+    assignedRole,
+    reviewedByUserId: actor.id || null,
+    reviewedByName: actor.name || "Super Admin",
+    reviewNote: options.note?.trim() || null,
+    reviewedAt: reviewedAtIso
+  };
+  if (isDbConnected() && await ensureRegistrationRequestsTableReady()) {
+    await getDb().$executeRawUnsafe(
+      `UPDATE "registration_requests"
+       SET "status" = 'Approved',
+           "organization_id" = $2,
+           "assigned_role" = $3,
+           "reviewed_by_user_id" = $4,
+           "reviewed_by_name" = $5,
+           "review_note" = $6,
+           "reviewed_at" = $7::timestamptz
+       WHERE "id" = $1`,
+      stored.id,
+      targetOrgId,
+      assignedRole,
+      updatedStored.reviewedByUserId,
+      updatedStored.reviewedByName,
+      updatedStored.reviewNote,
+      reviewedAtIso
+    );
+  } else {
+    const fallback = loadFallbackRequests();
+    const idx = fallback.findIndex((r) => r.id === stored.id);
+    if (idx !== -1) fallback[idx] = updatedStored;
+    saveFallbackRequests();
+  }
+  performanceCache.invalidatePrefix("http:auth:");
+  performanceCache.invalidateOrg(targetOrgId);
+  void recordAuditLog({
+    organizationId: targetOrgId,
+    action: "Approved Registration Request",
+    actorName: actor.name || "Super Admin",
+    actorEmail: actor.email,
+    target: `${stored.email} \u2192 ${assignedRole}`,
+    ip: extractClientIp(req),
+    status: "SUCCESS"
+  });
+  return {
+    request: toSafeRequest(updatedStored),
+    user: createdSafeUser
+  };
+}
+async function rejectRegistrationRequest(req, actor, requestId, note) {
+  const stored = await findStoredRequestById(requestId);
+  if (!stored) {
+    throw new AppError(404, "Registration request not found.");
+  }
+  if (stored.status !== "Pending") {
+    throw new AppError(409, `This request has already been ${stored.status.toLowerCase()}.`);
+  }
+  const reviewedAtIso = (/* @__PURE__ */ new Date()).toISOString();
+  const updatedStored = {
+    ...stored,
+    status: "Rejected",
+    reviewedByUserId: actor.id || null,
+    reviewedByName: actor.name || "Super Admin",
+    reviewNote: note?.trim() || null,
+    reviewedAt: reviewedAtIso
+  };
+  if (isDbConnected() && await ensureRegistrationRequestsTableReady()) {
+    await getDb().$executeRawUnsafe(
+      `UPDATE "registration_requests"
+       SET "status" = 'Rejected',
+           "reviewed_by_user_id" = $2,
+           "reviewed_by_name" = $3,
+           "review_note" = $4,
+           "reviewed_at" = $5::timestamptz
+       WHERE "id" = $1`,
+      stored.id,
+      updatedStored.reviewedByUserId,
+      updatedStored.reviewedByName,
+      updatedStored.reviewNote,
+      reviewedAtIso
+    );
+  } else {
+    const fallback = loadFallbackRequests();
+    const idx = fallback.findIndex((r) => r.id === stored.id);
+    if (idx !== -1) fallback[idx] = updatedStored;
+    saveFallbackRequests();
+  }
+  void recordAuditLog({
+    organizationId: stored.organizationId,
+    action: "Rejected Registration Request",
+    actorName: actor.name || "Super Admin",
+    actorEmail: actor.email,
+    target: note?.trim() ? `${stored.email} (${note.trim()})` : stored.email,
+    ip: extractClientIp(req),
+    status: "WARN"
+  });
+  return toSafeRequest(updatedStored);
+}
 
 // server/services/authService.ts
 import jwt2 from "jsonwebtoken";
@@ -10046,12 +10484,12 @@ async function loginUser(req, body) {
   };
 }
 async function registerUser(req, body) {
-  const { name, email, password, role, department, phone, organizationId } = body;
+  const { name, email, password, role, department, phone, organizationId, selfRegister } = body;
   const cleanEmail = email.trim().toLowerCase();
   let invokerAdmin = null;
   let invokerRole = null;
   const { token: invokerToken } = extractAuthToken(req);
-  if (invokerToken) {
+  if (invokerToken && !selfRegister) {
     try {
       const decoded = jwt2.verify(invokerToken, config.jwtSecret);
       const cachedInvoker = performanceCache.get(`auth:user:id:${decoded.id}`);
@@ -10091,10 +10529,35 @@ async function registerUser(req, body) {
     throw new AppError(409, `An account with email "${cleanEmail}" already exists.`);
   }
   if (!invokerAdmin && !config.allowPublicRegistration) {
-    throw new AppError(
-      403,
-      "Public self-registration is disabled. Please ask an Administrator to invite your account."
-    );
+    let requestedPublicOrg = "org_inbox_01";
+    if (organizationId) {
+      const isDefaultOrg = PUBLIC_ORG_DEFAULTS.some((org) => org.id === organizationId);
+      if (isDefaultOrg) {
+        requestedPublicOrg = organizationId;
+      } else if (isDbConnected()) {
+        const foundOrg = await getDb().organization.findUnique({
+          where: { id: organizationId },
+          select: { id: true }
+        });
+        if (foundOrg) requestedPublicOrg = foundOrg.id;
+      }
+    }
+    const requestRecord = await submitRegistrationRequest(req, {
+      name,
+      email: cleanEmail,
+      password,
+      department,
+      phone,
+      organizationId: requestedPublicOrg
+    });
+    return {
+      pendingApproval: true,
+      request: requestRecord,
+      user: null,
+      token: null,
+      isAdminProvision: false,
+      message: "Your registration request has been sent to the Super Admin for approval. You can sign in once it is approved."
+    };
   }
   if (invokerAdmin && invokerRole !== "Super Admin" && role === "Super Admin") {
     throw new AppError(403, "Only Super Admin users can grant Super Admin privileges.");
@@ -10188,7 +10651,14 @@ async function registerUser(req, body) {
     organizationId: safeUser.organizationId,
     name: safeUser.name
   });
-  return { user: safeUser, token, isAdminProvision: Boolean(invokerAdmin) };
+  return {
+    pendingApproval: false,
+    request: null,
+    user: safeUser,
+    token,
+    isAdminProvision: Boolean(invokerAdmin),
+    message: "Account created successfully with strong credentials!"
+  };
 }
 async function listTeamUsers(orgIdInput, query) {
   const orgId = orgIdInput || "org_inbox_01";
@@ -10401,20 +10871,84 @@ router.post(
   validateBody(registerSchema),
   asyncHandler(async (req, res) => {
     try {
-      const { user, token, isAdminProvision } = await registerUser(req, req.body);
-      if (!isAdminProvision) {
-        setSessionCookie(res, token, req);
+      const result = await registerUser(req, req.body);
+      if (result.pendingApproval) {
+        res.status(202).json({
+          success: true,
+          data: {
+            pendingApproval: true,
+            request: result.request
+          },
+          message: result.message
+        });
+        return;
+      }
+      if (!result.isAdminProvision && result.token) {
+        setSessionCookie(res, result.token, req);
       }
       res.status(201).json({
         success: true,
-        data: { user, token },
-        message: "Account created successfully with strong credentials!"
+        data: { user: result.user, token: result.token },
+        message: result.message
       });
     } catch (err) {
       if (err?.statusCode) throw err;
       console.error("Registration error:", err);
       res.status(500).json({ success: false, message: "Internal server error during account creation." });
     }
+  })
+);
+router.get(
+  "/registration-requests/count",
+  authenticateToken,
+  requireRole("Super Admin"),
+  asyncHandler(async (_req, res) => {
+    const pendingCount = await countPendingRegistrationRequests();
+    res.json({ success: true, data: { pendingCount } });
+  })
+);
+router.get(
+  "/registration-requests",
+  authenticateToken,
+  requireRole("Super Admin"),
+  asyncHandler(async (req, res) => {
+    const rawStatus = typeof req.query.status === "string" ? req.query.status.trim() : "";
+    const statusFilter = rawStatus === "Pending" || rawStatus === "Approved" || rawStatus === "Rejected" ? rawStatus : void 0;
+    const data = await listRegistrationRequests(statusFilter);
+    res.json({ success: true, data });
+  })
+);
+router.post(
+  "/registration-requests/:id/approve",
+  authenticateToken,
+  requireRole("Super Admin"),
+  validateBody(approveRegistrationRequestSchema),
+  asyncHandler(async (req, res) => {
+    const result = await approveRegistrationRequest(req, req.user || {}, req.params.id, req.body);
+    res.json({
+      success: true,
+      data: result,
+      message: `Approved ${result.user.name} as ${result.user.role}. They can now sign in.`
+    });
+  })
+);
+router.post(
+  "/registration-requests/:id/reject",
+  authenticateToken,
+  requireRole("Super Admin"),
+  validateBody(rejectRegistrationRequestSchema),
+  asyncHandler(async (req, res) => {
+    const updated = await rejectRegistrationRequest(
+      req,
+      req.user || {},
+      req.params.id,
+      req.body?.note
+    );
+    res.json({
+      success: true,
+      data: updated,
+      message: `Rejected registration request for ${updated.email}.`
+    });
   })
 );
 router.get("/me", authenticateToken, (req, res) => {
@@ -10483,22 +11017,22 @@ router.delete(
 var auth_default = router;
 
 // server/middleware/latencyLogger.ts
-import fs6 from "fs";
-import os6 from "os";
-import path6 from "path";
-import { fileURLToPath as fileURLToPath6 } from "url";
+import fs7 from "fs";
+import os7 from "os";
+import path7 from "path";
+import { fileURLToPath as fileURLToPath7 } from "url";
 import jwt3 from "jsonwebtoken";
 var BUILTIN_TENANT_IDS2 = /* @__PURE__ */ new Set([
   "org_inbox_01",
   "org_apex_02",
   "org_starlight_03"
 ]);
-var __dirname6 = typeof import.meta?.url === "string" ? path6.dirname(fileURLToPath6(import.meta.url)) : path6.resolve(process.cwd(), "server/middleware");
-var IS_SERVERLESS4 = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
-var LOG_DIR = IS_SERVERLESS4 ? path6.join(os6.tmpdir(), "inbox-crm-logs") : path6.resolve(__dirname6, "../../logs");
-var HISTORY_FILE = path6.join(LOG_DIR, "api-latency-history.ndjson");
-var REPORT_MD_FILE = path6.join(LOG_DIR, "api-latency-report.md");
-var REPORT_JSON_FILE = path6.join(LOG_DIR, "api-latency-report.json");
+var __dirname7 = typeof import.meta?.url === "string" ? path7.dirname(fileURLToPath7(import.meta.url)) : path7.resolve(process.cwd(), "server/middleware");
+var IS_SERVERLESS5 = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
+var LOG_DIR = IS_SERVERLESS5 ? path7.join(os7.tmpdir(), "inbox-crm-logs") : path7.resolve(__dirname7, "../../logs");
+var HISTORY_FILE = path7.join(LOG_DIR, "api-latency-history.ndjson");
+var REPORT_MD_FILE = path7.join(LOG_DIR, "api-latency-report.md");
+var REPORT_JSON_FILE = path7.join(LOG_DIR, "api-latency-report.json");
 var LATENCY_TARGET_MS = 300;
 var statsByRoute = /* @__PURE__ */ new Map();
 var pendingHistoryLines = [];
@@ -10506,7 +11040,7 @@ var flushTimer = null;
 var dirReady = false;
 function ensureLogsDir() {
   if (dirReady) return;
-  fs6.mkdirSync(LOG_DIR, { recursive: true });
+  fs7.mkdirSync(LOG_DIR, { recursive: true });
   dirReady = true;
 }
 function normalizeEndpointPath(url) {
@@ -10517,7 +11051,7 @@ function normalizeEndpointPath(url) {
   );
 }
 function scheduleFlush() {
-  if (IS_SERVERLESS4 || flushTimer) return;
+  if (IS_SERVERLESS5 || flushTimer) return;
   flushTimer = setTimeout(() => {
     flushTimer = null;
     void flushLatencyFiles();
@@ -10527,7 +11061,7 @@ function scheduleFlush() {
   }
 }
 async function flushLatencyFiles() {
-  if (IS_SERVERLESS4) return;
+  if (IS_SERVERLESS5) return;
   if (flushTimer) {
     clearTimeout(flushTimer);
     flushTimer = null;
@@ -10536,7 +11070,7 @@ async function flushLatencyFiles() {
     ensureLogsDir();
     if (pendingHistoryLines.length > 0) {
       const batch = pendingHistoryLines.splice(0, pendingHistoryLines.length).join("\n") + "\n";
-      await fs6.promises.appendFile(HISTORY_FILE, batch, "utf8");
+      await fs7.promises.appendFile(HISTORY_FILE, batch, "utf8");
     }
     const entries = Array.from(statsByRoute.values()).sort(
       (a, b) => a.endpoint.localeCompare(b.endpoint)
@@ -10562,8 +11096,8 @@ ${rows || "| - | - | 0 | - | - | - | - | - |"}
 > Live history log: \`logs/api-latency-history.ndjson\`
 `;
     await Promise.all([
-      fs6.promises.writeFile(REPORT_MD_FILE, markdown, "utf8"),
-      fs6.promises.writeFile(
+      fs7.promises.writeFile(REPORT_MD_FILE, markdown, "utf8"),
+      fs7.promises.writeFile(
         REPORT_JSON_FILE,
         JSON.stringify(
           {
@@ -16587,10 +17121,10 @@ async function getOrganizationRevenueIntelligence(orgId) {
 }
 
 // server/services/aiTokenUsageService.ts
-import fs7 from "fs";
-import os7 from "os";
-import path7 from "path";
-import { fileURLToPath as fileURLToPath7 } from "url";
+import fs8 from "fs";
+import os8 from "os";
+import path8 from "path";
+import { fileURLToPath as fileURLToPath8 } from "url";
 
 // src/utils/aiTokenUsage.ts
 var DEFAULT_CHATBOT_TOKEN_LIMIT = 1e5;
@@ -16799,12 +17333,12 @@ function computeTokenQuotaSummary(state2, nowMs = Date.now(), timeZone) {
 }
 
 // server/services/aiTokenUsageService.ts
-var __dirname7 = typeof import.meta?.url === "string" ? path7.dirname(fileURLToPath7(import.meta.url)) : path7.resolve(process.cwd(), "server/services");
-var IS_SERVERLESS5 = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
-var DATA_DIR6 = process.env.NODE_ENV === "test" || IS_SERVERLESS5 ? path7.join(os7.tmpdir(), "inbox-crm-data") : path7.resolve(__dirname7, "../data");
-var FALLBACK_FILE2 = path7.join(DATA_DIR6, "ai-token-usage.json");
-var HISTORY_FALLBACK_FILE = path7.join(DATA_DIR6, "ai-token-history.json");
-var tableReadyPromise = null;
+var __dirname8 = typeof import.meta?.url === "string" ? path8.dirname(fileURLToPath8(import.meta.url)) : path8.resolve(process.cwd(), "server/services");
+var IS_SERVERLESS6 = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
+var DATA_DIR7 = process.env.NODE_ENV === "test" || IS_SERVERLESS6 ? path8.join(os8.tmpdir(), "inbox-crm-data") : path8.resolve(__dirname8, "../data");
+var FALLBACK_FILE2 = path8.join(DATA_DIR7, "ai-token-usage.json");
+var HISTORY_FALLBACK_FILE = path8.join(DATA_DIR7, "ai-token-history.json");
+var tableReadyPromise2 = null;
 var historyTableReadyPromise = null;
 var loadedOrgs = /* @__PURE__ */ new Map();
 var loadPromises = /* @__PURE__ */ new Map();
@@ -16878,8 +17412,8 @@ function getOrCreateOrgHistoryMap(orgKey) {
   if (!historyFallbackLoaded) {
     historyFallbackLoaded = true;
     try {
-      if (fs7.existsSync(HISTORY_FALLBACK_FILE)) {
-        const parsed = JSON.parse(fs7.readFileSync(HISTORY_FALLBACK_FILE, "utf-8"));
+      if (fs8.existsSync(HISTORY_FALLBACK_FILE)) {
+        const parsed = JSON.parse(fs8.readFileSync(HISTORY_FALLBACK_FILE, "utf-8"));
         if (parsed && typeof parsed === "object") {
           for (const [k, rows] of Object.entries(parsed)) {
             if (Array.isArray(rows)) {
@@ -16906,14 +17440,14 @@ function getOrCreateOrgHistoryMap(orgKey) {
 }
 function persistHistoryFallbackFileAll() {
   try {
-    if (!fs7.existsSync(DATA_DIR6)) {
-      fs7.mkdirSync(DATA_DIR6, { recursive: true });
+    if (!fs8.existsSync(DATA_DIR7)) {
+      fs8.mkdirSync(DATA_DIR7, { recursive: true });
     }
     const snapshot = {};
     for (const [orgKey, map] of historyRecordsByOrg.entries()) {
       snapshot[orgKey] = Array.from(map.values());
     }
-    fs7.writeFileSync(HISTORY_FALLBACK_FILE, JSON.stringify(snapshot, null, 2), "utf-8");
+    fs8.writeFileSync(HISTORY_FALLBACK_FILE, JSON.stringify(snapshot, null, 2), "utf-8");
   } catch {
   }
 }
@@ -17160,8 +17694,8 @@ async function flushDirtyHistoryRows(orgKey) {
 }
 function loadFallbackFileAll() {
   try {
-    if (fs7.existsSync(FALLBACK_FILE2)) {
-      const parsed = JSON.parse(fs7.readFileSync(FALLBACK_FILE2, "utf-8"));
+    if (fs8.existsSync(FALLBACK_FILE2)) {
+      const parsed = JSON.parse(fs8.readFileSync(FALLBACK_FILE2, "utf-8"));
       if (parsed && typeof parsed === "object") return parsed;
     }
   } catch {
@@ -17170,21 +17704,21 @@ function loadFallbackFileAll() {
 }
 function persistFallbackFileAll() {
   try {
-    if (!fs7.existsSync(DATA_DIR6)) {
-      fs7.mkdirSync(DATA_DIR6, { recursive: true });
+    if (!fs8.existsSync(DATA_DIR7)) {
+      fs8.mkdirSync(DATA_DIR7, { recursive: true });
     }
     const snapshot = {};
     for (const [orgKey, store] of orgTokenStores.entries()) {
       snapshot[orgKey] = serializeStore(store);
     }
-    fs7.writeFileSync(FALLBACK_FILE2, JSON.stringify(snapshot, null, 2), "utf-8");
+    fs8.writeFileSync(FALLBACK_FILE2, JSON.stringify(snapshot, null, 2), "utf-8");
   } catch {
   }
 }
 async function ensureTokenUsageTableReady() {
   if (!isDbConnected()) return false;
-  if (!tableReadyPromise) {
-    tableReadyPromise = (async () => {
+  if (!tableReadyPromise2) {
+    tableReadyPromise2 = (async () => {
       try {
         await getDb().$executeRawUnsafe(`
           CREATE TABLE IF NOT EXISTS "ai_token_usage_state" (
@@ -17196,12 +17730,12 @@ async function ensureTokenUsageTableReady() {
         `);
         return true;
       } catch {
-        tableReadyPromise = null;
+        tableReadyPromise2 = null;
         return false;
       }
     })();
   }
-  return tableReadyPromise;
+  return tableReadyPromise2;
 }
 async function saveOrgTokenStoreNow(orgId) {
   const store = getOrCreateStore(orgId);
@@ -19654,8 +20188,8 @@ function buildDocumentAnalysisMarkdown(extracted, fileName, currency = "INR \u20
 }
 
 // server/utils/documentTextExtractor.ts
-import fs8 from "fs";
-import path8 from "path";
+import fs9 from "fs";
+import path9 from "path";
 import { pathToFileURL } from "url";
 import zlib from "zlib";
 var MAX_EXTRACTED_CHARS = 24e3;
@@ -19823,11 +20357,11 @@ function extractPdfStreamsFallback(buffer) {
 async function extractPdfTextWithPdfJs(buffer) {
   try {
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-    const workerPath = path8.resolve(process.cwd(), "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs");
+    const workerPath = path9.resolve(process.cwd(), "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs");
     if (pdfjs.GlobalWorkerOptions) {
       pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(workerPath).href;
     }
-    const standardFontDataUrl = pathToFileURL(path8.resolve(process.cwd(), "node_modules/pdfjs-dist/standard_fonts")).href + "/";
+    const standardFontDataUrl = pathToFileURL(path9.resolve(process.cwd(), "node_modules/pdfjs-dist/standard_fonts")).href + "/";
     const loadingTask = pdfjs.getDocument({
       data: new Uint8Array(buffer),
       useWorkerFetch: false,
@@ -19896,15 +20430,15 @@ async function getOcrWorker() {
   if (!ocrWorkerPromise) {
     ocrWorkerPromise = (async () => {
       const { createWorker } = await import("tesseract.js");
-      const bestLangDir = path8.resolve(
+      const bestLangDir = path9.resolve(
         process.cwd(),
         "node_modules/@tesseract.js-data/eng/4.0.0_best_int"
       );
-      const stdLangDir = path8.resolve(
+      const stdLangDir = path9.resolve(
         process.cwd(),
         "node_modules/@tesseract.js-data/eng/4.0.0"
       );
-      const localLangPath = fs8.existsSync(bestLangDir) ? bestLangDir : fs8.existsSync(stdLangDir) ? stdLangDir : void 0;
+      const localLangPath = fs9.existsSync(bestLangDir) ? bestLangDir : fs9.existsSync(stdLangDir) ? stdLangDir : void 0;
       return createWorker("eng", 1, {
         ...localLangPath ? { langPath: localLangPath, cacheMethod: "none" } : {},
         gzip: true,
@@ -22113,6 +22647,144 @@ var ai_default = router9;
 
 // server/routes/settings.ts
 import { Router as Router10 } from "express";
+
+// server/services/integrityService.ts
+var VALID_ROLES = /* @__PURE__ */ new Set([
+  "Super Admin",
+  "Admin",
+  "Manager",
+  "Sales",
+  "Support Executive",
+  "Marketing Executive",
+  "Viewer"
+]);
+async function verifySystemIntegrity(orgId, actor, req) {
+  const startedAt = Date.now();
+  const targetOrg = orgId || "org_inbox_01";
+  const dbActive = isDbConnected();
+  const checks = [];
+  const logs = await getAuditLogs(targetOrg);
+  const nowMs = Date.now();
+  const invalidAuditRows = logs.filter(
+    (l) => !l.action?.trim() || !l.user?.trim() || !l.createdAt || Number.isNaN(Date.parse(l.createdAt))
+  ).length;
+  const futureAuditRows = logs.filter(
+    (l) => l.createdAt && Date.parse(l.createdAt) > nowMs + 5 * 6e4
+  ).length;
+  checks.push({
+    id: "audit_stream",
+    label: "Audit Log Stream",
+    status: invalidAuditRows === 0 && futureAuditRows === 0 ? "PASS" : "WARN",
+    count: logs.length,
+    summary: invalidAuditRows === 0 && futureAuditRows === 0 ? `${logs.length} entries verified with valid actor, action, and timestamp.` : `Found ${invalidAuditRows} malformed and ${futureAuditRows} future-dated entry(s) out of ${logs.length}.`
+  });
+  let usersList = [];
+  if (dbActive) {
+    try {
+      usersList = await getDb().user.findMany({
+        select: { id: true, email: true, role: true, organizationId: true, status: true }
+      });
+    } catch {
+      usersList = usersDb.list();
+    }
+  } else {
+    usersList = usersDb.list();
+  }
+  const emailCounts = /* @__PURE__ */ new Map();
+  let invalidRoleCount = 0;
+  let unconfiguredSuperAdminCount = 0;
+  for (const u of usersList) {
+    const emailKey = String(u.email || "").trim().toLowerCase();
+    emailCounts.set(emailKey, (emailCounts.get(emailKey) || 0) + 1);
+    if (!VALID_ROLES.has(u.role)) invalidRoleCount += 1;
+    if (u.role === "Super Admin" && !isSuperAdminEmail(u.email)) {
+      unconfiguredSuperAdminCount += 1;
+    }
+  }
+  const duplicateEmails = Array.from(emailCounts.values()).filter((c) => c > 1).length;
+  const roleIssues = invalidRoleCount + duplicateEmails + unconfiguredSuperAdminCount;
+  checks.push({
+    id: "users_rbac",
+    label: "Users & Role Governance",
+    status: roleIssues === 0 ? "PASS" : "WARN",
+    count: usersList.length,
+    summary: roleIssues === 0 ? `${usersList.length} user accounts checked \u2014 zero duplicate emails or invalid roles.` : `Issues: ${duplicateEmails} duplicate email(s), ${invalidRoleCount} invalid role(s), ${unconfiguredSuperAdminCount} stored Super Admin outside SUPER_ADMIN_EMAILS.`
+  });
+  if (dbActive) {
+    try {
+      const orgs = await getDb().organization.findMany({ select: { id: true } });
+      const validOrgIds = new Set(orgs.map((o) => o.id));
+      const [orphanUsers, orphanDeals, orphanLeads] = await Promise.all([
+        getDb().user.count({ where: { organizationId: { notIn: Array.from(validOrgIds) } } }),
+        getDb().deal.count({ where: { organizationId: { notIn: Array.from(validOrgIds) } } }),
+        getDb().lead.count({ where: { organizationId: { notIn: Array.from(validOrgIds) } } })
+      ]);
+      const totalOrphans = orphanUsers + orphanDeals + orphanLeads;
+      checks.push({
+        id: "org_links",
+        label: "Organization Tenant Links",
+        status: totalOrphans === 0 ? "PASS" : "WARN",
+        count: orgs.length,
+        summary: totalOrphans === 0 ? `All users, deals, and leads belong to valid organizations (${orgs.length} orgs).` : `Found orphaned records: ${orphanUsers} user(s), ${orphanDeals} deal(s), ${orphanLeads} lead(s).`
+      });
+    } catch {
+      checks.push({
+        id: "org_links",
+        label: "Organization Tenant Links",
+        status: "WARN",
+        summary: "Unable to complete organization reference scan right now."
+      });
+    }
+  } else {
+    checks.push({
+      id: "org_links",
+      label: "Organization Tenant Links",
+      status: "WARN",
+      summary: "PostgreSQL offline \u2014 checking local fallback mode only."
+    });
+  }
+  await ensureOrgTokenStoreLoaded(targetOrg);
+  const quota = getOrgTokenQuotaSummary(targetOrg, { includeUsers: true });
+  const orgToday = quota.dailyOrgTokensUsed ?? 0;
+  const usersTodaySum = (quota.userUsage || []).reduce((acc, u) => acc + u.tokensUsedToday, 0);
+  const diff = Math.abs(orgToday - usersTodaySum);
+  checks.push({
+    id: "ai_token_reconciliation",
+    label: "AI Token Usage Consistency",
+    status: diff === 0 ? "PASS" : "WARN",
+    count: orgToday,
+    summary: diff === 0 ? `Org total today (${orgToday.toLocaleString()} tok) exactly matches sum of user records.` : `Org total today (${orgToday.toLocaleString()}) differs from attributed user sum (${usersTodaySum.toLocaleString()}) by ${diff.toLocaleString()} tok (earlier/unassigned).`
+  });
+  const pendingCount = await countPendingRegistrationRequests();
+  checks.push({
+    id: "registration_queue",
+    label: "Pending Registration Requests",
+    status: pendingCount === 0 ? "PASS" : "WARN",
+    count: pendingCount,
+    summary: pendingCount === 0 ? "No unreviewed registration requests waiting." : `${pendingCount} pending registration request(s) awaiting Super Admin approval.`
+  });
+  const overallStatus = checks.every((c) => c.status === "PASS") ? "PASS" : "WARN";
+  const durationMs = Date.now() - startedAt;
+  const checkedAt = (/* @__PURE__ */ new Date()).toISOString();
+  await recordAuditLog({
+    organizationId: targetOrg,
+    action: "Verified System & Audit Integrity",
+    actorName: actor?.name || "Administrator",
+    actorEmail: actor?.email,
+    target: `${checks.filter((c) => c.status === "PASS").length}/${checks.length} checks passed (${durationMs}ms)`,
+    ip: extractClientIp(req),
+    status: overallStatus === "PASS" ? "SUCCESS" : "WARN"
+  });
+  return {
+    overallStatus,
+    checkedAt,
+    durationMs,
+    databaseConnected: dbActive,
+    checks
+  };
+}
+
+// server/routes/settings.ts
 var router10 = Router10();
 router10.use(authenticateToken);
 router10.get(
@@ -22240,6 +22912,18 @@ router10.get(
       success: true,
       data: logs,
       meta: { total: logs.length }
+    });
+  })
+);
+router10.post(
+  "/audit-logs/verify-integrity",
+  requireRole("Super Admin", "Admin"),
+  asyncHandler(async (req, res) => {
+    const report = await verifySystemIntegrity(req.user?.organizationId, req.user, req);
+    res.json({
+      success: true,
+      data: report,
+      message: report.overallStatus === "PASS" ? `All ${report.checks.length} integrity checks passed (${report.durationMs}ms).` : `Integrity scan complete: ${report.checks.filter((c) => c.status === "WARN").length} item(s) need attention.`
     });
   })
 );
@@ -22821,9 +23505,9 @@ function gzipCompression() {
 }
 
 // server/index.ts
-var __dirname8 = typeof import.meta?.url === "string" ? path9.dirname(fileURLToPath8(import.meta.url)) : path9.resolve(process.cwd(), "server");
-var distDir = path9.resolve(__dirname8, "../dist");
-var distIndexPath = path9.join(distDir, "index.html");
+var __dirname9 = typeof import.meta?.url === "string" ? path10.dirname(fileURLToPath9(import.meta.url)) : path10.resolve(process.cwd(), "server");
+var distDir = path10.resolve(__dirname9, "../dist");
+var distIndexPath = path10.join(distDir, "index.html");
 var isServerlessRuntime3 = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
 var app = express();
 app.set("trust proxy", 1);
@@ -22986,9 +23670,9 @@ app.use("/api/*", (req, res) => {
     message: `API route not found: ${req.method} ${req.originalUrl}`
   });
 });
-if (!isServerlessRuntime3 && (config.isProd || process.env.SERVE_DIST === "true") && fs9.existsSync(distIndexPath)) {
-  const assetsDir = path9.join(distDir, "assets");
-  if (fs9.existsSync(assetsDir)) {
+if (!isServerlessRuntime3 && (config.isProd || process.env.SERVE_DIST === "true") && fs10.existsSync(distIndexPath)) {
+  const assetsDir = path10.join(distDir, "assets");
+  if (fs10.existsSync(assetsDir)) {
     app.use(
       "/assets",
       express.static(assetsDir, {
@@ -23029,7 +23713,7 @@ async function startServer() {
       console.log(`
 ======================================================`);
       console.log(`\u{1F680} Inbox Sales CRM Server running on http://localhost:${config.port} (${config.nodeEnv})`);
-      const nets = os8.networkInterfaces();
+      const nets = os9.networkInterfaces();
       for (const iface of Object.values(nets)) {
         for (const info of iface || []) {
           if (info.family === "IPv4" && !info.internal) {
@@ -23047,7 +23731,7 @@ async function startServer() {
       }
       console.log(`\u{1F537} Database Status: ${connected ? "Prisma + PostgreSQL Connected" : "Local Fallback"}`);
       console.log(`\u{1F6E1}\uFE0F Validation: Zod Strict Schemas + Prisma Constraints`);
-      if (config.isProd && fs9.existsSync(distIndexPath)) {
+      if (config.isProd && fs10.existsSync(distIndexPath)) {
         console.log(`\u{1F4E6} Frontend Static Bundle: Serving /dist`);
       }
       console.log(`======================================================

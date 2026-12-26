@@ -7,6 +7,7 @@ import {
   updateScoringRulesSchema,
 } from '../validators/crmValidators';
 import { getAuditLogs, getAuditLogsPage } from '../utils/auditLogger';
+import { verifySystemIntegrity } from '../services/integrityService';
 import { parsePaginationParams } from '../utils/queryHelpers';
 import { asyncHandler, requireDbMiddleware } from '../utils/httpHelpers';
 import {
@@ -159,6 +160,22 @@ router.get(
       success: true,
       data: logs,
       meta: { total: logs.length },
+    });
+  })
+);
+
+router.post(
+  '/audit-logs/verify-integrity',
+  requireRole('Super Admin', 'Admin'),
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const report = await verifySystemIntegrity(req.user?.organizationId, req.user, req);
+    res.json({
+      success: true,
+      data: report,
+      message:
+        report.overallStatus === 'PASS'
+          ? `All ${report.checks.length} integrity checks passed (${report.durationMs}ms).`
+          : `Integrity scan complete: ${report.checks.filter((c) => c.status === 'WARN').length} item(s) need attention.`,
     });
   })
 );

@@ -474,10 +474,18 @@ export async function getNotifications(options: {
     }
   }
 
-  let local = memoryNotifStore.filter((n) => orgIds.has(n.organizationId));
+  let local = memoryNotifStore.filter(
+    (n) =>
+      orgIds.has(n.organizationId) &&
+      (!options.userId || !n.userId || n.userId === options.userId)
+  );
   if (local.length === 0) {
     await seedInitialWorkspaceNotifications(orgId);
-    local = memoryNotifStore.filter((n) => orgIds.has(n.organizationId));
+    local = memoryNotifStore.filter(
+      (n) =>
+        orgIds.has(n.organizationId) &&
+        (!options.userId || !n.userId || n.userId === options.userId)
+    );
   }
   return local.slice(0, limit);
 }
